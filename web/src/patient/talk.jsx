@@ -137,25 +137,15 @@ function YouMark() {
   );
 }
 
-export function YouSaid({ text, lang, faded = false }) {
+export function YouSaid({ text, lang, uiLanguage, faded = false }) {
+  const ul = uiLang(uiLanguage || lang);
   return (
-    <div className={`anim-rise flex max-w-[92%] shrink-0 items-end gap-2 self-end ${faded ? 'opacity-90' : ''}`}>
-      <div className="min-w-0 rounded-[18px] rounded-br-md bg-peach px-4 py-2.5">
-        <p lang={prefix(lang)} className="font-display text-[1.0625rem] font-medium leading-[1.55] text-ink tall:text-[1.375rem] land:text-[1.25rem]">{text}</p>
+    <div className={`anim-rise flex max-w-[92%] items-end gap-2 self-end ${faded ? 'opacity-90' : ''}`}>
+      <div className="min-w-0 rounded-[20px] rounded-br-md bg-peach px-4 pb-2.5 pt-2 short:pb-2 short:pt-1.5">
+        <div lang={ul} className="mb-0.5 text-right font-display text-[0.8125rem] font-bold leading-snug text-teal-deep tall:text-[0.9375rem]">{t('youSaid', ul)}</div>
+        <p data-clamp lang={prefix(lang)} className="line-clamp-3 font-display text-[1.0625rem] font-medium leading-[1.55] text-ink tall:text-[1.5rem] land:text-[1.375rem]">{text}</p>
       </div>
       <YouMark />
-    </div>
-  );
-}
-
-/** A line Aarogya said earlier, as a chat bubble with the Aarogya mark. */
-function AarogyaSaid({ text, lang }) {
-  return (
-    <div className="flex max-w-[92%] shrink-0 items-end gap-2 self-start">
-      <span className="shrink-0"><BrandMark size={32} /></span>
-      <div className="min-w-0 rounded-[18px] rounded-bl-md border-[1.5px] border-line bg-white px-4 py-2.5">
-        <p lang={prefix(lang)} className="font-display text-[1.0625rem] font-medium leading-[1.55] text-ink tall:text-[1.375rem] land:text-[1.25rem]">{text}</p>
-      </div>
     </div>
   );
 }
@@ -181,7 +171,7 @@ export function ListeningBubble({ levelRef, uiLanguage }) {
     return () => cancelAnimationFrame(raf);
   }, [levelRef]);
   return (
-    <div className="anim-rise flex shrink-0 items-end gap-2 self-end">
+    <div className="anim-rise flex items-end gap-2 self-end">
       <div className="flex items-center gap-3 rounded-[20px] rounded-br-md border-[1.5px] border-dashed border-teal-light bg-white py-2 pl-4 pr-3">
         <span lang={ul} className="flex items-center gap-1.5 font-display text-[0.875rem] font-bold leading-snug text-teal-deep">
           <Glyph name="mic" size={16} />
@@ -199,41 +189,121 @@ export function ListeningBubble({ levelRef, uiLanguage }) {
 }
 
 // ------------------------------------------------------------------------------------------------
+// Type steps for the assistant's line, largest first. The largest only on big columns (tablet kiosk, laptop).
+const SAY_SIZES = [
+  ['4rem', '1.28'],
+  ['3.625rem', '1.28'],
+  ['3.25rem', '1.3'],
+  ['2.75rem', '1.34'],
+  ['2.375rem', '1.38'],
+  ['2rem', '1.42'],
+  ['1.75rem', '1.45'],
+  ['1.5625rem', '1.45'],
+  ['1.375rem', '1.5'],
+  ['1.25rem', '1.5'],
+  ['1.125rem', '1.5'],
+];
+
 /**
- * The conversation as a chat: every line so far, oldest at the top, newest next to the microphone. Aarogya's
- * lines sit on the left with the Aarogya mark, the patient's on the right with a person mark. The current
- * line lights up word by word as it is spoken; while it is the patient's turn a listening bubble follows
- * the microphone. The column scrolls and always shows the newest line.
+ * Chronological column, anchored to the bottom (next to the chips): an older line receding, the patient's
+ * last answer ("You said"), the assistant's current line, and the live turn (listening bubble or "You said").
+ * Every element keeps its place; when they do not fit, in this order: the older line goes, the assistant's
+ * type steps down, the patient's line clamps to two lines and then one, and as a last resort the column
+ * scrolls (newest at the bottom) rather than clipping. The patient's line is never removed.
+ * Measured directly on the DOM (no React state), re-run on resize and font load.
  */
-export function Conversation({ v, uiLanguage }) {
+export function Conversation({ v, uiLanguage, tight = false, onTight }) {
   const col = useRef(null);
+  const olderRef = useRef(null);
   const { aiLine, heard, history, orb, readOnScreen } = v;
+  const lastPatient = !heard && history.length && history[history.length - 1].role === 'patient' ? history[history.length - 1] : null;
+  const olderAi = [...history].reverse().find((h) => h.role === 'ai' && (!aiLine || h.text !== aiLine.text));
   const listening = (orb === 'listening' || orb === 'confirming') && !heard;
-  const key = `${aiLine?.id}|${heard?.text}|${history.length}|${listening}|${readOnScreen}`;
-  const ul = uiLang(uiLanguage);
+  const key = `${aiLine?.id}|${heard?.text}|${history.length}|${listening}|${readOnScreen}|${orb === 'thinking'}`;
 
   useLayoutEffect(() => {
     const el = col.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [key]);
+    if (!el) return undefined;
+    const fit = () => {
+      const o = olderRef.current;
+      const ln = el.querySelector('.spoken');
+      const clamps = [...el.querySelectorAll('[data-clamp]')];
+      const set = (older, size, clamp) => {
+        if (o) o.style.display = older ? '' : 'none';
+        if (ln) {
+          ln.style.fontSize = SAY_SIZES[size][0];
+          ln.style.lineHeight = SAY_SIZES[size][1];
+        }
+        clamps.forEach((c) => (c.style.webkitLineClamp = String(clamp)));
+      };
+      const over = () => {
+        const kids = [...el.children].filter((c) => c.style.display !== 'none');
+        if (!kids.length) return false;
+        const box = el.getBoundingClientRect();
+        return kids[0].getBoundingClientRect().top < box.top + 1 || kids[kids.length - 1].getBoundingClientRect().bottom > box.bottom + 1;
+      };
+      el.style.justifyContent = '';
+      el.style.overflowY = '';
+      el.classList.remove('fade-top');
+      const last = SAY_SIZES.length - 1;
+      // Start as large as the column allows: tablet and laptop columns from the largest step, phones lower.
+      const first = el.clientWidth > 560 ? 5 : el.clientHeight > 380 ? 7 : 8;
+      const tries = [[1, first, 3], [1, first + 1, 3]];
+      for (let i = first; i <= last; i += 1) tries.push([0, i, i >= last - 2 ? 2 : 3]);
+      tries.push([0, last, 1]);
+      for (const [older, size, clamp] of tries) {
+        set(older, size, clamp);
+        if (!over()) {
+          // A lone short line on a big screen sits in the middle of the space rather than at its foot.
+          const used = [...el.children].reduce((h, c) => h + (c.style.display === 'none' ? 0 : c.offsetHeight), 0);
+          if (el.clientWidth > 560 && used < el.clientHeight * 0.4) el.style.justifyContent = 'center';
+          return;
+        }
+      }
+      // Still too long: first ask the screen for room (one row of chips), and only then scroll, newest at
+      // the bottom.
+      if (onTight && !tight) return onTight();
+      el.style.justifyContent = 'flex-start';
+      el.style.overflowY = 'auto';
+      el.classList.add('fade-top');
+      el.scrollTop = el.scrollHeight;
+    };
+    fit();
+    let alive = true;
+    document.fonts?.ready.then(() => alive && fit());
+    const ro = window.ResizeObserver ? new ResizeObserver(() => fit()) : null;
+    ro?.observe(el);
+    return () => {
+      alive = false;
+      ro?.disconnect();
+    };
+  }, [key, tight]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const ul = uiLang(uiLanguage);
   return (
-    <div ref={col} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-0.5 pb-1 pt-2" aria-live="polite" aria-relevant="additions text">
-      <div aria-hidden className="min-h-0 flex-1" />
-      {history.map((h, i) => (h.role === 'ai' ? (aiLine && h.text === aiLine.text ? null : <AarogyaSaid key={i} text={h.text} lang={h.lang} />) : <YouSaid key={i} text={h.text} lang={h.lang} faded />))}
+    <div ref={col} className="flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-0.5 pb-1 pt-2 short:gap-2 tall:gap-4 land:gap-4" aria-live="polite" aria-relevant="additions text">
+      {olderAi && (
+        <p ref={olderRef} aria-hidden lang={prefix(olderAi.lang)} className="recede line-clamp-2 shrink-0 font-display text-[1rem] font-medium leading-[1.55] text-ink-3 tall:text-[1.375rem] land:text-[1.25rem]">{olderAi.text}</p>
+      )}
+      {lastPatient && (
+        <div className="flex shrink-0 flex-col" aria-hidden>
+          <YouSaid text={lastPatient.text} lang={lastPatient.lang} uiLanguage={uiLanguage} faded />
+        </div>
+      )}
       {aiLine && (
-        <div key={aiLine.id} className="anim-fade flex max-w-[92%] shrink-0 items-end gap-2 self-start">
+        <div key={aiLine.id} className="anim-fade flex shrink-0 items-end gap-2">
           <span className="shrink-0"><BrandMark size={32} /></span>
-          <div className="min-w-0 rounded-[18px] rounded-bl-md border-[1.5px] border-line bg-white px-4 py-2.5">
-            <SpokenLine line={aiLine} speechRef={v.speechRef} className={`text-[1.1875rem] font-semibold leading-[1.5] tall:text-[1.5rem] land:text-[1.375rem] ${orb === 'thinking' && heard ? 'opacity-80' : ''}`} />
+          <div className="min-w-0 max-w-[88%] rounded-[20px] rounded-bl-md border-[1.5px] border-line bg-white px-4 pb-2.5 pt-2 short:pb-2 short:pt-1.5">
+            <div lang={ul} className="mb-0.5 font-display text-[0.8125rem] font-bold leading-snug text-teal-deep tall:text-[0.9375rem]">{t('aarogya', ul)}</div>
+            <SpokenLine line={aiLine} speechRef={v.speechRef} className={`font-semibold ${orb === 'thinking' && heard ? 'opacity-80' : ''}`} />
             {readOnScreen === 'note' && (
               <Chip tone="mari" icon="volumeOff" size="md" lang={ul} className="mt-2">{t('readOnScreen', ul)}</Chip>
             )}
           </div>
         </div>
       )}
-      {heard && <YouSaid text={heard.text} lang={heard.lang} />}
-      {listening && <ListeningBubble levelRef={v.levelRef} uiLanguage={uiLanguage} />}
+      {heard && <div className="flex shrink-0 flex-col"><YouSaid text={heard.text} lang={heard.lang} uiLanguage={uiLanguage} /></div>}
+      {listening && <div className="flex shrink-0 flex-col"><ListeningBubble levelRef={v.levelRef} uiLanguage={uiLanguage} /></div>}
     </div>
   );
 }

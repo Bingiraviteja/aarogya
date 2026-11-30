@@ -150,7 +150,7 @@ export function useVoiceLoop(adapter) {
       pending.current = null;
     }
     const older = [lineRef.current && { role: 'ai', ...lineRef.current }, heardRef.current && { role: 'patient', ...heardRef.current }];
-    if (older.some(Boolean)) setHistory((h) => [...h, ...older.filter(Boolean)].slice(-30));
+    if (older.some(Boolean)) setHistory((h) => [...h, ...older.filter(Boolean)].slice(-2));
     lineRef.current = { text, lang, id: performance.now() };
     heardRef.current = null;
     setAiLine(lineRef.current);

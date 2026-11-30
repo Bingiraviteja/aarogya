@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>On the call</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+.bar{width:4px;height:20px;border-radius:2px;background:#0B9E3A;animation:listen 1s ease-in-out infinite}
+@keyframes listen{
+0%,100%{transform:scaleY(.25)}
+50%{transform:scaleY(1)}
+}
+.rec{animation:rec 1.4s ease-in-out infinite}
+@keyframes rec{
+0%,100%{opacity:1}
+50%{opacity:.3}
+}
+@media (prefers-reduced-motion: reduce){
+.bar,.rec{animation:none}
+}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 32px 24px 24px; background: #F3FAF5; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%">
+<button aria-label="Minimise call" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+</button>
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="24" height="24" viewBox="0 0 40 40" role="img" aria-label="Aarogya logo"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font-size: 15px; font-weight: 600; color: #0B6B2B">Aarogya call</div>
+</div>
+<div style="width: 48px; height: 48px"></div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.3; color: #12261A">Dr. Suresh Rao</h1>
+<div style="font-size: 15px; color: #4B5F52">General Physician</div>
+<div style="font-size: 18px; font-weight: 600; color: #0B6B2B; font-variant-numeric: tabular-nums; margin-top: 4px">{{ time }}</div>
+</div>
+<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center">
+<img src="/_blob/e2e3182273c5c2bdf8972cb6c78127b8" alt="Photo of Dr. Suresh Rao" style="width: 230px; height: 230px; border-radius: 115px; border: 5px solid #FFFFFF; box-sizing: border-box; object-fit: cover; object-position: center top; background: #FFFFFF; box-shadow: 0 10px 30px rgba(11, 107, 43, 0.18)">
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 28px; background: #FFFFFF; border: 1px solid #D5EBDC">
+<svg width="28" height="28" viewBox="0 0 40 40" role="img" aria-label="Aarogya nurse"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font-size: 15px; font-weight: 600">Aarogya is listening</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 3px; height: 20px">
+<div class="bar" style="animation-delay: 0s"></div>
+<div class="bar" style="animation-delay: 0.15s"></div>
+<div class="bar" style="animation-delay: 0.3s"></div>
+<div class="bar" style="animation-delay: 0.45s"></div>
+<div class="bar" style="animation-delay: 0.6s"></div>
+</div>
+<div style="display: flex; align-items: center; gap: 5px; padding-left: 10px; border-left: 1px solid #D5EBDC; font-size: 13px; font-weight: 600; color: #B42318">
+<span class="rec" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #D92D20"></span>
+Recording
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; width: 100%; box-sizing: border-box; padding: 16px; border-radius: 28px; background: #FFFFFF; border: 1px solid #D5EBDC; box-shadow: 0 6px 20px rgba(11, 107, 43, 0.08)">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 58px">
+<button aria-label="Speaker" aria-pressed="{{ speakerOn }}" onClick="{{ toggleSpeaker }}" style="width: 56px; height: 56px; border-radius: 28px; border: 1px solid #D5EBDC; background: {{ speakerBg }}; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ speakerInk }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+</button>
+<div style="font-size: 12px; color: #4B5F52">Speaker</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 58px">
+<button aria-label="Switch to video" style="width: 56px; height: 56px; border-radius: 28px; border: 1px solid #D5EBDC; background: #F3FAF5; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg>
+</button>
+<div style="font-size: 12px; color: #4B5F52">Video</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 58px">
+<button aria-label="Mute" aria-pressed="{{ muted }}" onClick="{{ toggleMute }}" style="width: 56px; height: 56px; border-radius: 28px; border: 1px solid #D5EBDC; background: {{ muteBg }}; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ muteInk }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg>
+</button>
+<div style="font-size: 12px; color: #4B5F52">{{ muteLabel }}</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 58px">
+<button aria-label="Send a report to the doctor" style="width: 56px; height: 56px; border-radius: 28px; border: 1px solid #D5EBDC; background: #F3FAF5; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>
+</button>
+<div style="font-size: 12px; color: #4B5F52">Report</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 58px">
+<a href="AfterCall.dc.html" ref="{{ setNext }}" aria-label="End call" style="width: 56px; height: 56px; border-radius: 28px; background: #D92D20; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(135deg)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+</a>
+<div style="font-size: 12px; color: #B42318; font-weight: 600">End</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { secs: 0, muted: false, speakerOn: false };
+this.setNext = (el) => { this.nextEl = el; };
+}
+componentDidMount() {
+this.visible = typeof IntersectionObserver === 'undefined';
+this.timer = setInterval(() => {
+if (!this.nextEl) return;
+if (!this.io && typeof IntersectionObserver !== 'undefined') {
+this.io = new IntersectionObserver((entries) => {
+const now = entries[entries.length - 1].isIntersecting;
+if (now && !this.visible) this.setState({ secs: 0 });
+this.visible = now;
+});
+this.io.observe(this.nextEl);
+return;
+}
+if (!this.visible) return;
+if (this.state.secs < 5) {
+this.setState({ secs: this.state.secs + 1 });
+} else {
+this.setState({ secs: 0 });
+this.nextEl.click();
+}
+}, 1000);
+}
+componentWillUnmount() {
+clearInterval(this.timer);
+}
+renderVals() {
+const secs = this.state.secs;
+const mins = String(Math.floor(secs / 60)).padStart(2, '0');
+const rest = String(secs % 60).padStart(2, '0');
+const muted = this.state.muted;
+const speakerOn = this.state.speakerOn;
+return {
+time: mins + ':' + rest,
+setNext: this.setNext,
+muted: muted,
+speakerOn: speakerOn,
+muteBg: muted ? '#0B6B2B' : '#F3FAF5',
+muteInk: muted ? '#FFFFFF' : '#0B6B2B',
+muteLabel: muted ? 'Unmute' : 'Mute',
+speakerBg: speakerOn ? '#0B6B2B' : '#F3FAF5',
+speakerInk: speakerOn ? '#FFFFFF' : '#0B6B2B',
+toggleMute: () => this.setState({ muted: !this.state.muted }),
+toggleSpeaker: () => this.setState({ speakerOn: !this.state.speakerOn })
+};
+}
+}
+</script>
+</body>
+</html>

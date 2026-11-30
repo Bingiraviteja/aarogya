@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>After the call</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; position: relative">
+<sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 24px; right: 24px; top: 84px; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #12261A; color: #FFFFFF; box-shadow: 0 10px 30px rgba(18, 38, 26, 0.25)">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="#0B9E3A"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 15px; font-weight: 600">Reminders set</div>
+<div style="font-size: 13px">8 AM, 2 PM and 9 PM · for 3 days</div>
+</div>
+</div>
+</sc-if>
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Back to home" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+</a>
+<img src="/_blob/e2e3182273c5c2bdf8972cb6c78127b8" alt="Photo of Dr. Suresh Rao" style="width: 44px; height: 44px; border-radius: 22px; object-fit: cover; object-position: center top; background: #F3FAF5; flex-shrink: 0">
+<div style="display: flex; flex-direction: column; gap: 0">
+<h1 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: #12261A">Dr. Suresh Rao</h1>
+<div style="font-size: 13px; color: #4B5F52">General Physician</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 14px; background: #F3FAF5; font-size: 13px; color: #12261A">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+Call started · 7:42 PM
+</div>
+<div style="display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 14px; background: #F3FAF5; font-size: 13px; color: #12261A">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(135deg)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+Call ended · 7:50 PM · 8 min 12 sec
+</div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 8px; align-self: flex-start">
+<svg width="32" height="32" viewBox="0 0 40 40" role="img" aria-label="Aarogya nurse" style="flex-shrink: 0"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="max-width: 290px; box-sizing: border-box; padding: 10px 14px; border: 1px solid #D5EBDC; border-radius: 14px 14px 14px 4px; background: #FFFFFF; font-size: 16px; line-height: 1.5">Call ayipoindi Ravi garu. Idi mee summary.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; margin-left: 40px; border: 1px solid #D5EBDC; border-radius: 14px; background: #FFFFFF">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #12261A">Summary</h2>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #0B6B2B; font-weight: 600">
+<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0B9E3A"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+Approved by doctor
+</div>
+</div>
+<div style="font-size: 14px; line-height: 1.6">Fever and cold for 2 days. Rest and drink plenty of fluids. Take the medicines for 3 days. Call back if the fever stays after that.</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #F3FAF5">
+<button aria-label="Play call recording" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #0B9E3A; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+</button>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; font-weight: 600">Call recording</div>
+<div aria-hidden="true" style="height: 4px; border-radius: 2px; background: #D5EBDC"><div style="width: 0%; height: 4px; border-radius: 2px; background: #0B9E3A"></div></div>
+</div>
+<div style="font-size: 13px; color: #4B5F52; font-variant-numeric: tabular-nums">8:12</div>
+</div>
+<button style="align-self: flex-start; height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #0B6B2B; text-decoration: underline">Read full transcript</button>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-left: 40px; border: 1px solid #D5EBDC; border-radius: 14px; background: #FFFFFF; font-family: inherit; text-align: left; color: #12261A">
+<span aria-hidden="true" style="width: 40px; height: 48px; border-radius: 8px; background: #D92D20; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">PDF</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600">Prescription.pdf</span>
+<span style="font-size: 13px; color: #4B5F52">2 medicines · 3 days · 30 Nov 2026</span>
+</span>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Download"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+</button>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; color: #4B5F52">What would you like to do next?</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Location.dc.html" style="display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 24px; border: 1px solid #0B9E3A; background: #F3FAF5; font-size: 15px; font-weight: 600; color: #0B6B2B; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
+Buy medicines
+</a>
+<sc-if value="{{ isSet }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 24px; background: #0A8431; font-size: 15px; font-weight: 600; color: #FFFFFF">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+Reminders set
+</div>
+</sc-if>
+<sc-if value="{{ notSet }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ setReminders }}" style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid #0B9E3A; background: #F3FAF5; font-family: inherit; font-size: 15px; font-weight: 600; color: #0B6B2B">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+Set reminders
+</button>
+</sc-if>
+<a href="Hospital.dc.html" style="display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 24px; border: 1px solid #0B9E3A; background: #F3FAF5; font-size: 15px; font-weight: 600; color: #0B6B2B; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16M3 21h18M12 8v4M10 10h4M10 21v-4h4v4"/></svg>
+Visit the doctor
+</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { set: false, toast: false };
+}
+componentWillUnmount() {
+clearTimeout(this.toastTimer);
+}
+renderVals() {
+return {
+isSet: this.state.set,
+notSet: !this.state.set,
+showToast: this.state.toast,
+setReminders: () => {
+this.setState({ set: true, toast: true });
+clearTimeout(this.toastTimer);
+this.toastTimer = setTimeout(() => this.setState({ toast: false }), 3500);
+}
+};
+}
+}
+</script>
+</body>
+</html>

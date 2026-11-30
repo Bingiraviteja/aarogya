@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speak the prescription</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+.bar{width:5px;height:28px;border-radius:3px;background:#0B9E3A;animation:listen 1s ease-in-out infinite}
+@keyframes listen{
+0%,100%{transform:scaleY(.25)}
+50%{transform:scaleY(1)}
+}
+@media (prefers-reduced-motion: reduce){
+.bar{animation:none}
+}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="DocAfter.dc.html" aria-label="Back" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+</a>
+<div style="display: flex; flex-direction: column">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; color: #12261A">Prescription for Ravi</h1>
+<div style="font-size: 13px; color: #4B5F52">Fever and cold · 2 days</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px; background: #F3FAF5; border: 1px solid #D5EBDC">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 4px; height: 28px">
+<div class="bar" style="animation-delay: 0s"></div>
+<div class="bar" style="animation-delay: 0.15s"></div>
+<div class="bar" style="animation-delay: 0.3s"></div>
+<div class="bar" style="animation-delay: 0.45s"></div>
+<div class="bar" style="animation-delay: 0.6s"></div>
+</div>
+<div style="font-size: 15px; font-weight: 600; color: #0B6B2B">Listening…</div>
+</div>
+<div style="font-size: 15px; line-height: 1.6">“Paracetamol 650, three times a day after food, for three days. Cetirizine 10 at night, three days. Rest and fluids.”</div>
+</div>
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #12261A">What I wrote down</h2>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #D5EBDC; border-radius: 14px">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #E3F4E8; color: #0B6B2B; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">1</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 16px; font-weight: 600">Paracetamol 650 mg</div>
+<div style="font-size: 14px; color: #4B5F52">1 tablet · 3 times a day · after food · 3 days</div>
+</div>
+<button aria-label="Edit medicine 1" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #D5EBDC; border-radius: 14px">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #E3F4E8; color: #0B6B2B; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 16px; font-weight: 600">Cetirizine 10 mg</div>
+<div style="font-size: 14px; color: #4B5F52">1 tablet · at night · 3 days</div>
+</div>
+<button aria-label="Edit medicine 2" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F3FAF5">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 13px; color: #4B5F52">Advice</div>
+<div style="font-size: 15px">Rest and plenty of fluids</div>
+</div>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">Please check every dose. Nothing is sent until you approve.</div>
+<a href="DocPdf.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; text-decoration: none">Looks right, make the PDF</a>
+<button style="height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; color: #0B6B2B">Say it again</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

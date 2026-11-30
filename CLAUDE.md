@@ -27,7 +27,7 @@ Tests: `node server/test/api.test.mjs` (no keys needed, 143 checks) and `node se
 ## 3. Using it
 | URL | What |
 |---|---|
-| `/` | Welcome. Tap the green microphone ("Talk to Nurse"), allow the microphone, talk. Hands-free after that. When the conversation ends the doctor card opens. Below the microphone: "Your history" and "I'm a doctor" (the new journey screens). |
+| `/` | Welcome. Tap the green microphone or the "Talk to Nurse" button, allow the microphone, talk. Hands-free after that. Two doors below: patient sign-in and doctor sign-in. |
 | `/me` | Patient side, "My health": today's medicines (tap when taken), next check-in call, visit pass, prescriptions, past visits, "Talk to Aarogya". Sign in with a phone number, then the 4-digit **demo code shown on screen** (a real product would send an SMS). |
 | `/doctor` | Doctor side. Pick a doctor and enter PIN **1234** (all seeded doctors), or sign up as a new doctor (name, department, languages, PIN). Queue, spoken brief, facts, patient's own words, history, prescriptions, alerts, "Run check-in now". |
 | `/design` | Design-system gallery (not linked from the app). |
@@ -42,7 +42,7 @@ One Docker image: Node 22 + Express (ES modules) serves the API and the built Re
 
 - `server/index.js` entry · `routes/conversation.js` intake turns (the core logic and checks) · `routes/voice.js` streaming voice WebSocket `/api/voice` · `routes/doctor.js`, `routes/checkin.js`, `routes/speech.js` · `auth.js` doctor PIN and patient code sign-in, bearer tokens · `providers/` model, speech and HTTP helpers · `prompts/` the model instructions · `store.js` · `seed/` invented demo data · `test/`.
 - `web/src/screens/` pages (`Patient`, `MyHealth`, `Doctor`) · `patient/`, `me/`, `doctor/` parts · `ui/` design system and hand-drawn SVG pictures · `lib/useVoiceLoop.js` listen → think → speak loop · `lib/voiceStream.js` streaming client · `lib/i18n.js` labels in six languages · `lib/langChoice.js` the language override · `api/` HTTP, auth, mock.
-- Internal design notes and older screenshots are kept outside this repository.
+- `docs/SPEC.md` original contract (section 10 = as built) · `docs/SPEC_V3.md` the one-app design; its "Backend as built" section has the exact API and WebSocket shapes · `docs/DESIGN_V2.md` design decisions · `docs/SARVAM_NOTES.md` provider facts and limits · `docs/screens-v2/` screenshots (`v3-*` are the newest screens).
 
 **Voice pipeline (per turn).** The browser streams microphone audio (16 kHz PCM) over a WebSocket → streaming speech-to-text with automatic language detection → the conversation model streams its reply, and the first sentence is sent to text-to-speech while the rest is still being written → audio chunks play as they arrive. If streaming is unavailable it falls back to plain REST calls (`/api/stt`, `/api/turn`, `/api/tts`). Measured: first audio about 1.0–2.0 s after the patient stops (about 0.7 s of that is waiting for silence).
 
@@ -77,8 +77,12 @@ The author's own test setup used Sarvam for speech and a stronger hosted model f
 - The check-in greeting uses a gendered Hindi verb for one seeded patient.
 - Real outbound phone calls and SMS codes are simulated on screen; no telephony is wired.
 - No clinician has reviewed the question logic.
+- Before publishing the repo: remove personal names from `docs/`, and move internal process docs out.
 
 **Still to produce for the hackathon:** a public GitHub repo of this code, a demo video of at most 3 minutes, and a text-first pitch deck (problem and solution; who it is for and how many; dependencies and cost risks; launch plan).
+
+## 6b. The app as designed (30 Nov 2026, late)
+`/` (patient) and `/doc` (doctor) now draw the 24 design screens from `wireframes/` through `web/src/wire/` (see README). The Talk screen runs the real voice loop; later screens use the design's sample content. The earlier screens moved to `/classic`, `/me`, `/doctor`.
 
 ## 6a. Look and feel (changed 30 Nov 2026)
 The patient and doctor screens were reskinned to a green-and-white design with Poppins for Latin text; no behaviour changed and the 143 API checks still pass.
@@ -86,15 +90,7 @@ The patient and doctor screens were reskinned to a green-and-white design with P
 - `web/src/ui/Kolam.jsx` keeps its name and props but now draws a green microphone with waves instead of the kolam.
 - Start screen: greeting, one shining line that cycles through the languages, the microphone, "Talk to Nurse" (`StartView` in `web/src/patient/views.jsx`).
 - Conversation: chat bubbles with the Aarogya mark on the assistant's side and a person mark on the patient's side (`web/src/patient/talk.jsx`).
-- Start screen with no key: the same screen; the microphone plays the sample conversation.
-- Conversation: the whole chat scrolls (history keeps 30 lines); "Type instead" is always offered and an emergency button dials 108. The read-back is spoken in the chat with "Yes" and "Change" buttons; there is no separate read-back or visit-pass screen (those remain only in `?kiosk=1`).
-- When the conversation is done the app opens the doctor card (`/flow/Handoff`) with the routed doctor, department and the facts the patient gave.
-- Journey screens (`web/src/flow/`, routes `/flow/<Screen>`), all on invented data and never calling the server (no call is placed, nothing is booked or ordered):
-  - Callback: `Handoff` (doctor card) → `Waiting` (10-second countdown) → `Incoming` → `InCall` (5 seconds) → `AfterCall` (summary, recording, prescription, "Set reminders", "Buy medicines").
-  - Hospital visit: `HLocation` → `Hospital` → `VisitBooked` → `CheckIn` → `Queue` → `AfterCall`.
-  - Medicines: `Location` → `Pharmacy` → `Placed`.
-  - Doctor's app: `DocHome` → `DocRequests` → `Doctor` → `DocCall` → `DocAfter` → `DocRx` → `DocPdf`; in the room: `Room` → `RoomLive`.
-- The start screen links to this journey ("Your history" → `AfterCall`, "I'm a doctor" → `DocHome`). The earlier sign-in sides still work at `/me` and `/doctor` but are no longer linked from the start screen.
+- The screenshots in `docs/screens` and `docs/screens-v2` show the earlier warm design.
 
 ## 7. Rules to keep
 - The app must start and show the main screen with **no keys and no `.env`**.

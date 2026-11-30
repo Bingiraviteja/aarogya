@@ -1,16 +1,19 @@
 # Aarogya
 
-A voice-first assistant for doctor visits. The patient taps "Talk to Nurse" and talks in their own language; Aarogya
-asks short follow-up questions like a good nurse, reads back what it understood, and chooses the right department and
-doctor. The journey then continues on demo screens: request a callback, take the doctor's call, get a summary and
-prescription, set reminders, order medicines, or book a hospital visit. A doctor's app shows the other side.
-
-**What is real and what is demo.** The voice conversation, the follow-up questions, the read-back and the department
-routing are real and run on the server. The screens after the doctor card and the doctor's app (`/flow/...`) use
-invented data and never call the server: no call is placed and nothing is booked or ordered. It never diagnoses and
-never suggests medicines; danger signs open an emergency screen with a 108 call button.
+A voice-first assistant for doctor visits. The patient taps once and talks in their own language; Aarogya takes a careful
+history like a good nurse, reads it back, and sends them to the right department. The doctor opens a queue and *hears* a
+30-second brief instead of reading a form, and a voice check-in after the visit flags missed medicines or a patient who is
+getting worse.
 
 Speech recognition, conversation and speech synthesis run on [Sarvam AI](https://docs.sarvam.ai).
+
+## The app, as designed (30 Nov 2026)
+- **Patient app:** `http://localhost:3000/` · **Doctor app:** `http://localhost:3000/doc`
+- All 24 screens are the design files themselves (`wireframes/*.dc.html`), turned into `web/src/wire/screens.js` by `tools/wire_build.py` and drawn by `web/src/wire/Wire.jsx` with live data bound in.
+- **Live by voice:** tap "Talk to Nurse" and speak in any Indian language. The nurse asks one question at a time, reads back what it understood, and names the right department and doctor. With no keys, a sample conversation plays instead.
+- **Carried forward:** what the patient said appears on the doctor card, the callback screen and in the doctor's app, where "Play the brief" speaks it.
+- **Sample content for now:** the phone call, the call summary, the prescription, the medicine order and the hospital booking (all invented data).
+- The earlier screens are still here: `/classic` (intake), `/me` (medicines, reminders, check-in call), `/doctor` (clinic desk, PIN 1234).
 
 ## Run it
 
@@ -19,11 +22,9 @@ Speech recognition, conversation and speech synthesis run on [Sarvam AI](https:/
 cp .env.example .env      # optional: add your Sarvam key
 docker compose up --build
 ```
-Open http://localhost:3000. Tap the green microphone and talk. When the conversation ends the doctor card opens;
-"I'm a doctor" on the home screen opens the doctor's app. An earlier patient side (`/me`, phone 9000000102 and the
-demo code shown) and doctor desk (`/doctor`, PIN 1234) are still in the code.
-Without a `.env` file the app still starts: the home screen says the voice key is not set, and the microphone plays
-a sample conversation that leads into the same journey.
+Open http://localhost:3000 (welcome and patient talk screen), http://localhost:3000/me (patient side: sign in with a phone number such as 9000000102 and the demo code shown) and http://localhost:3000/doctor (doctor side: demo PIN 1234).
+Without a `.env` file the app still starts: the doctor screens work on demo data and the patient screen shows a
+"voice AI key not set" state with a replay of a sample conversation.
 
 **With Node 22 directly:**
 ```
@@ -70,6 +71,10 @@ All JSON. Endpoints marked * need the key and return `503 {"error":"key_not_set"
 | `GET /api/alerts` · `POST /api/alerts/:id/resolve` | missed doses, feeling worse, side effects |
 | `POST /api/checkin/start`* · `POST /api/checkin/turn`* | voice medicine check-in for a prescription |
 | `POST /api/demo/reset` | restore the demo data |
+
+Exact JSON examples of `/api/turn`, a queue item and a visit are at the top of
+[docs/SARVAM_NOTES.md](docs/SARVAM_NOTES.md), with request shapes, limits, measured latencies and test results; the
+build contract is [docs/SPEC.md](docs/SPEC.md).
 
 ## What works without a key
 

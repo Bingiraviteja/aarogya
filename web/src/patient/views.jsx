@@ -9,7 +9,6 @@ import { navigate } from '../lib/router.js';
 import { GREETING_LANGS, greeting, prefix, t, uiLang } from '../lib/i18n.js';
 import { useHideDemoNav } from '../components/DemoNav.jsx';
 import { shownState, stateLabel } from './talk.jsx';
-import { openFlow } from '../flow/Flow.jsx';
 
 // ================================================================================================
 // Start
@@ -33,61 +32,80 @@ function Cycling({ current, text, as: Tag = 'span', className = '', sizeOf, anim
 }
 
 // A greeting, one shining line that scrolls through the languages, and the microphone with its waves.
-// With no voice key the same screen is shown; the microphone then plays the sample conversation.
 export function StartView({ v, cycleLang, noKey, sampleReady, onSample, big = false, land = false, short = false, doors = true }) {
   const cl = cycleLang;
   const micSize = big ? 300 : land ? 250 : short ? 164 : 224;
-  const go = noKey ? () => sampleReady && onSample() : v.tap;
   return (
     <div className="flex min-h-0 flex-1 flex-col land:mx-auto land:w-full land:max-w-[40rem]">
       <div className="mt-3 shrink-0 short:mt-1">
         <Cycling as="h1" current={cl} text={(l) => greeting(l)} className="font-display text-[1.875rem] font-semibold leading-[1.35] text-ink short:text-[1.5rem] tall:text-[2.5rem]" />
-        <p lang="en" className="mt-0.5 font-display text-[1.0625rem] font-medium leading-[1.5] text-ink-3 short:text-[0.9375rem] tall:text-[1.25rem]">How are you feeling today?</p>
+        <Cycling as="p" current={cl} text={(l) => t('startThen', l)} className="mt-0.5 text-balance font-display text-[1.0625rem] font-medium leading-[1.5] text-ink-3 short:text-[0.9375rem] tall:text-[1.25rem]" />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center">
-        <Cycling
-          current={cl}
-          anim="anim-rise"
-          text={(l) => t('troubling', l)}
-          className="shine justify-self-center text-balance font-display text-[1.3125rem] font-semibold leading-[1.5] short:text-[1.125rem] tall:text-[1.75rem]"
-        />
-        <Kolam state="idle" levelRef={v.levelRef} size={micSize} onTap={go} label={`${t('tap', cl)}${cl !== 'en' ? ` · ${t('tapToTalk', 'en')}` : ''}`} still={v.still} />
-        {/* The label is a button too: people tap the words as often as the picture. */}
-        <button type="button" onClick={go} className="-mt-2 rounded-full px-3 font-display text-[1.375rem] font-semibold leading-[1.4] text-ink transition-transform duration-fast hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-deep tall:text-[1.75rem]">
-          <span key={cl} lang={cl} className="anim-fade">{t('tap', cl)}</span>
-        </button>
-        <Cycling as="p" current={cl} text={(l) => t('startThen', l)} className="justify-self-center text-balance px-2 font-display text-[1rem] font-medium leading-[1.5] text-ink-3 short:text-[0.9375rem] tall:text-[1.25rem]" />
-        {noKey && (
-          <p lang="en" className="mt-2 rounded-full bg-mari-soft px-3.5 py-1 font-ui text-[0.8125rem] font-semibold leading-snug text-mari-ink">
-            Voice key not set · tap the microphone to watch a sample
-          </p>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 text-center">
+        {noKey ? (
+          <NoKeyCard ready={sampleReady} onSample={onSample} />
+        ) : (
+          <>
+            <Cycling
+              current={cl}
+              anim="anim-rise"
+              text={(l) => t('troubling', l)}
+              className="shine justify-self-center text-balance font-display text-[1.3125rem] font-semibold leading-[1.5] short:text-[1.125rem] tall:text-[1.75rem]"
+            />
+            <div className="relative flex flex-col items-center">
+              <Kolam state="idle" levelRef={v.levelRef} size={micSize} onTap={v.tap} label={`${t('tap', cl)}${cl !== 'en' ? ` · ${t('tapToTalk', 'en')}` : ''}`} still={v.still} />
+              {/* The label is a button too: people tap the words as often as the picture. */}
+              <button type="button" onClick={v.tap} className="-mt-3 rounded-full transition-transform duration-fast hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-deep">
+                <KolamLabel state="idle" lang={cl} live={false} sub={cl !== 'en' && !(short && t('tap', cl).length > 14) ? t('tapToTalk', 'en') : undefined} className="tall:min-h-[54px] tall:text-[1.375rem]">
+                  <span key={cl} className="anim-fade">{t('tap', cl)}</span>
+                </KolamLabel>
+              </button>
+            </div>
+            {/* An example of what a patient might say, so the first words come easily. */}
+            <p key={cl} lang={cl} className="anim-fade mt-2 flex max-w-full items-center gap-1.5 rounded-full bg-teal-wash px-3.5 py-1 short:hidden">
+              <span className="shrink-0 text-teal-deep"><Glyph name="talk" size={17} /></span>
+              <span className="truncate font-display text-[0.9375rem] leading-snug tall:text-[1.0625rem]">
+                <span className="font-semibold text-ink-3">{t('forExample', cl)}: </span>
+                <span className="font-semibold text-ink">{t('example', cl)}</span>
+              </span>
+            </p>
+          </>
         )}
       </div>
 
-      <div className="flex shrink-0 flex-col">
+      <div className="flex shrink-0 flex-col items-center">
         <PrivacyLine language={cl} />
-        {doors && <Doors cycleLang={cl} />}
+        {doors && <Doors cycleLang={cl} big={big || land} />}
       </div>
     </div>
   );
 }
 
-/** Under the microphone: "Your history" (the patient side) and a quiet way in for doctors. */
-function Doors({ cycleLang }) {
+/** The two quiet doors under the kolam: the patient side and the doctor side. */
+function Doors({ cycleLang, big }) {
   const cl = cycleLang;
+  const door = 'group flex min-h-[60px] min-w-0 flex-1 basis-0 items-center gap-2.5 rounded-[14px] bg-teal-wash py-1.5 pl-1.5 pr-3 text-left shadow-[0_0_0_1px_#D5EBDC] transition-colors duration-fast hover:bg-white';
   return (
-    <nav aria-label="Aarogya" className="mt-2 flex w-full flex-col gap-1 short:mt-1">
-      <a href="/flow/AfterCall" onClick={(e) => { e.preventDefault(); navigate('/flow/AfterCall'); }} className="group flex min-h-[64px] items-center gap-3 rounded-[12px] bg-teal-wash px-4 py-2.5 text-left shadow-[0_0_0_1px_#D5EBDC] transition-colors duration-fast hover:bg-white">
-        <span className="shrink-0 text-teal-mid"><Glyph name="heart" size={24} /></span>
+    <nav aria-label="Aarogya" className={`mt-2 flex w-full flex-wrap gap-x-2.5 gap-y-1.5 short:mt-1 ${big ? 'max-w-[34rem]' : ''}`}>
+      <p lang="en" className="w-full text-center font-ui text-[0.8125rem] font-bold uppercase tracking-[.08em] text-ink-3">Been here before? Sign in</p>
+      <a href="/me" onClick={(e) => { e.preventDefault(); navigate('/me'); }} className={door}>
+        <HealthPicture size={big ? 50 : 44} />
         <span className="min-w-0 flex-1 leading-tight">
-          <b lang="en" className="block font-display text-[1rem] font-semibold leading-snug text-ink">Your history</b>
-          <span lang="en" className="block truncate font-display text-[0.875rem] font-medium leading-snug text-ink-3">Your last visit, summary and medicines</span>
+          <b key={cl} lang={cl} className="anim-fade block truncate font-display text-[1.0625rem] font-bold leading-snug text-ink">{t('myHealth', cl)}</b>
+          <span lang="en" className="block truncate font-ui text-[0.78125rem] font-semibold text-ink-3">Patient sign in</span>
         </span>
-        <span className="text-teal-deep transition-transform duration-fast group-hover:translate-x-0.5"><Glyph name="arrow" size={18} /></span>
+        <span className="text-ink-3 transition-transform duration-fast group-hover:translate-x-0.5"><Glyph name="arrow" size={18} /></span>
       </a>
-      <a href="/flow/DocHome" onClick={(e) => { e.preventDefault(); navigate('/flow/DocHome'); }} lang="en" className="flex min-h-11 items-center justify-center self-center px-3 font-display text-[0.9375rem] font-semibold text-teal-deep underline">
-        {t('imDoctor', 'en')}
+      <a href="/doctor" onClick={(e) => { e.preventDefault(); navigate('/doctor'); }} className={door} lang="en">
+        <span className="block h-[44px] w-[44px] shrink-0 overflow-hidden rounded-full bg-sky-soft" style={{ width: big ? 50 : 44, height: big ? 50 : 44 }}>
+          <DoctorAvatar gender="f" size={big ? 50 : 44} />
+        </span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <b className="block whitespace-nowrap font-ui text-[0.9375rem] font-extrabold leading-snug text-ink">{t('imDoctor', 'en')}</b>
+          <span className="block truncate font-ui text-[0.78125rem] font-semibold text-ink-3">Doctor sign in</span>
+        </span>
+        <span className="text-ink-3 transition-transform duration-fast group-hover:translate-x-0.5"><Glyph name="arrow" size={18} /></span>
       </a>
     </nav>
   );
@@ -100,6 +118,20 @@ export function PrivacyLine({ language, className = '' }) {
       <Glyph name="shield" size={16} />
       {t('private', ul)}
     </p>
+  );
+}
+
+function NoKeyCard({ ready, onSample }) {
+  return (
+    <Card tone="white" className="flex w-full flex-col items-center gap-2 px-4 py-4 text-center">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-mari-soft text-mari-ink"><Glyph name="volumeOff" size={26} /></span>
+      <p lang="hi" className="font-display text-[1.125rem] font-bold leading-snug text-ink">{t('noVoiceTitle', 'hi')}</p>
+      <p lang="en" className="-mt-1 font-ui text-[0.9375rem] font-semibold text-ink-2">{t('noVoiceTitle', 'en')}</p>
+      <Button size="md" icon="play" disabled={!ready} onClick={onSample} className="mt-1 w-full">
+        <span lang="hi">{t('watchSample', 'hi')}</span>
+      </Button>
+      <span lang="en" className="font-ui text-caption text-ink-3">{t('watchSample', 'en')}</span>
+    </Card>
   );
 }
 
@@ -319,10 +351,6 @@ export function PassView({ result, facts, language, footer }) {
           <b className="block font-display text-[1rem] font-bold leading-snug text-teal-deep">{t('sent', ul)}</b>
           <small className="block font-display text-[0.875rem] font-medium leading-snug text-ink-2">{t('doctorHears', ul)}</small>
         </div>
-      </div>
-      <div lang="en" className="anim-rise mt-3 flex shrink-0 flex-col gap-2" style={{ animationDelay: '300ms' }}>
-        <Button size="md" icon="phone" className="w-full" onClick={() => openFlow('Handoff', r, facts)}>Request a callback</Button>
-        <Button variant="secondary" size="md" icon="clinic" className="w-full" onClick={() => openFlow('HLocation', r, facts)}>Visit a hospital</Button>
       </div>
       {footer}
     </div>

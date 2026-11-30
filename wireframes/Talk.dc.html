@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient speaks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+.bar{width:5px;height:28px;border-radius:3px;background:#0B9E3A;animation:listen 1s ease-in-out infinite}
+@keyframes listen{
+0%,100%{transform:scaleY(.25)}
+50%{transform:scaleY(1)}
+}
+@media (prefers-reduced-motion: reduce){
+.bar{animation:none}
+}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Back" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+</a>
+<div style="flex-grow: 1; font-size: 18px; font-weight: 600; color: #0B6B2B">Aarogya</div>
+<button style="height: 48px; padding: 0 14px; border-radius: 24px; border: 1px solid #0B9E3A; background: #F3FAF5; font-family: inherit; font-size: 15px; font-weight: 600; color: #0B6B2B">{{ chip }}</button>
+</div>
+<div style="flex-grow: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px">
+<sc-for list="{{ messages }}" as="m" hint-placeholder-count="7">
+<sc-if value="{{ m.nurse }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: flex-end; gap: 8px; align-self: flex-start">
+<svg width="32" height="32" viewBox="0 0 40 40" role="img" aria-label="Aarogya nurse" style="flex-shrink: 0"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="max-width: 262px; box-sizing: border-box; padding: 10px 14px; border: 1px solid #D5EBDC; border-radius: 14px 14px 14px 4px; background: #FFFFFF; font-size: 16px; line-height: 1.5">{{ m.text }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ m.user }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-end; gap: 8px; align-self: flex-end">
+<div style="max-width: 262px; box-sizing: border-box; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: #E3F4E8; font-size: 16px; line-height: 1.5">{{ m.text }}</div>
+<div role="img" aria-label="You" style="width: 32px; height: 32px; border-radius: 16px; background: #0B6B2B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+</div>
+</div>
+</sc-if>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 12px; height: 32px">
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 4px; height: 28px">
+<div class="bar" style="animation-delay: 0s"></div>
+<div class="bar" style="animation-delay: 0.15s"></div>
+<div class="bar" style="animation-delay: 0.3s"></div>
+<div class="bar" style="animation-delay: 0.45s"></div>
+<div class="bar" style="animation-delay: 0.6s"></div>
+<div class="bar" style="animation-delay: 0.75s"></div>
+<div class="bar" style="animation-delay: 0.9s"></div>
+</div>
+<div style="font-size: 16px; font-weight: 600; color: #0B6B2B">Listening…</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button style="width: 96px; min-height: 64px; border: 1px solid #D5EBDC; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 14px; color: #12261A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>
+Add report
+</button>
+<a href="Handoff.dc.html" ref="{{ setNext }}" aria-label="Finish speaking" style="width: 88px; height: 88px; border-radius: 44px; background: #0B9E3A; display: flex; align-items: center; justify-content: center">
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+</a>
+<button style="width: 96px; min-height: 64px; border: 1px solid #D5EBDC; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 14px; color: #12261A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>
+Type
+</button>
+</div>
+<button style="min-height: 48px; border: 1px solid #B42318; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; color: #B42318">This is an emergency</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"language":{"editor":"enum","options":["Telugu","Hindi","Tamil","English"],"default":"Telugu"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const scripts = {
+Telugu: [
+"Cheppandi Ravi garu, em ayyindi?",
+"Rendu rojula nunchi fever, jalubu undi.",
+"Ayyo. Fever entha undi, chusara?",
+"Haa, 101 undi.",
+"Inka emaina unda? Daggu, body pains?",
+"Body pains unnayi, konchem daggu kuda.",
+"BP, sugar lantivi emaina unnaya?",
+"Ledu, emi levu.",
+"Sare. General Medicine doctor ni chupisthanu."
+],
+Hindi: [
+"Bataiye Ravi ji, kya hua?",
+"Do din se fever aur cold hai.",
+"Oho. Fever kitna hai, check kiya?",
+"Haan, 101 hai.",
+"Aur kuch? Khansi ya body pain?",
+"Body pain hai, thodi khansi bhi.",
+"BP ya sugar jaisi koi problem hai?",
+"Nahi, kuch nahi.",
+"Theek hai. General Medicine doctor dikhati hoon."
+],
+Tamil: [
+"Sollunga Ravi sir, enna aachu?",
+"Rendu naala fever, cold irukku.",
+"Aiyo. Fever evvalavu irukku, paathingala?",
+"Aama, 101 irukku.",
+"Vera edhavadhu irukka? Irumal, body pain?",
+"Body pain irukku, konjam irumal um.",
+"BP, sugar maadhiri edhavadhu irukka?",
+"Illa, edhuvum illa.",
+"Sari. General Medicine doctor kaatren."
+],
+English: [
+"Hi Ravi, what happened?",
+"Fever and cold for two days.",
+"Oh no. How high is the fever?",
+"It is 101.",
+"Anything else? Cough or body pain?",
+"Body pain, and a little cough.",
+"Any BP, sugar or regular medicines?",
+"No, nothing.",
+"Okay. Finding a General Medicine doctor."
+]
+};
+const language = scripts[this.props.language] ? this.props.language : 'Telugu';
+const shown = (this.state && this.state.shown) || 1;
+this.total = scripts[language].length;
+if (!this.setNext) this.setNext = (el) => { this.nextEl = el; };
+return {
+chip: language + ' · Change',
+setNext: this.setNext,
+messages: scripts[language].slice(0, shown).map((text, i) => ({ text: text, nurse: i % 2 === 0, user: i % 2 === 1 }))
+};
+}
+componentDidMount() {
+this.visible = typeof IntersectionObserver === 'undefined';
+this.wait = 0;
+this.timer = setInterval(() => {
+if (!this.nextEl) return;
+if (!this.io && typeof IntersectionObserver !== 'undefined') {
+this.io = new IntersectionObserver((entries) => {
+const now = entries[entries.length - 1].isIntersecting;
+if (now && !this.visible) {
+this.wait = 0;
+this.setState({ shown: 1 });
+}
+this.visible = now;
+});
+this.io.observe(this.nextEl);
+return;
+}
+if (!this.visible) return;
+const shown = (this.state && this.state.shown) || 1;
+if (shown < this.total) {
+this.setState({ shown: shown + 1 });
+} else if (this.wait < 1) {
+this.wait += 1;
+} else {
+this.wait = 0;
+this.setState({ shown: 1 });
+this.nextEl.click();
+}
+}, 1400);
+}
+componentWillUnmount() {
+clearInterval(this.timer);
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doctor's app: notes on</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+.bar{width:4px;height:20px;border-radius:2px;background:#0B9E3A;animation:listen 1s ease-in-out infinite}
+@keyframes listen{
+0%,100%{transform:scaleY(.25)}
+50%{transform:scaleY(1)}
+}
+.rec{animation:rec 1.4s ease-in-out infinite}
+@keyframes rec{
+0%,100%{opacity:1}
+50%{opacity:.3}
+}
+@media (prefers-reduced-motion: reduce){
+.bar,.rec{animation:none}
+}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="32" height="32" viewBox="0 0 40 40" role="img" aria-label="Aarogya logo"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column">
+<h1 style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; color: #12261A">Ravi, 34</h1>
+<div style="font-size: 13px; color: #4B5F52">Doctor's app · Room 204</div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: #F3FAF5; border: 1px solid #D5EBDC">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #B42318">
+<span class="rec" aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #D92D20"></span>
+Recording
+</div>
+<div style="font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{ time }}</div>
+<div style="flex-grow: 1"></div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 3px; height: 20px">
+<div class="bar" style="animation-delay: 0s"></div>
+<div class="bar" style="animation-delay: 0.15s"></div>
+<div class="bar" style="animation-delay: 0.3s"></div>
+<div class="bar" style="animation-delay: 0.45s"></div>
+<div class="bar" style="animation-delay: 0.6s"></div>
+</div>
+<div style="font-size: 14px; font-weight: 600; color: #0B6B2B">Taking notes</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #D5EBDC; border-radius: 16px; background: #FFFFFF">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #12261A">Notes so far</h2>
+<button style="height: 44px; padding: 0 4px; border: 0; background: transparent; font-family: inherit; font-size: 15px; font-weight: 600; color: #0B6B2B; text-decoration: underline">Edit</button>
+</div>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5">
+<li>Fever 101 °F for 2 days, with cold</li>
+<li>Body pains and a mild cough</li>
+<li>No BP, diabetes or regular medicines</li>
+<li>Advised rest and plenty of fluids</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #D5EBDC; border-radius: 16px; background: #FFFFFF">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #12261A">Prescription draft</h2>
+<button style="height: 44px; padding: 0 4px; border: 0; background: transparent; font-family: inherit; font-size: 15px; font-weight: 600; color: #0B6B2B; text-decoration: underline">Edit</button>
+</div>
+<div style="display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 15px; line-height: 1.5">
+<div>Paracetamol 650 mg</div><div style="color: #4B5F52">3 times a day · 3 days</div>
+<div>Cetirizine 10 mg</div><div style="color: #4B5F52">At night · 3 days</div>
+</div>
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52">Written from what you said. Check it before sending.</div>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="AfterCall.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; text-decoration: none">End and send to Ravi</a>
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">Ravi gets the recording, summary and prescription in his app.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { secs: 252 };
+}
+componentDidMount() {
+this.timer = setInterval(() => {
+this.setState({ secs: this.state.secs + 1 });
+}, 1000);
+}
+componentWillUnmount() {
+clearInterval(this.timer);
+}
+renderVals() {
+const secs = this.state.secs;
+return {
+time: String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0')
+};
+}
+}
+</script>
+</body>
+</html>

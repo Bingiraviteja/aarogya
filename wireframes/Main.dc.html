@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@600&family=Noto+Sans+Telugu:wght@600&family=Noto+Sans+Tamil:wght@600&family=Noto+Sans+Kannada:wght@600&family=Noto+Sans+Bengali:wght@600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+.ring{position:absolute;left:50%;top:50%;width:136px;height:136px;margin:-68px 0 0 -68px;border-radius:50%;background:#0B9E3A;opacity:0;animation:wave 2.4s ease-out infinite}
+.ring2{animation-delay:.8s}
+.ring3{animation-delay:1.6s}
+@keyframes wave{
+0%{transform:scale(1);opacity:.35}
+100%{transform:scale(1.7);opacity:0}
+}
+.shine{background:linear-gradient(100deg,#0B6B2B 0%,#0B6B2B 40%,#7BE0A0 50%,#0B6B2B 60%,#0B6B2B 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.8s linear infinite}
+@keyframes shine{
+0%{background-position:100% 0}
+100%{background-position:0% 0}
+}
+.ticker{animation:tick 17.5s ease-in-out infinite}
+@keyframes tick{
+0%,11%{transform:translateY(0)}
+14.28%,25.28%{transform:translateY(-44px)}
+28.57%,39.57%{transform:translateY(-88px)}
+42.85%,53.85%{transform:translateY(-132px)}
+57.14%,68.14%{transform:translateY(-176px)}
+71.42%,82.42%{transform:translateY(-220px)}
+85.71%,96.71%{transform:translateY(-264px)}
+100%{transform:translateY(-308px)}
+}
+@media (prefers-reduced-motion: reduce){
+.ring,.shine,.ticker{animation:none}
+.shine{color:#0B6B2B;background:none}
+}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Aarogya logo"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font-size: 20px; font-weight: 600; color: #0B6B2B">Aarogya</div>
+</div>
+<button aria-label="Profile" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600; line-height: 1.3; color: #12261A">Namaste, Ravi</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4B5F52">How are you feeling today?</p>
+</div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+<div aria-label="Tell me your concern" style="height: 44px; overflow: hidden; width: 100%">
+<div class="ticker" style="display: flex; flex-direction: column">
+<div class="shine" lang="en" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap">Tell me your concern</div>
+<div class="shine" lang="hi" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap; font-family: 'Noto Sans Devanagari', sans-serif">अपनी परेशानी बताइए</div>
+<div class="shine" lang="te" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap; font-family: 'Noto Sans Telugu', sans-serif">మీ ఇబ్బంది చెప్పండి</div>
+<div class="shine" lang="ta" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap; font-family: 'Noto Sans Tamil', sans-serif">உங்கள் கவலையைச் சொல்லுங்கள்</div>
+<div class="shine" lang="kn" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap; font-family: 'Noto Sans Kannada', sans-serif">ನಿಮ್ಮ ತೊಂದರೆ ಹೇಳಿ</div>
+<div class="shine" lang="bn" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap; font-family: 'Noto Sans Bengali', sans-serif">আপনার অসুবিধা বলুন</div>
+<div class="shine" lang="mr" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap; font-family: 'Noto Sans Devanagari', sans-serif">तुमचा त्रास सांगा</div>
+<div class="shine" lang="en" aria-hidden="true" style="height: 44px; line-height: 44px; font-size: 21px; font-weight: 600; text-align: center; white-space: nowrap">Tell me your concern</div>
+</div>
+</div>
+<div style="position: relative; width: 232px; height: 232px; display: flex; align-items: center; justify-content: center">
+<div class="ring" aria-hidden="true"></div>
+<div class="ring ring2" aria-hidden="true"></div>
+<div class="ring ring3" aria-hidden="true"></div>
+<a href="Talk.dc.html" aria-label="Talk to Nurse" style="position: relative; width: 136px; height: 136px; border-radius: 68px; background: #0B9E3A; display: flex; align-items: center; justify-content: center; text-decoration: none">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+</a>
+</div>
+<div style="font-size: 22px; font-weight: 600; color: #12261A">Talk to Nurse</div>
+<div style="font-size: 16px; line-height: 1.5; color: #4B5F52; text-align: center">I'll guide you to the right doctor.</div>
+<button style="height: 48px; padding: 0 16px; border: 0; background: transparent; font-family: inherit; font-size: 16px; color: #0B6B2B; text-decoration: underline">Type instead</button>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 12px 16px; border: 1px solid #D5EBDC; border-radius: 12px; background: #F3FAF5; font-family: inherit; text-align: left; color: #12261A">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 600">Your history</span>
+<span style="font-size: 14px; color: #4B5F52">Last visit: General Physician · 30 Nov 2026</span>
+</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -10,7 +10,6 @@ import { GREETING_LANGS, prefix, t, uiLang } from '../lib/i18n.js';
 import { deviceLanguage, useChoice } from '../lib/langChoice.js';
 import { Button, Chip, Glyph } from '../ui/index.js';
 import { TopBar, Journey, Conversation, Understood, Dock } from '../patient/talk.jsx';
-import { openFlow } from '../flow/Flow.jsx';
 import { StartView, FirstWords, ConfirmView, PassView, Emergency, TypeSheet, MicBlockedCard, KioskNext, PrivacyLine } from '../patient/views.jsx';
 
 const KIOSK_IDLE_MS = 90000;
@@ -134,18 +133,10 @@ export function PatientScreen({ v, kiosk, known = false, onExit, onRestart, samp
   const rows = tight ? 1 : layout.rows;
   const ul = uiLang(language);
 
-  // The conversation ends at the doctor card: once Aarogya has finished speaking, the journey continues there.
-  const finished = !kiosk && stage === 'done' && Boolean(v.result);
-  useEffect(() => {
-    if (!finished) return undefined;
-    const id = setTimeout(() => openFlow('Handoff', v.result, v.facts), v.orb === 'speaking' ? 7000 : 1200);
-    return () => clearTimeout(id);
-  }, [finished, v.orb]); // eslint-disable-line react-hooks/exhaustive-deps
-
   let body;
   if (showStart) {
     body = <StartView big={vp.tall} land={vp.land} short={vp.short} v={v} cycleLang={cycleLang} noKey={v.noKey && !v.sample} sampleReady={sampleReady} onSample={onSample} doors={!kiosk && !known} />;
-  } else if (done && kiosk) {
+  } else if (done) {
     body = (
       <PassView
         result={v.result}
@@ -164,30 +155,26 @@ export function PatientScreen({ v, kiosk, known = false, onExit, onRestart, samp
         }
       />
     );
-  } else if (confirming && kiosk) {
+  } else if (confirming) {
     body = <ConfirmView v={v} onYes={() => v.submitText(t('yes', ul))} onChange={() => v.submitText(t('change', ul))} />;
   } else {
-    // The conversation as a chat, then the microphone with "Type instead", then the emergency button.
+    // Phone and portrait tablet: one column (conversation, chips, kolam). Tablet or laptop held wide: the
+    // conversation and chips on the left, the kolam on the right.
     body = (
-      <div className="flex min-h-0 flex-1 flex-col land:mx-auto land:w-full land:max-w-[44rem]">
-        {awaitingFirst ? <FirstWords cycleLang={cycleLang} /> : <Conversation v={v} uiLanguage={language} />}
-        {stage === 'confirming' && !v.typing && (
-          <div lang={ul} className="flex shrink-0 flex-wrap justify-end gap-2 pt-1">
-            <Button variant="secondary" size="sm" icon="check" onClick={() => v.submitText(t('yes', ul))}>{t('yes', ul)}</Button>
-            <Button variant="quiet" size="sm" onClick={() => v.submitText(t('change', ul))}>{t('change', ul)}</Button>
+      <div className="flex min-h-0 flex-1 flex-col land:grid land:grid-cols-[minmax(0,1fr)_minmax(320px,36%)] land:grid-rows-[minmax(0,1fr)] land:gap-10">
+        <div className="flex min-h-0 flex-1 flex-col land:pb-3">
+          {awaitingFirst ? <FirstWords cycleLang={cycleLang} /> : <Conversation v={v} uiLanguage={language} tight={tight} onTight={() => setTight(true)} />}
+          <div className="mt-2 shrink-0">
+            <Understood facts={v.facts} fresh={v.freshFacts} thinking={v.orb === 'thinking' && Boolean(v.heard)} language={language} maxRows={rows} hints={awaitingFirst || !v.facts.length} />
           </div>
-        )}
-        <div className={`flex shrink-0 flex-col items-center ${v.typing ? 'pb-36 pt-2' : 'pt-2 short:pt-1.5'}`}>
+        </div>
+        <div className={`flex shrink-0 flex-col items-center land:justify-center ${v.typing ? 'pb-36 pt-2' : 'pt-2 short:pt-1.5'}`}>
           {v.typing ? null : v.micBlocked && voiceStage ? (
             <MicBlockedCard language={language} onRetry={v.retryMic} onType={() => v.setTyping(true)} />
           ) : (
-            <Dock v={v} size={Math.min(kolam, 168)} idleLang={cycleLang} showType={!v.typing && voiceStage && !v.sample} onType={() => v.setTyping(true)} />
+            <Dock v={v} size={kolam} idleLang={cycleLang} showType={v.offerTyping && !v.typing && voiceStage} onType={() => v.setTyping(true)} />
           )}
-          {!v.typing && (
-            <a href="tel:108" lang="en" className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-red bg-white px-4 font-display text-[1rem] font-semibold text-red-deep short:mt-2">
-              This is an emergency · Call 108
-            </a>
-          )}
+          {!v.typing && <PrivacyLine language={language || cycleLang} className="short:hidden" />}
         </div>
       </div>
     );
@@ -199,6 +186,7 @@ export function PatientScreen({ v, kiosk, known = false, onExit, onRestart, samp
         <TopBar language={showStart ? null : language} showNative={showStart} home={kiosk ? null : known ? '/me' : started ? '/' : null} homeLang={language || cycleFixed} onHome={known ? onExit : onRestart}>
           {v.sample && <Chip tone="mari" size="md" icon="play" lang={ul}>{t('sample', ul)}</Chip>}
         </TopBar>
+        {!showStart && <Journey step={v.step} language={language} />}
         {body}
       </div>
       {v.typing && voiceStage && <TypeSheet language={language} onSend={v.submitText} onClose={() => v.setTyping(false)} />}

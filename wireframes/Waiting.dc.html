@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Waiting for the call</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 24 24" role="img" aria-label="Done" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="#0B9E3A"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1 style="margin: 0; font-size: 20px; font-weight: 600; color: #12261A">Callback requested</h1>
+</div>
+<a href="Incoming.dc.html" ref="{{ setNext }}" aria-label="Time left until the doctor calls" style="align-self: center; position: relative; width: 200px; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: #12261A">
+<svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<circle cx="100" cy="100" r="92" fill="none" stroke="#E3F4E8" stroke-width="8"/>
+<circle cx="100" cy="100" r="92" fill="none" stroke="#0B9E3A" stroke-width="8" stroke-linecap="round" transform="rotate(-90 100 100)" style="stroke-dasharray: 578.05; stroke-dashoffset: {{ offset }}"/>
+</svg>
+<span style="position: relative; font-size: 13px; color: #4B5F52">Doctor calls in</span>
+<span style="position: relative; font-size: 38px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums">{{ time }}</span>
+<span style="position: relative; font-size: 13px; color: #4B5F52">seconds</span>
+</a>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: #F3FAF5">
+<img src="/_blob/e2e3182273c5c2bdf8972cb6c78127b8" alt="Photo of Dr. Suresh Rao" style="width: 48px; height: 48px; border-radius: 24px; object-fit: cover; object-position: center top; background: #FFFFFF; flex-shrink: 0">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 16px; font-weight: 600">Dr. Suresh Rao</div>
+<div style="font-size: 14px; color: #4B5F52">General Physician · will call you here</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #D5EBDC; border-radius: 16px; background: #FFFFFF">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #12261A">What the doctor will know</h2>
+<button aria-label="Play summary" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #0B9E3A; background: #F3FAF5; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+</button>
+</div>
+<div style="display: grid; grid-template-columns: 104px 1fr; gap: 6px 12px; font-size: 15px; line-height: 1.5">
+<div style="color: #4B5F52">Concern</div><div>Fever and cold</div>
+<div style="color: #4B5F52">Since</div><div>2 days</div>
+<div style="color: #4B5F52">Fever</div><div>101 °F, measured</div>
+<div style="color: #4B5F52">Also</div><div>Body pains, a little cough</div>
+<div style="color: #4B5F52">BP or sugar</div><div>None</div>
+</div>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 14px; line-height: 1.5; color: #4B5F52; text-align: center">Keep this phone nearby. It will ring like a normal call.</div>
+<div style="display: flex; gap: 12px">
+<button style="flex: 1; height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; color: #0B6B2B">Add a report</button>
+<button style="flex: 1; height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; color: #4B5F52">Cancel request</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { left: 10 };
+this.setNext = (el) => { this.nextEl = el; };
+}
+componentDidMount() {
+this.visible = typeof IntersectionObserver === 'undefined';
+this.timer = setInterval(() => {
+if (!this.nextEl) return;
+if (!this.io && typeof IntersectionObserver !== 'undefined') {
+this.io = new IntersectionObserver((entries) => {
+const now = entries[entries.length - 1].isIntersecting;
+if (now && !this.visible) this.setState({ left: 10 });
+this.visible = now;
+});
+this.io.observe(this.nextEl);
+return;
+}
+if (!this.visible) return;
+if (this.state.left > 0) {
+this.setState({ left: this.state.left - 1 });
+} else {
+this.setState({ left: 10 });
+this.nextEl.click();
+}
+}, 1000);
+}
+componentWillUnmount() {
+clearInterval(this.timer);
+}
+renderVals() {
+const left = this.state.left;
+return {
+time: String(left),
+offset: (578.05 * (1 - left / 10)).toFixed(2),
+setNext: this.setNext
+};
+}
+}
+</script>
+</body>
+</html>

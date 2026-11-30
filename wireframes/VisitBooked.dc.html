@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Visit booked</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 24 24" role="img" aria-label="Done" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="#0B9E3A"/><path d="M7.500 12.500l3 3 6-6.500" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="display: flex; flex-direction: column">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; color: #12261A">Your visit is booked</h1>
+<div style="font-size: 13px; color: #4B5F52">Confirmed by the hospital</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #D5EBDC; border-radius: 16px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(11, 107, 43, 0.08)">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 12px; background: #E3F4E8; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18v11H3z"/><path d="M8 10V4h8v6"/><path d="M12 5.500v3M10.500 7h3"/><path d="M6.500 13.500h2M6.500 17h2M15.500 13.500h2M15.500 17h2M10.500 21v-3.500h3V21"/></svg>
+</span>
+<div style="display: flex; flex-direction: column; gap: 1px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600; color: #12261A">Sanjeevani Hospital</h2>
+<div style="font-size: 13px; color: #4B5F52">1.2 km away</div>
+</div>
+</div>
+<div style="padding: 12px; border-radius: 12px; background: #F3FAF5; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 13px; color: #4B5F52">Your slot</div>
+<div style="font-size: 22px; font-weight: 600">Today, 6:30 PM</div>
+</div>
+<div style="display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; font-size: 15px; line-height: 1.5">
+<div style="color: #4B5F52">Doctor</div><div>Dr. Anitha Reddy, General Physician</div>
+<div style="color: #4B5F52">Booked for</div><div>Ravi</div>
+<div style="color: #4B5F52">Fee</div><div>₹500, pay at the hospital</div>
+</div>
+<a href="https://www.google.com/maps/search/?api=1&query=hospital+near+me" style="height: 52px; border-radius: 12px; border: 1px solid #0B9E3A; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; color: #0B6B2B; text-decoration: none; box-sizing: border-box">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>
+Show the way
+</a>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #F3FAF5">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+<div style="flex-grow: 1; font-size: 15px; line-height: 1.4">Reminder set for 5:30 PM, one hour before</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: 1px solid #D5EBDC; border-radius: 12px">
+<button aria-label="Play your summary" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #0B9E3A; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+</button>
+<div style="flex-grow: 1; font-size: 15px; line-height: 1.4">The doctor has your summary: fever and cold, 2 days</div>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="CheckIn.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; text-decoration: none">I have reached the hospital</a>
+<button style="height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; color: #4B5F52">Cancel visit</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

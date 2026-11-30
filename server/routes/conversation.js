@@ -437,6 +437,8 @@ function styleCore(o, { firstTurn, firstConfirm, phone, wasConfirming }) {
       ? 'the read-back was already given; if the patient said it is right, set stage "done" and tell them where to go; only if they corrected something, read back that part and ask whether it is right'
       : 'the read-back must end by asking whether it is right';
     if (firstConfirm && phone && !asciiDigits(o.reply).replace(/\D/g, '').includes(phone)) return 'the read-back must say their mobile number (in two groups of five digits) so they can check it';
+    // Many patients cannot read the list on the screen: the read-back has to be heard, not only shown.
+    if (firstConfirm && words(o.reply).length < 14) return 'the read-back is too short: say aloud, in a few short sentences, their name, the main problem and the details that matter most to the doctor, then ask whether it is right';
     return null;
   }
   const parts = sentences(o.reply);

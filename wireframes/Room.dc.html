@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doctor's app: patient waiting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&amp;family=Noto+Sans:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="32" height="32" viewBox="0 0 40 40" role="img" aria-label="Aarogya logo"><rect width="40" height="40" rx="10" fill="#0B9E3A"></rect><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"></path><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="font-size: 15px; font-weight: 600; color: #0B6B2B">Doctor's app · Patient waiting</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.3; color: #12261A">Ravi, 34</h1>
+<div style="font-size: 15px; color: #4B5F52">Checked in at 6:24 PM · slot 6:30 PM · speaks Telugu</div>
+</div>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 16px; border: 1px solid #0B9E3A; border-radius: 14px; background: #F3FAF5; font-family: inherit; text-align: left; color: #12261A">
+<span style="width: 48px; height: 48px; border-radius: 24px; background: #0B9E3A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg>
+</span>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 17px; font-weight: 600">Hear his concern</span>
+<span style="font-size: 14px; color: #4B5F52">Recording from the nurse chat · 40 seconds</span>
+</span>
+</button>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #D5EBDC; border-radius: 16px; background: #FFFFFF">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #12261A">Summary from the nurse</h2>
+<div style="display: grid; grid-template-columns: 104px 1fr; gap: 6px 12px; font-size: 15px; line-height: 1.5">
+<div style="color: #4B5F52">Concern</div><div>Fever and cold</div>
+<div style="color: #4B5F52">Since</div><div>2 days</div>
+<div style="color: #4B5F52">Fever</div><div>101 °F, measured</div>
+<div style="color: #4B5F52">Also</div><div>Body pains, a little cough</div>
+<div style="color: #4B5F52">BP or sugar</div><div>None</div>
+</div>
+</div>
+<button style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border: 1px solid #D5EBDC; border-radius: 12px; background: #FFFFFF; font-family: inherit; text-align: left; color: #12261A">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+<span style="flex-grow: 1; font-size: 15px; font-weight: 600">Past consultations (1)</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">Tell the patient before you start. Aarogya records the visit and takes notes for you.</div>
+<a href="RoomLive.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+Start notes
+</a>
+<button style="height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; color: #4B5F52">See patient without notes</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
