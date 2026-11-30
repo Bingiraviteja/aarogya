@@ -1,0 +1,59 @@
+/* Doctor-screen-only styles (DESIGN_V2 point 4: mock A's doctor view + C's brief card). Plain CSS for the
+   few things Tailwind cannot say well: queue rows, the player surface, the play button, the waveform.
+   Shared pieces (buttons, fields, tags, section labels) live in index.css and ui/primitives.jsx. */
+
+/* ---------- queue ---------- */
+.doc-qi {
+  position: relative; display: flex; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 12px 12px 12px; border-radius: 18px; background: #fff;
+  box-shadow: 0 0 0 1px #D5EBDC, 0 6px 14px -12px rgba(18,38,26,.45);
+  transition: box-shadow 200ms cubic-bezier(.2,0,0,1), background-color 200ms, transform 120ms;
+}
+.doc-qi:hover { box-shadow: 0 0 0 1px #E8D3BC, 0 10px 18px -12px rgba(18,38,26,.5); }
+.doc-qi:active { transform: scale(.99); }
+.doc-qi.is-sel { background: linear-gradient(180deg, #E3F4F0, #D3EEE9); box-shadow: 0 0 0 2px #0B9E3A, 0 10px 20px -14px #0A8431; }
+.doc-qi.is-urgent { background: #FFF1EE; box-shadow: 0 0 0 1.5px #F4C3BB, 0 8px 16px -12px rgba(176,32,26,.45); }
+.doc-qi.is-urgent::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: #C3261F; }
+.doc-qi.is-urgent.is-sel { background: linear-gradient(180deg, #FFEDE9, #FDE1DB); box-shadow: 0 0 0 2px #C3261F, 0 10px 20px -14px #9E1C16; }
+.doc-qi.is-heard:not(.is-sel) { background: rgba(255,255,255,.72); }
+.doc-qi .doc-newdot { position: absolute; left: -4px; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: #F2A93B; border: 2.5px solid #fff; box-shadow: 0 2px 4px rgba(18,38,26,.3); }
+.doc-qi.is-fresh { animation: doc-arrive 1.6s cubic-bezier(.2,0,0,1) 1; }
+@keyframes doc-arrive { 0% { transform: translateY(-6px); box-shadow: 0 0 0 3px #F2A93B; } 60% { box-shadow: 0 0 0 3px rgba(242,169,59,.6); } 100% { transform: none; } }
+
+
+/* ---------- player ---------- */
+.doc-player {
+  position: relative; overflow: hidden; border-radius: 28px;
+  background: radial-gradient(70% 120% at 100% 0%, rgba(255,213,138,.62), rgba(255,213,138,0) 60%), linear-gradient(135deg, #FFF3E0, #FDE3D2);
+  box-shadow: 0 1px 0 #fff inset, 0 22px 36px -26px rgba(18,38,26,.6), 0 0 0 1px #D5EBDC;
+}
+.doc-player.is-live { background: radial-gradient(70% 120% at 100% 0%, rgba(124,207,194,.42), rgba(124,207,194,0) 60%), linear-gradient(135deg, #FFF6EA, #FDE8D8); }
+.doc-play {
+  width: 84px; height: 84px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff;
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 30%), linear-gradient(180deg, #0B9E3A, #0B6B2B);
+  box-shadow: 0 0 0 8px rgba(11,158,58,.18), 0 16px 26px -10px rgba(11,107,43,.8);
+  transition: transform 120ms, box-shadow 200ms;
+}
+.doc-play:hover { box-shadow: 0 0 0 10px rgba(11,158,58,.22), 0 18px 28px -10px rgba(11,107,43,.85); }
+.doc-play:active { transform: scale(.96); }
+.doc-play.is-playing { animation: doc-halo 2.2s ease-in-out infinite; }
+.doc-play:disabled { background: #D5EBDC; color: #65574D; box-shadow: 0 0 0 8px rgba(234,219,201,.5); }
+@keyframes doc-halo { 0%,100% { box-shadow: 0 0 0 8px rgba(11,158,58,.18), 0 16px 26px -10px rgba(11,107,43,.8); } 50% { box-shadow: 0 0 0 14px rgba(11,158,58,.12), 0 16px 26px -10px rgba(11,107,43,.8); } }
+.doc-spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid rgba(255,255,255,.35); border-top-color: #fff; animation: doc-rot 900ms linear infinite; }
+@keyframes doc-rot { to { transform: rotate(360deg); } }
+
+.doc-wave { display: flex; align-items: center; gap: 3px; cursor: pointer; touch-action: manipulation; border-radius: 10px; }
+.doc-wave i { flex: 1; min-width: 2px; border-radius: 3px; background: #E7C9AA; transition: background-color 120ms; }
+.doc-wave i[data-s="p"] { background: #0A8431; }
+.doc-wave i[data-s="h"] { background: #E2765A; }
+.doc-wave.is-loading i { animation: doc-wave 900ms ease-in-out infinite alternate; }
+@keyframes doc-wave { from { opacity: .45; transform: scaleY(.55); } to { opacity: 1; transform: scaleY(1); } }
+
+.doc-sent { border-radius: 6px; transition: background-color 200ms, color 200ms; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.doc-sent:hover { background: rgba(211,238,233,.5); }
+.doc-sent.is-now { background: #D3EEE9; color: #0A5450; font-weight: 800; padding: 1px 3px; margin: 0 -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-play.is-playing, .doc-wave.is-loading i, .doc-qi.is-fresh { animation: none; }
+  .doc-spin { animation-duration: 2.4s; }
+}

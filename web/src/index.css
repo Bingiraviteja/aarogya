@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =====================================================================================
+   Aarogya global styles. Tokens live in tailwind.config.js; this file holds what Tailwind
+   cannot say well: per-script font stacks, the warm world background, masks, keyframes.
+   ===================================================================================== */
+
+:root {
+  /* Latin UI text: Nunito. Indic glyphs fall through to the Baloo sibling for that script. */
+  --baloo: 'Baloo 2 Variable', 'Baloo Tamma 2 Variable', 'Baloo Thambi 2 Variable', 'Baloo Tammudu 2 Variable', 'Baloo Da 2 Variable';
+  --font-ui: 'Poppins', 'Nunito Variable', var(--baloo), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Poppins', var(--baloo), 'Nunito Variable', system-ui, sans-serif;
+
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 320ms; --dur-text: 400ms;
+  --ease-standard: cubic-bezier(.2,0,0,1); --ease-out: cubic-bezier(0,0,.2,1); --ease-in-out: cubic-bezier(.4,0,.2,1);
+  --ease-spring: cubic-bezier(.2,1.6,.4,1);
+}
+
+/* Put the script's own Baloo sibling first so line boxes use its metrics (Indic text in a Latin-first
+   stack gets uneven lines). Latin digits inside Indic text then also come from Baloo, which matches. */
+:lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(kok), :lang(mai) {
+  --font-ui: 'Baloo 2 Variable', 'Nunito Variable', var(--baloo), system-ui, sans-serif;
+  --font-display: 'Baloo 2 Variable', var(--baloo), system-ui, sans-serif;
+}
+:lang(kn) {
+  --font-ui: 'Baloo Tamma 2 Variable', 'Nunito Variable', var(--baloo), system-ui, sans-serif;
+  --font-display: 'Baloo Tamma 2 Variable', 'Baloo 2 Variable', system-ui, sans-serif;
+}
+:lang(ta) {
+  --font-ui: 'Baloo Thambi 2 Variable', 'Nunito Variable', var(--baloo), system-ui, sans-serif;
+  --font-display: 'Baloo Thambi 2 Variable', 'Baloo 2 Variable', system-ui, sans-serif;
+}
+:lang(te) {
+  --font-ui: 'Baloo Tammudu 2 Variable', 'Nunito Variable', var(--baloo), system-ui, sans-serif;
+  --font-display: 'Baloo Tammudu 2 Variable', 'Baloo 2 Variable', system-ui, sans-serif;
+}
+:lang(bn), :lang(as) {
+  --font-ui: 'Baloo Da 2 Variable', 'Nunito Variable', var(--baloo), system-ui, sans-serif;
+  --font-display: 'Baloo Da 2 Variable', 'Baloo 2 Variable', system-ui, sans-serif;
+}
+
+/* A [lang] element re-resolves the stack for its own script; inside a display element it stays display. */
+body, :where([lang]) { font-family: var(--font-ui); }
+.font-display, .font-display :where([lang]:not(.font-ui)) { font-family: var(--font-display); }
+
+/* Indic text: never letter-space; give long lines room. Baloo above 600 turns childish on long lines. */
+:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(bn), :lang(mr), :lang(ml), :lang(gu), :lang(pa), :lang(or), :lang(od) {
+  letter-spacing: 0;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+html:not(.fonts-ready) #root { visibility: hidden; } /* see main.jsx */
+/* Browsers without dynamic viewport units (Safari before 15.4) fall back to 100vh. */
+@supports not (height: 100dvh) {
+  .h-\[100dvh\] { height: 100vh; }
+  .min-h-\[100dvh\] { min-height: 100vh; }
+}
+body {
+  margin: 0;
+  color: theme('colors.ink.DEFAULT');
+  background: theme('colors.cream.DEFAULT');
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { -webkit-touch-callout: none; }
+:focus-visible { outline: 3px solid theme('colors.teal.deep'); outline-offset: 3px; }
+
+/* ---------- the world: cream to peach under a soft sky, a little paper grain ---------- */
+:where(.world) { position: relative; }
+.world {
+  isolation: isolate;
+  background:
+    radial-gradient(120% 50% at 100% 0%, #E9F6EE 0%, rgba(233,246,238,0) 60%),
+    linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 60%, #F3FAF5 100%);
+}
+.world-alarm {
+  background: radial-gradient(110% 55% at 50% 0%, #FBD7D0 0%, rgba(251,215,208,0) 70%), linear-gradient(180deg, #FFF3EF 0%, #FFF8F3 100%);
+}
+
+/* ---------- shared surfaces (plain CSS, not @layer: some class names are built at runtime, e.g. btn-<variant>) ---------- */
+.card { @apply rounded-xl bg-paper shadow-3; }
+.card-soft { @apply rounded-xl shadow-2; background: rgba(255,255,255,.88); } /* no backdrop-filter: costly on low-end Android */
+.glass-pill { @apply rounded-full shadow-1; background: rgba(255,255,255,.78); }
+
+.btn {
+  @apply inline-flex min-h-12 select-none items-center justify-center gap-3 rounded-lg px-5 font-display font-bold leading-tight transition-transform duration-fast ease-standard;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { @apply cursor-not-allowed opacity-50; }
+.btn-primary { @apply text-white shadow-teal; background: #0A8431; }
+.btn-secondary { @apply bg-white text-teal-deep; box-shadow: 0 0 0 2.5px theme('colors.teal.light') inset, 0 10px 20px -14px rgba(10,132,49,.6); }
+.btn-change { @apply bg-white text-coral-ink; box-shadow: 0 0 0 2.5px theme('colors.coral.light') inset, 0 10px 20px -14px rgba(11,107,43,.6); }
+.btn-quiet { @apply text-teal-deep; background: rgba(255,255,255,.72); box-shadow: 0 0 0 1px theme('colors.line.soft'); }
+.btn-danger { @apply text-white shadow-red; background: linear-gradient(180deg, #D8352D, #B0201A); }
+.btn-lg { @apply min-h-[62px] rounded-[22px] text-[1.375rem]; }
+.btn-md { @apply min-h-[54px] rounded-[20px] text-[1.25rem]; }
+.btn-sm { @apply min-h-12 rounded-full px-4 text-label; }
+/* Latin-UI surfaces (the doctor's desk) set buttons in Nunito rather than the display face. */
+.ui-latin .btn { font-family: var(--font-ui); font-weight: 800; }
+
+/* Text field (doctor forms). The patient's typing sheet uses its own larger pill. */
+.field { height: 48px; width: 100%; border-radius: 14px; border: 2px solid theme('colors.line.DEFAULT'); background: #fff; padding: 0 14px; font-size: 1rem; font-weight: 600; color: theme('colors.ink.DEFAULT'); }
+.field::placeholder { color: #6B7D71; font-weight: 500; }
+.field:focus { outline: none; border-color: theme('colors.teal.mid'); box-shadow: 0 0 0 4px rgba(11,158,58,.15); }
+textarea.field { height: auto; padding: 10px 14px; line-height: 1.5; resize: vertical; }
+
+/* Fact chip: tinted picture on white, warm edge. */
+.fact-chip {
+  @apply inline-flex min-h-[46px] max-w-full items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 font-display text-[1.0625rem] font-semibold leading-[1.35] text-ink;
+  box-shadow: 0 1px 0 #fff inset, 0 3px 8px -5px rgba(18,38,26,.5);
+  border: 1.5px solid #D5EBDC;
+}
+.fact-chip-new {
+  border-color: theme('colors.teal.mid');
+  box-shadow: 0 0 0 4px rgba(11,158,58,.16), 0 8px 16px -8px rgba(10,132,49,.6);
+  animation: chip-pop .7s var(--ease-spring) both;
+}
+/* Tablet kiosk: chips a size up, read from arm's length. */
+@media (min-height: 980px), (min-width: 960px) and (min-aspect-ratio: 6/5) { .fact-chip { min-height: 54px; font-size: 1.25rem; padding-right: 1.125rem; } }
+/* The conversation, when a line is too long for a small screen even at the smallest type: it scrolls, and
+   the top edge fades so it reads as "more above", not as clipped. */
+.fade-top { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28px); mask-image: linear-gradient(180deg, transparent 0, #000 28px); }
+/* Folded chip panel: each chip keeps to one line (full text in its tooltip and in "show all"). */
+.chips-one-line [data-chip] .fact-chip { min-width: 0; }
+.chips-one-line [data-chip] .fact-chip > span:not([class*="shimmer"]) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fact-chip-ghost { @apply bg-transparent font-medium text-ink-3 shadow-none; border: 1.5px dashed theme('colors.line.dash'); }
+
+
+/* Shimmer placeholder chip (C): something is coming while Aarogya thinks. */
+.shimmer {
+  background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 80%) #EAF5EE;
+  background-size: 220% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Ticket tear: two half-circle notches and a dashed perforation. */
+.tear {
+  -webkit-mask: radial-gradient(circle 13px at 0 50%, transparent 98%, #000) left/51% 100% no-repeat,
+                radial-gradient(circle 13px at 100% 50%, transparent 98%, #000) right/51% 100% no-repeat;
+          mask: radial-gradient(circle 13px at 0 50%, transparent 98%, #000) left/51% 100% no-repeat,
+                radial-gradient(circle 13px at 100% 50%, transparent 98%, #000) right/51% 100% no-repeat;
+}
+
+/* Older conversation lines recede into the sky. */
+.recede { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70%); mask-image: linear-gradient(180deg, transparent 0, #000 70%); }
+
+/* ---------- keyframes ---------- */
+@keyframes chip-pop { 0% { transform: scale(.6) translateY(8px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes calm { 0%, 100% { opacity: .25; transform: scale(.99); } 50% { opacity: 1; transform: scale(1.02); } }
+@keyframes dot { 0%, 80%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-8px); opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes nudge { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.08); } 60% { transform: scale(.98); } }
+
+.anim-dot { animation: dot 1200ms var(--ease-in-out) infinite; }
+.anim-fade { animation: fade-in var(--dur-text) var(--ease-out) both; }
+.anim-fade-slow { animation: fade-in 600ms var(--ease-out) both; }
+.anim-rise { animation: rise-in 420ms var(--ease-out) both; }
+.anim-sheet { animation: sheet-up 360ms var(--ease-standard) both; }
+.anim-nudge { animation: nudge 900ms var(--ease-standard) 2; }
+.anim-calm { animation: calm 2.8s ease-in-out infinite; }
+
+/* v3: the incoming call. Rings spread out from the kolam; the Answer button breathes. */
+@keyframes ring-wave { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes ring-shake { 0%, 60%, 100% { transform: rotate(0); } 8%, 24%, 40% { transform: rotate(-12deg); } 16%, 32%, 48% { transform: rotate(12deg); } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(59,178,119,.55), 0 16px 26px -12px rgba(20,90,50,.8); } 50% { box-shadow: 0 0 0 16px rgba(59,178,119,0), 0 16px 26px -12px rgba(20,90,50,.8); } }
+@keyframes tick-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes catch { 0% { transform: scale(1); } 35% { transform: scale(.93); } 100% { transform: scale(1); } }
+.ring-wave { animation: ring-wave 2.4s var(--ease-out) infinite; }
+.ring-shake { animation: ring-shake 1.6s var(--ease-in-out) infinite; }
+.anim-breathe { animation: breathe 1.8s var(--ease-in-out) infinite; }
+.anim-tick { animation: tick-pop 420ms var(--ease-spring) both; }
+/* The kolam "catches" the patient's words the instant they stop talking. */
+.anim-catch { animation: catch 380ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-wave, .ring-shake, .anim-breathe, .anim-catch { animation: none !important; }
+  .ring-wave { opacity: .25; }
+  .anim-nudge, .anim-calm, .fact-chip-new { animation: none !important; }
+  .anim-dot { animation: none; opacity: .8; }
+  .anim-rise, .anim-sheet { animation: fade-in var(--dur-fast) linear both; }
+  .anim-fade, .anim-fade-slow { animation-duration: var(--dur-fast); }
+  .shimmer { animation: none; }
+}
+
+body[data-overlay] .demo-nav { display: none; }
+
+/* Spoken line: words not yet spoken wait in a soft tone and light up as the voice reaches them. */
+.spoken [data-on] { transition: color 180ms var(--ease-out); }
+.spoken [data-on="0"] { color: #7A8C80; } /* still 3.4:1 or more on the background */
+
+/* Start screen: the cycling line shines; the mic sends out waves. */
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+.shine {
+  background: linear-gradient(100deg, #0B6B2B 0%, #0B6B2B 40%, #7BE0A0 50%, #0B6B2B 60%, #0B6B2B 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine 2.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .shine { animation: none; background: none; color: #0B6B2B; } }

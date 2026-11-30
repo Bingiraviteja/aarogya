@@ -1,0 +1,1541 @@
+[
+  {
+    "id": "v_seed_murugan",
+    "token": "CA-002",
+    "patientId": "9000000104",
+    "department": "Cardiology",
+    "departmentLocal": "இதய நோய் பிரிவு",
+    "doctorId": "d_cardio",
+    "doctorName": "Dr. Anil Menon",
+    "mode": "in_clinic",
+    "language": "ta-IN",
+    "urgent": true,
+    "urgentReason": "Heavy chest pressure for 20 minutes, spreading to the left arm, with sweating and some breathlessness",
+    "secondOpinion": false,
+    "reason": "நெஞ்சு அழுத்தத்தை இதய மருத்துவர் உடனே பார்ப்பார்.",
+    "reasonEn": "Chest pressure is seen straight away by the heart team.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "நெஞ்சுல அழுத்தம்"
+      },
+      {
+        "kind": "since",
+        "text": "இருபது நிமிஷமா"
+      },
+      {
+        "kind": "since",
+        "text": "படி ஏறும்போது ஆரம்பம்"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "இடது கை கனம்"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "வியர்வை"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "கொஞ்சம் மூச்சு வாங்குது"
+      },
+      {
+        "kind": "name",
+        "text": "முருகன் செல்வம்"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Heavy chest pressure"
+      },
+      {
+        "kind": "since",
+        "text": "20 minutes"
+      },
+      {
+        "kind": "since",
+        "text": "Began while climbing stairs"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Left arm feels heavy"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Sweating"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Some breathlessness"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "நெஞ்சுல ரொம்ப அழுத்தமா இருக்கு",
+        "language": "ta-IN",
+        "english": "There is a lot of pressure in my chest"
+      },
+      {
+        "text": "இடது கை கனமா இருக்கு",
+        "language": "ta-IN",
+        "english": "My left arm feels heavy"
+      }
+    ],
+    "brief": "Urgent. Murugan Selvam, 61, Tamil speaker. For the last twenty minutes he has had heavy pressure in the chest that began while climbing stairs, with heaviness in the left arm, sweating and some breathlessness. He was sent to emergency care straight away.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "Heavy chest pressure with left arm heaviness",
+      "age": "61",
+      "onset": "20 minutes ago, while climbing stairs",
+      "location": "Chest, left arm",
+      "character": "Heavy pressure",
+      "severity": null,
+      "better_or_worse_with": null,
+      "associated_symptoms": "Sweating, some breathlessness",
+      "past_history": null,
+      "medicines_taken": null,
+      "allergies": null,
+      "reports": null,
+      "second_opinion": false,
+      "patient_concern": "Frightened",
+      "patient_phrases": [
+        "நெஞ்சுல ரொம்ப அழுத்தமா இருக்கு",
+        "இடது கை கனமா இருக்கு"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "நெஞ்சுல ரொம்ப அழுத்தமா இருக்கு, இருபது நிமிஷமா. படி ஏறும்போது ஆரம்பிச்சது. இடது கை கனமா இருக்கு, வியர்வை வருது, கொஞ்சம் மூச்சு வாங்குது.",
+        "language": "ta-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "தயவுசெய்து இப்போதே 108 க்கு அழையுங்கள், அல்லது இந்த திரையை முன் மேசையில் காட்டுங்கள். உங்கள் டாக்டருக்கு இப்போதே தகவல் போகிறது. பதற வேண்டாம், உதவி உடனே வரும்.",
+        "language": "ta-IN"
+      }
+    ],
+    "kiosk": false,
+    "briefPlayed": false,
+    "feedback": null,
+    "minutesAgo": 4
+  },
+  {
+    "id": "v_seed_walkin_child",
+    "token": "PA-006",
+    "patientId": "anon_seed_walkin",
+    "department": "Paediatrics",
+    "departmentLocal": "बच्चों का विभाग",
+    "doctorId": "d_paed",
+    "doctorName": "Dr. Lakshmi Gowda",
+    "mode": "in_clinic",
+    "language": "hi-IN",
+    "urgent": true,
+    "urgentReason": "Young daughter with fever up to 104 since last night and a fit just now",
+    "secondOpinion": false,
+    "reason": "बच्ची को बच्चों की डॉक्टर तुरंत देखेंगी।",
+    "reasonEn": "Children are seen by Paediatrics.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "बेटी को तेज़ बुखार"
+      },
+      {
+        "kind": "since",
+        "text": "कल रात से"
+      },
+      {
+        "kind": "severity",
+        "text": "104 तक"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "अभी झटके आए"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Daughter has high fever"
+      },
+      {
+        "kind": "since",
+        "text": "Since last night"
+      },
+      {
+        "kind": "severity",
+        "text": "Up to 104"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Had a fit just now"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "अभी उसको झटके आए थे",
+        "language": "hi-IN",
+        "english": "She just had a fit"
+      }
+    ],
+    "brief": "Urgent. Unnamed patient: a parent speaking Hindi about their young daughter. The child has had fever since last night, up to 104, and had a fit just now. The family was sent to emergency care straight away.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "High fever in a young child with a fit",
+      "age": null,
+      "onset": "Since last night",
+      "location": null,
+      "character": null,
+      "severity": "Fever up to 104",
+      "better_or_worse_with": null,
+      "associated_symptoms": "A fit just now",
+      "past_history": null,
+      "medicines_taken": null,
+      "allergies": null,
+      "reports": null,
+      "second_opinion": false,
+      "patient_concern": "Parent frightened",
+      "patient_phrases": [
+        "अभी उसको झटके आए थे"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "मेरी बेटी को कल रात से बहुत तेज़ बुखार है, 104 तक गया, और अभी उसको झटके आए थे।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "कृपया अभी 108 पर कॉल करें या बच्ची को तुरंत इमरजेंसी में ले जाएँ, या यह स्क्रीन फ्रंट डेस्क पर दिखाएँ। डॉक्टर को इसी समय बताया जा रहा है। घबराइए नहीं, मदद अभी मिलेगी।",
+        "language": "hi-IN"
+      }
+    ],
+    "kiosk": true,
+    "briefPlayed": false,
+    "feedback": null,
+    "minutesAgo": 9
+  },
+  {
+    "id": "v_seed_venkatesh",
+    "token": "OR-005",
+    "patientId": "9000000103",
+    "department": "Orthopaedics",
+    "departmentLocal": "ఎముకల విభాగం",
+    "doctorId": "d_ortho",
+    "doctorName": "Dr. Suresh Reddy",
+    "mode": "in_clinic",
+    "language": "te-IN",
+    "urgent": false,
+    "urgentReason": null,
+    "secondOpinion": true,
+    "reason": "మోకాలి సమస్యలు ఎముకల విభాగం చూస్తుంది.",
+    "reasonEn": "Knee problems and surgery advice are handled by Orthopaedics.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "కుడి మోకాలి నొప్పి"
+      },
+      {
+        "kind": "second_opinion",
+        "text": "ఆపరేషన్ అన్నారు, second opinion"
+      },
+      {
+        "kind": "since",
+        "text": "రెండు సంవత్సరాల నుంచి"
+      },
+      {
+        "kind": "worse",
+        "text": "మెట్లు ఎక్కేటప్పుడు ఎక్కువ"
+      },
+      {
+        "kind": "worse",
+        "text": "కూర్చుని లేచేటప్పుడు"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "ఉదయం 15 నిమిషాలు బిగుసుకుపోవడం"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "అప్పుడప్పుడు వాపు"
+      },
+      {
+        "kind": "tried",
+        "text": "వారానికి 2-3 సార్లు painkiller"
+      },
+      {
+        "kind": "allergy",
+        "text": "Allergy ఏమీ లేదు"
+      },
+      {
+        "kind": "reports",
+        "text": "X-ray report ఉంది"
+      },
+      {
+        "kind": "name",
+        "text": "వెంకటేశ్ నాయుడు"
+      },
+      {
+        "kind": "phone",
+        "text": "90000 00103"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Right knee pain"
+      },
+      {
+        "kind": "second_opinion",
+        "text": "Surgery advised elsewhere"
+      },
+      {
+        "kind": "since",
+        "text": "Two years"
+      },
+      {
+        "kind": "worse",
+        "text": "Climbing stairs"
+      },
+      {
+        "kind": "worse",
+        "text": "Getting up after sitting"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Morning stiffness, 15 minutes"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Occasional swelling"
+      },
+      {
+        "kind": "tried",
+        "text": "Painkiller 2-3 times a week"
+      },
+      {
+        "kind": "allergy",
+        "text": "No allergies"
+      },
+      {
+        "kind": "reports",
+        "text": "Brought knee X-ray"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "మెట్లు ఎక్కేటప్పుడు, కూర్చుని లేచేటప్పుడు నొప్పి ఎక్కువ",
+        "language": "te-IN",
+        "english": "The pain is worse climbing stairs and getting up after sitting"
+      },
+      {
+        "text": "ఆపరేషన్ నిజంగా అవసరమా",
+        "language": "te-IN",
+        "english": "Is the operation really needed?"
+      }
+    ],
+    "brief": "Venkatesh Naidu, 52, Telugu speaker, wants a second opinion on his right knee. Pain for about two years, worse on stairs and when getting up after sitting, with morning stiffness for about fifteen minutes and occasional swelling. Another doctor advised an operation; he has brought his X-ray report. Takes a painkiller two or three times a week. No allergies. His main worry is whether the operation is really needed.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "Right knee pain; second opinion on advised operation",
+      "age": "52",
+      "onset": "About two years",
+      "location": "Right knee",
+      "character": "Pain with morning stiffness",
+      "severity": null,
+      "better_or_worse_with": "Worse on stairs and getting up after sitting",
+      "associated_symptoms": "Morning stiffness about 15 minutes, occasional swelling",
+      "past_history": null,
+      "medicines_taken": "Painkiller 2-3 times a week",
+      "allergies": "None",
+      "reports": "Knee X-ray report",
+      "second_opinion": true,
+      "patient_concern": "Whether the operation is really needed",
+      "patient_phrases": [
+        "మెట్లు ఎక్కేటప్పుడు, కూర్చుని లేచేటప్పుడు నొప్పి ఎక్కువ",
+        "ఆపరేషన్ నిజంగా అవసరమా"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "నమస్తే, నాకు కుడి మోకాలి నొప్పి ఉంది. వేరే డాక్టర్ ఆపరేషన్ చేయాలి అన్నారు, second opinion కావాలి.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "నమస్కారం అండి. మీరు ఇక్కడ చెప్పేది పూర్తిగా గోప్యంగా ఉంటుంది, మీ డాక్టర్‌కి మాత్రమే వెళ్తుంది. ఈ నొప్పి ఎప్పటి నుంచి ఉంది?",
+        "language": "te-IN"
+      },
+      {
+        "role": "patient",
+        "text": "రెండు సంవత్సరాల నుంచి. మెట్లు ఎక్కేటప్పుడు, కూర్చుని లేచేటప్పుడు నొప్పి ఎక్కువ.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ఉదయం లేవగానే మోకాలు బిగుసుకుపోయినట్టు ఉంటుందా?",
+        "language": "te-IN"
+      },
+      {
+        "role": "patient",
+        "text": "అవును, ఒక పదిహేను నిమిషాలు. అప్పుడప్పుడు వాపు కూడా వస్తుంది.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "నొప్పికి ఏమైనా మందులు వాడుతున్నారా?",
+        "language": "te-IN"
+      },
+      {
+        "role": "patient",
+        "text": "వారానికి రెండు మూడు సార్లు painkiller వేసుకుంటాను. Allergy ఏమీ లేదు.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "మీ దగ్గర X-ray లేదా ఏదైనా report ఉందా?",
+        "language": "te-IN"
+      },
+      {
+        "role": "patient",
+        "text": "అవును, X-ray report తెచ్చాను. నాకు భయం, ఆపరేషన్ నిజంగా అవసరమా అని.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "అలా అనిపించడం సహజమే అండి. మీ పేరు చెప్తారా?",
+        "language": "te-IN"
+      },
+      {
+        "role": "patient",
+        "text": "వెంకటేశ్ నాయుడు. వయసు 52.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ధన్యవాదాలు వెంకటేశ్ నాయుడు గారు. మీ మొబైల్ నంబర్ చెప్తారా? దాంతో డాక్టర్ మీ రికార్డులు చూడగలరు.",
+        "language": "te-IN"
+      },
+      {
+        "role": "patient",
+        "text": "90000 00103.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ఒకసారి సరిచూస్తాను. మీ పేరు వెంకటేశ్ నాయుడు, నంబర్ 90000 00103. రెండేళ్లుగా కుడి మోకాలి నొప్పి, మెట్లు ఎక్కేటప్పుడు ఎక్కువ, ఉదయం బిగుసుకుపోవడం. వేరే డాక్టర్ ఆపరేషన్ అన్నారు, మీకు second opinion కావాలి. ఇది సరైనదేనా?",
+        "language": "te-IN"
+      },
+      {
+        "role": "patient",
+        "text": "అవును, సరైనదే.",
+        "language": "te-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "మిమ్మల్ని ఎముకల విభాగంలో డాక్టర్ సురేష్ రెడ్డి గారు క్లినిక్‌లో చూస్తారు. మోకాలి సమస్యలు ఆ విభాగమే చూస్తుంది. మీ X-ray report కూడా తీసుకెళ్లండి.",
+        "language": "te-IN"
+      }
+    ],
+    "kiosk": false,
+    "briefPlayed": false,
+    "feedback": null,
+    "minutesAgo": 15
+  },
+  {
+    "id": "v_seed_basavaraj_today",
+    "token": "GM-012",
+    "patientId": "9000000101",
+    "department": "General Medicine",
+    "departmentLocal": "ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ ವಿಭಾಗ",
+    "doctorId": "d_gm",
+    "doctorName": "Dr. Meera Iyer",
+    "mode": "in_clinic",
+    "language": "kn-IN",
+    "urgent": false,
+    "urgentReason": null,
+    "secondOpinion": false,
+    "reason": "Sugar ಮತ್ತು ಕಾಲಿನ ಉರಿ ಎರಡನ್ನೂ ಸಾಮಾನ್ಯ ವೈದ್ಯರು ನೋಡುತ್ತಾರೆ.",
+    "reasonEn": "Diabetes care and the foot symptoms are both handled in General Medicine.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "ಕಾಲುಗಳಲ್ಲಿ ಉರಿ, ಜುಮ್ಮೆನಿಸುವಿಕೆ"
+      },
+      {
+        "kind": "since",
+        "text": "ಮೂರು ವಾರದಿಂದ"
+      },
+      {
+        "kind": "where",
+        "text": "ಎರಡೂ ಕಾಲುಗಳು"
+      },
+      {
+        "kind": "worse",
+        "text": "ರಾತ್ರಿ ಜಾಸ್ತಿ"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "ನಿದ್ದೆ ಬರೋದಿಲ್ಲ"
+      },
+      {
+        "kind": "reports",
+        "text": "ಬೆಳಿಗ್ಗೆ sugar ಸುಮಾರು 250"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "ಕಾಲಿನಲ್ಲಿ ಗಾಯ ಇಲ್ಲ"
+      },
+      {
+        "kind": "tried",
+        "text": "Metformin, BP ಮಾತ್ರೆ"
+      },
+      {
+        "kind": "tried",
+        "text": "ಸಂಜೆ ಮಾತ್ರೆ ಮರೆತುಹೋಗುತ್ತೆ"
+      },
+      {
+        "kind": "allergy",
+        "text": "Allergy ಇಲ್ಲ"
+      },
+      {
+        "kind": "name",
+        "text": "ಬಸವರಾಜ ಪಾಟೀಲ"
+      },
+      {
+        "kind": "phone",
+        "text": "90000 00101"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Burning, tingling in feet"
+      },
+      {
+        "kind": "since",
+        "text": "Three weeks"
+      },
+      {
+        "kind": "where",
+        "text": "Both feet"
+      },
+      {
+        "kind": "worse",
+        "text": "At night"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Poor sleep"
+      },
+      {
+        "kind": "reports",
+        "text": "Home fasting sugar about 250"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "No foot wounds"
+      },
+      {
+        "kind": "tried",
+        "text": "Metformin and BP tablet"
+      },
+      {
+        "kind": "tried",
+        "text": "Often misses the evening dose"
+      },
+      {
+        "kind": "allergy",
+        "text": "No allergies"
+      },
+      {
+        "kind": "history",
+        "text": "Diabetes 12 years, BP (on record)"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "ಸಂಜೆ ಮಾತ್ರೆ ಮರೆತು ಹೋಗುತ್ತೆ",
+        "language": "kn-IN",
+        "english": "I forget the evening tablet"
+      },
+      {
+        "text": "ನನಗೆ ಭಯ, sugar control ತಪ್ಪಿದೆ ಅಂತ",
+        "language": "kn-IN",
+        "english": "I'm afraid my sugar is out of control"
+      }
+    ],
+    "brief": "Basavaraj Patil, 68, Kannada speaker, a returning patient with diabetes for twelve years and high blood pressure on record. For three weeks he has had burning and tingling in both feet, worse at night and disturbing his sleep. Fasting sugar at home is around 250. He takes metformin and a BP tablet but often forgets the evening dose; his medicine check-ins also flagged missed doses. No wounds on the feet. No allergies. He worries his sugar is out of control.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "Burning and tingling in both feet; high sugar readings",
+      "age": "68",
+      "onset": "Three weeks",
+      "location": "Both feet",
+      "character": "Burning, tingling",
+      "severity": "Disturbs sleep",
+      "better_or_worse_with": "Worse at night",
+      "associated_symptoms": "Poor sleep; no foot wounds",
+      "past_history": "Type 2 diabetes 12 years, high blood pressure",
+      "medicines_taken": "Metformin (often misses evening dose), BP tablet",
+      "allergies": "None",
+      "reports": "Home glucometer: fasting sugar about 250",
+      "second_opinion": false,
+      "patient_concern": "Sugar is out of control",
+      "patient_phrases": [
+        "ಸಂಜೆ ಮಾತ್ರೆ ಮರೆತು ಹೋಗುತ್ತೆ",
+        "ನನಗೆ ಭಯ, sugar control ತಪ್ಪಿದೆ ಅಂತ"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "ನಮಸ್ಕಾರ, ಮೂರು ವಾರದಿಂದ ಕಾಲುಗಳಲ್ಲಿ ಉರಿ, ಜುಮ್ಮೆನ್ನುತ್ತೆ. Sugar ಕೂಡ ಜಾಸ್ತಿ ಇದೆ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ನಮಸ್ಕಾರ. ನೀವು ಇಲ್ಲಿ ಹೇಳುವುದು ಗೌಪ್ಯವಾಗಿರುತ್ತದೆ, ನಿಮ್ಮ ಡಾಕ್ಟರ್‌ಗೆ ಮಾತ್ರ ಹೋಗುತ್ತದೆ. ಉರಿ ಯಾವಾಗ ಹೆಚ್ಚಾಗುತ್ತದೆ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ರಾತ್ರಿ ಜಾಸ್ತಿ. ನಿದ್ದೆ ಬರೋದಿಲ್ಲ. ಎರಡೂ ಕಾಲಲ್ಲೂ ಇದೆ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ನಿದ್ದೆ ಬಾರದಿರುವುದು ತುಂಬಾ ಕಷ್ಟ. ಮನೆಯಲ್ಲಿ sugar ಎಷ್ಟು ಬರುತ್ತಿದೆ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಬೆಳಿಗ್ಗೆ ಖಾಲಿ ಹೊಟ್ಟೆಯಲ್ಲಿ ಸುಮಾರು 250.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ಈಗ ಯಾವ ಮಾತ್ರೆಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದೀರಿ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "Metformin, BP ಮಾತ್ರೆ. ಆದರೆ ಸಂಜೆ ಮಾತ್ರೆ ಮರೆತು ಹೋಗುತ್ತೆ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ಕಾಲುಗಳಲ್ಲಿ ಏನಾದರೂ ಗಾಯ ಅಥವಾ ಹುಣ್ಣು ಕಾಣಿಸಿದೆಯಾ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಇಲ್ಲ, ಗಾಯ ಏನೂ ಇಲ್ಲ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ಯಾವುದಾದರೂ ಔಷಧಿಗೆ allergy ಇದೆಯಾ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಇಲ್ಲ, allergy ಇಲ್ಲ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ನಿಮ್ಮ ಹೆಸರು ಹೇಳುತ್ತೀರಾ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಬಸವರಾಜ ಪಾಟೀಲ. Number 90000 00101.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ಧನ್ಯವಾದ ಬಸವರಾಜ ಪಾಟೀಲ ಅವರೇ. ಒಮ್ಮೆ ಸರಿನೋಡುತ್ತೇನೆ: ನಂಬರ್ 90000 00101. ಮೂರು ವಾರದಿಂದ ಎರಡೂ ಕಾಲುಗಳಲ್ಲಿ ಉರಿ ಮತ್ತು ಜುಮ್ಮೆನಿಸುವಿಕೆ, ರಾತ್ರಿ ಜಾಸ್ತಿ. ಬೆಳಿಗ್ಗೆ sugar ಸುಮಾರು 250, ಸಂಜೆ ಮಾತ್ರೆ ಆಗಾಗ ಮರೆತುಹೋಗುತ್ತದೆ. ಇದು ಸರಿಯೇ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಹೌದು, ಸರಿ. ನನಗೆ ಭಯ, sugar control ತಪ್ಪಿದೆ ಅಂತ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ನಿಮ್ಮನ್ನು ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ ವಿಭಾಗದಲ್ಲಿ ಡಾಕ್ಟರ್ ಮೀರಾ ಅಯ್ಯರ್ ಕ್ಲಿನಿಕ್‌ನಲ್ಲಿ ನೋಡುತ್ತಾರೆ. Sugar ಮತ್ತು ಕಾಲಿನ ಉರಿ ಎರಡನ್ನೂ ಅವರು ನೋಡುತ್ತಾರೆ. ಚಿಂತೆ ಮಾಡಬೇಡಿ.",
+        "language": "kn-IN"
+      }
+    ],
+    "kiosk": false,
+    "briefPlayed": false,
+    "feedback": null,
+    "minutesAgo": 25
+  },
+  {
+    "id": "v_seed_sunita",
+    "token": "GY-008",
+    "patientId": "9000000102",
+    "department": "Gynaecology",
+    "departmentLocal": "स्त्री रोग विभाग",
+    "doctorId": "d_gyn",
+    "doctorName": "Dr. Kavita Deshpande",
+    "mode": "in_clinic",
+    "language": "hi-IN",
+    "urgent": false,
+    "urgentReason": null,
+    "secondOpinion": false,
+    "reason": "पीरियड्स से जुड़ी परेशानी स्त्री रोग विभाग देखता है।",
+    "reasonEn": "Period problems are handled by Gynaecology.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "पीरियड्स जल्दी-जल्दी आना"
+      },
+      {
+        "kind": "since",
+        "text": "तीन महीने से"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "बहुत ज़्यादा bleeding"
+      },
+      {
+        "kind": "where",
+        "text": "नीचे पेट में"
+      },
+      {
+        "kind": "severity",
+        "text": "पहले दो दिन बहुत दर्द"
+      },
+      {
+        "kind": "tried",
+        "text": "दर्द में painkiller"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "थकान"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "कभी-कभी चक्कर"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "प्रेग्नेंसी की संभावना नहीं"
+      },
+      {
+        "kind": "allergy",
+        "text": "कोई एलर्जी नहीं"
+      },
+      {
+        "kind": "reports",
+        "text": "कोई report नहीं"
+      },
+      {
+        "kind": "name",
+        "text": "सुनीता वर्मा"
+      },
+      {
+        "kind": "phone",
+        "text": "90000 00102"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Periods every 2-3 weeks"
+      },
+      {
+        "kind": "since",
+        "text": "Three months"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Very heavy bleeding"
+      },
+      {
+        "kind": "where",
+        "text": "Lower abdomen"
+      },
+      {
+        "kind": "severity",
+        "text": "Strong pain first 2 days"
+      },
+      {
+        "kind": "tried",
+        "text": "Painkiller during periods"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Tiredness"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Occasional dizziness"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Probably not pregnant"
+      },
+      {
+        "kind": "allergy",
+        "text": "No allergies"
+      },
+      {
+        "kind": "reports",
+        "text": "No reports"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "पीरियड्स हर दो-तीन हफ्ते में आ जाते हैं",
+        "language": "hi-IN",
+        "english": "My periods come every two to three weeks"
+      },
+      {
+        "text": "बहुत ज़्यादा bleeding होती है",
+        "language": "hi-IN",
+        "english": "There is a lot of bleeding"
+      },
+      {
+        "text": "बताने में थोड़ी शर्म आती है",
+        "language": "hi-IN",
+        "english": "I feel a bit shy saying this"
+      }
+    ],
+    "brief": "Sunita Verma, 34, Hindi speaker. For three months her periods have come every two to three weeks with very heavy bleeding, and strong lower abdominal pain for the first two days, for which she takes a painkiller. She feels tired and sometimes dizzy. She does not think she is pregnant. No allergies and no reports. She felt shy talking about this.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "Frequent, heavy periods with cramps",
+      "age": "34",
+      "onset": "Three months",
+      "location": "Lower abdomen",
+      "character": "Cramping pain",
+      "severity": "Strong for the first two days",
+      "better_or_worse_with": null,
+      "associated_symptoms": "Very heavy bleeding, tiredness, occasional dizziness; does not think she is pregnant",
+      "past_history": null,
+      "medicines_taken": "Painkiller during periods",
+      "allergies": "None",
+      "reports": "None",
+      "second_opinion": false,
+      "patient_concern": "Felt shy to talk about it",
+      "patient_phrases": [
+        "पीरियड्स हर दो-तीन हफ्ते में आ जाते हैं",
+        "बहुत ज़्यादा bleeding होती है"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "मुझे पीरियड्स की थोड़ी problem है, बताने में थोड़ी शर्म आती है।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "नमस्ते। आप बिल्कुल बेझिझक बताइए, यहाँ आपकी हर बात पूरी तरह निजी है और सिर्फ़ आपके डॉक्टर तक जाएगी। यह परेशानी कब से है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "तीन महीने से। पीरियड्स हर दो-तीन हफ्ते में आ जाते हैं और बहुत ज़्यादा bleeding होती है।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "यह सच में थका देने वाला होगा। क्या इसके साथ पेट में दर्द भी होता है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "हाँ, पहले दो दिन नीचे पेट में बहुत दर्द होता है। तब painkiller लेती हूँ।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "क्या आपको कमज़ोरी या चक्कर जैसा लगता है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "हाँ, थकान रहती है और कभी-कभी चक्कर आता है।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "क्या प्रेग्नेंसी की कोई संभावना है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "नहीं, ऐसा नहीं लगता।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "किसी दवाई से आपको एलर्जी है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "नहीं, कोई एलर्जी नहीं। कोई report भी नहीं है।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "आपका नाम क्या है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "सुनीता वर्मा। उम्र 34।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "धन्यवाद सुनीता वर्मा जी। आपका मोबाइल नंबर बता दीजिए, ताकि डॉक्टर आपके रिकॉर्ड देख सकें।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "90000 00102",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "एक बार मिला लेती हूँ। आप सुनीता वर्मा हैं, नंबर 90000 00102। तीन महीने से पीरियड्स हर दो-तीन हफ्ते में आते हैं, bleeding बहुत ज़्यादा होती है, पहले दो दिन नीचे पेट में तेज़ दर्द होता है, और थकान व चक्कर रहते हैं। क्या यह सही है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "हाँ, सही है।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "आपको स्त्री रोग विभाग में डॉक्टर कविता देशपांडे क्लिनिक में देखेंगी। पीरियड्स से जुड़ी परेशानी यही विभाग देखता है। आपकी बात सिर्फ़ उन्हीं तक जाएगी।",
+        "language": "hi-IN"
+      }
+    ],
+    "kiosk": false,
+    "briefPlayed": true,
+    "feedback": null,
+    "minutesAgo": 40
+  },
+  {
+    "id": "v_seed_ananya",
+    "token": "DE-004",
+    "patientId": "9000000105",
+    "department": "Dermatology",
+    "departmentLocal": "Skin care",
+    "doctorId": "d_derm",
+    "doctorName": "Dr. Farah Siddiqui",
+    "mode": "online",
+    "language": "en-IN",
+    "urgent": false,
+    "urgentReason": null,
+    "secondOpinion": false,
+    "reason": "Skin rashes are looked after in Dermatology.",
+    "reasonEn": "Skin rashes are looked after in Dermatology.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "Itchy red rash"
+      },
+      {
+        "kind": "where",
+        "text": "Both forearms"
+      },
+      {
+        "kind": "since",
+        "text": "About a week"
+      },
+      {
+        "kind": "since",
+        "text": "Started after new detergent"
+      },
+      {
+        "kind": "worse",
+        "text": "Itches most at night"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "No fever"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "No blisters"
+      },
+      {
+        "kind": "where",
+        "text": "Not on the face"
+      },
+      {
+        "kind": "tried",
+        "text": "Moisturiser, no help"
+      },
+      {
+        "kind": "allergy",
+        "text": "Penicillin"
+      },
+      {
+        "kind": "tried",
+        "text": "No regular medicines"
+      },
+      {
+        "kind": "name",
+        "text": "Ananya Rao"
+      },
+      {
+        "kind": "phone",
+        "text": "90000 00105"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Itchy red rash"
+      },
+      {
+        "kind": "where",
+        "text": "Both forearms"
+      },
+      {
+        "kind": "since",
+        "text": "About a week"
+      },
+      {
+        "kind": "since",
+        "text": "Started after new detergent"
+      },
+      {
+        "kind": "worse",
+        "text": "At night"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "No fever"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "No blisters"
+      },
+      {
+        "kind": "where",
+        "text": "Not on the face"
+      },
+      {
+        "kind": "tried",
+        "text": "Moisturiser, no help"
+      },
+      {
+        "kind": "allergy",
+        "text": "Penicillin"
+      },
+      {
+        "kind": "tried",
+        "text": "No regular medicines"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "it itches like crazy at night",
+        "language": "en-IN",
+        "english": "it itches like crazy at night"
+      },
+      {
+        "text": "I'm a bit worried it'll leave marks",
+        "language": "en-IN",
+        "english": "I'm a bit worried it'll leave marks"
+      }
+    ],
+    "brief": "Ananya Rao, 27, English speaker. An itchy red rash on both forearms for about a week, which started after she changed her detergent. It itches most at night. No fever, no blisters, and it is not on her face. A moisturiser did not help. No regular medicines; she is allergic to penicillin. She is worried it will leave marks.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "Itchy red rash on both forearms",
+      "age": "27",
+      "onset": "About a week, after changing detergent",
+      "location": "Both forearms",
+      "character": "Red, itchy",
+      "severity": null,
+      "better_or_worse_with": "Worse at night",
+      "associated_symptoms": "No fever, no blisters, not on the face",
+      "past_history": null,
+      "medicines_taken": "Moisturiser only; no regular medicines",
+      "allergies": "Penicillin",
+      "reports": null,
+      "second_opinion": false,
+      "patient_concern": "Worried about marks",
+      "patient_phrases": [
+        "it itches like crazy at night",
+        "I'm a bit worried it'll leave marks"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "Hi, I have this itchy red rash on both my arms for about a week.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "Hello, I'm sorry, that sounds uncomfortable. Everything you share here stays private and goes only to your doctor. Did anything change around the time it started, like a new soap, cream or detergent?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "Actually yes, it started after I changed my detergent.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "When is the itching at its worst?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "At night, it itches like crazy at night.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "Have you had any fever or blisters with it?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "No fever, no blisters. It's only on my forearms, not on my face.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "Have you put anything on it so far?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "Just a moisturiser, it didn't really help.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "Are you allergic to any medicines?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "Yes, penicillin. I don't take any regular medicines.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "May I have your name?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "Ananya Rao. I'm 27.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "Thank you, Ananya Rao. What's your mobile number, so the doctor can find your records?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "90000 00105. I'm a bit worried it'll leave marks.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "That's a fair worry. Let me check once: Ananya Rao, 90000 00105. An itchy red rash on both forearms for a week, starting after a new detergent and worse at night. No fever or blisters, the moisturiser didn't help, and you're allergic to penicillin. Is that right?",
+        "language": "en-IN"
+      },
+      {
+        "role": "patient",
+        "text": "Yes, that's right.",
+        "language": "en-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "Dr. Farah Siddiqui in Dermatology will see you online. Skin rashes are what that department looks after. Take care.",
+        "language": "en-IN"
+      }
+    ],
+    "kiosk": false,
+    "briefPlayed": true,
+    "feedback": {
+      "accurate": true,
+      "note": null,
+      "at": null
+    },
+    "minutesAgo": 70
+  },
+  {
+    "id": "v_seed_basavaraj_old",
+    "token": "GM-003",
+    "patientId": "9000000101",
+    "department": "General Medicine",
+    "departmentLocal": "ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ ವಿಭಾಗ",
+    "doctorId": "d_gm",
+    "doctorName": "Dr. Meera Iyer",
+    "mode": "in_clinic",
+    "language": "kn-IN",
+    "urgent": false,
+    "urgentReason": null,
+    "secondOpinion": false,
+    "reason": "Sugar check-up ಸಾಮಾನ್ಯ ವೈದ್ಯರು ನೋಡುತ್ತಾರೆ.",
+    "reasonEn": "Routine diabetes follow-up is done in General Medicine.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "Sugar ತಪಾಸಣೆ"
+      },
+      {
+        "kind": "reports",
+        "text": "ಬೆಳಿಗ್ಗೆ sugar ಸುಮಾರು 180"
+      },
+      {
+        "kind": "tried",
+        "text": "Metformin, BP ಮಾತ್ರೆ"
+      },
+      {
+        "kind": "tried",
+        "text": "ಕೆಲವೊಮ್ಮೆ ಮಾತ್ರೆ ಮರೆತು"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "ಸಂಜೆ ಸ್ವಲ್ಪ ಸುಸ್ತು"
+      },
+      {
+        "kind": "history",
+        "text": "12 ವರ್ಷದಿಂದ sugar"
+      },
+      {
+        "kind": "history",
+        "text": "BP ಇದೆ"
+      },
+      {
+        "kind": "allergy",
+        "text": "Allergy ಇಲ್ಲ"
+      },
+      {
+        "kind": "name",
+        "text": "ಬಸವರಾಜ ಪಾಟೀಲ"
+      },
+      {
+        "kind": "phone",
+        "text": "90000 00101"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Diabetes check-up"
+      },
+      {
+        "kind": "reports",
+        "text": "Home fasting sugar about 180"
+      },
+      {
+        "kind": "tried",
+        "text": "Metformin and BP tablet"
+      },
+      {
+        "kind": "tried",
+        "text": "Sometimes forgets tablets"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Mild evening tiredness"
+      },
+      {
+        "kind": "history",
+        "text": "Diabetes for 12 years"
+      },
+      {
+        "kind": "history",
+        "text": "High blood pressure"
+      },
+      {
+        "kind": "allergy",
+        "text": "No allergies"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "ಮಾತ್ರೆ ಬದಲಾಯಿಸಬೇಕಾ ಅಂತ ಕೇಳಬೇಕಿತ್ತು",
+        "language": "kn-IN",
+        "english": "I wanted to ask whether the tablets need changing"
+      }
+    ],
+    "brief": "Basavaraj Patil, 68, Kannada speaker, routine diabetes follow-up. Diabetic for twelve years, also has high blood pressure. Feels generally well apart from mild tiredness in the evenings. Fasting sugar at home around 180. Takes metformin and a BP tablet but sometimes forgets them. No allergies. Wants to know if his tablets need changing.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "Routine diabetes follow-up",
+      "age": "68",
+      "onset": null,
+      "location": null,
+      "character": null,
+      "severity": null,
+      "better_or_worse_with": null,
+      "associated_symptoms": "Mild evening tiredness",
+      "past_history": "Type 2 diabetes 12 years, high blood pressure",
+      "medicines_taken": "Metformin and BP tablet, sometimes forgotten",
+      "allergies": "None",
+      "reports": "Home glucometer: fasting sugar about 180",
+      "second_opinion": false,
+      "patient_concern": "Whether tablets need changing",
+      "patient_phrases": [
+        "ಮಾತ್ರೆ ಬದಲಾಯಿಸಬೇಕಾ ಅಂತ ಕೇಳಬೇಕಿತ್ತು"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "ನಮಸ್ಕಾರ, sugar check-up ಗೆ ಬಂದಿದ್ದೀನಿ. ಸಕ್ಕರೆ ಸ್ವಲ್ಪ ಜಾಸ್ತಿ ಇದೆ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ನಮಸ್ಕಾರ. ನೀವು ಹೇಳುವುದು ಗೌಪ್ಯ, ನಿಮ್ಮ ಡಾಕ್ಟರ್‌ಗೆ ಮಾತ್ರ. ಮನೆಯಲ್ಲಿ sugar ಎಷ್ಟು ಬರುತ್ತಿದೆ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಬೆಳಿಗ್ಗೆ ಸುಮಾರು 180.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ಈಗ ಯಾವ ಮಾತ್ರೆ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದೀರಿ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "Metformin, BP ಮಾತ್ರೆ. ಕೆಲವೊಮ್ಮೆ ಮರೆತು ಬಿಡ್ತೀನಿ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ಬೇರೆ ಏನಾದರೂ ತೊಂದರೆ ಇದೆಯಾ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಸಂಜೆ ಸ್ವಲ್ಪ ಸುಸ್ತು ಆಗುತ್ತೆ, ಅಷ್ಟೇ. ಮಾತ್ರೆ ಬದಲಾಯಿಸಬೇಕಾ ಅಂತ ಕೇಳಬೇಕಿತ್ತು.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ನಿಮ್ಮ ಹೆಸರು ಹೇಳುತ್ತೀರಾ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಬಸವರಾಜ ಪಾಟೀಲ, 68 ವರ್ಷ. Number 90000 00101. ಸಕ್ಕರೆ ಕಾಯಿಲೆ ಹನ್ನೆರಡು ವರ್ಷದಿಂದ ಇದೆ, BP ಕೂಡ ಇದೆ. Allergy ಇಲ್ಲ.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ಧನ್ಯವಾದ ಬಸವರಾಜ ಪಾಟೀಲ ಅವರೇ. ಒಮ್ಮೆ ಸರಿನೋಡುತ್ತೇನೆ: ನಂಬರ್ 90000 00101. Sugar check-up, ಬೆಳಿಗ್ಗೆ sugar ಸುಮಾರು 180, metformin ಮತ್ತು BP ಮಾತ್ರೆ, ಸಂಜೆ ಸ್ವಲ್ಪ ಸುಸ್ತು. ಇದು ಸರಿಯೇ?",
+        "language": "kn-IN"
+      },
+      {
+        "role": "patient",
+        "text": "ಹೌದು.",
+        "language": "kn-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "ನಿಮ್ಮನ್ನು ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ ವಿಭಾಗದಲ್ಲಿ ಡಾಕ್ಟರ್ ಮೀರಾ ಅಯ್ಯರ್ ಕ್ಲಿನಿಕ್‌ನಲ್ಲಿ ನೋಡುತ್ತಾರೆ. Sugar ಮಾತ್ರೆಗಳ ಬಗ್ಗೆ ಅವರೇ ಹೇಳುತ್ತಾರೆ.",
+        "language": "kn-IN"
+      }
+    ],
+    "kiosk": false,
+    "briefPlayed": true,
+    "feedback": null,
+    "minutesAgo": 14400
+  },
+  {
+    "id": "v_seed_sunita_past",
+    "token": "GM-009",
+    "patientId": "9000000102",
+    "department": "General Medicine",
+    "departmentLocal": "सामान्य रोग विभाग",
+    "doctorId": "d_gm",
+    "doctorName": "Dr. Meera Iyer",
+    "mode": "in_clinic",
+    "language": "hi-IN",
+    "urgent": false,
+    "urgentReason": null,
+    "secondOpinion": false,
+    "reason": "थकान की जाँच सामान्य डॉक्टर करते हैं।",
+    "reasonEn": "Tiredness is first checked in General Medicine.",
+    "facts": [
+      {
+        "kind": "problem",
+        "text": "बहुत थकान"
+      },
+      {
+        "kind": "since",
+        "text": "तीन हफ़्ते से"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "सीढ़ी पर साँस फूलना"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "बुखार नहीं"
+      },
+      {
+        "kind": "allergy",
+        "text": "कोई एलर्जी नहीं"
+      },
+      {
+        "kind": "name",
+        "text": "सुनीता वर्मा"
+      },
+      {
+        "kind": "phone",
+        "text": "90000 00102"
+      }
+    ],
+    "factsEn": [
+      {
+        "kind": "problem",
+        "text": "Feeling very tired"
+      },
+      {
+        "kind": "since",
+        "text": "3 weeks"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "Short of breath on stairs"
+      },
+      {
+        "kind": "other_symptoms",
+        "text": "No fever"
+      },
+      {
+        "kind": "allergy",
+        "text": "No allergies"
+      }
+    ],
+    "quotes": [
+      {
+        "text": "काम करते-करते बहुत थक जाती हूँ",
+        "language": "hi-IN",
+        "english": "I get very tired while working"
+      }
+    ],
+    "brief": "Sunita Verma, 34, Hindi speaker. Feeling very tired for about three weeks, gets short of breath climbing stairs. No fever. Not taking any medicines. No allergies. Says she gets very tired while doing her daily work.",
+    "briefLanguage": "en-IN",
+    "record": {
+      "chief_complaint": "Tiredness for three weeks",
+      "age": "34",
+      "onset": "About three weeks ago",
+      "location": null,
+      "character": null,
+      "severity": null,
+      "better_or_worse_with": null,
+      "associated_symptoms": "Short of breath on stairs; no fever",
+      "past_history": null,
+      "medicines_taken": "None",
+      "allergies": "None",
+      "reports": null,
+      "second_opinion": false,
+      "patient_concern": "Gets very tired during daily work",
+      "patient_phrases": [
+        "काम करते-करते बहुत थक जाती हूँ"
+      ]
+    },
+    "verification": {
+      "status": "checked",
+      "corrections": []
+    },
+    "transcript": [
+      {
+        "role": "patient",
+        "text": "नमस्ते, मुझे पिछले तीन हफ़्ते से बहुत थकान रहती है।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "नमस्ते, आप जो बताएँगी वह सिर्फ़ आपके डॉक्टर तक जाएगा। क्या कुछ और भी परेशानी है, जैसे बुखार या साँस फूलना?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "बुखार नहीं है, पर सीढ़ी चढ़ते हुए साँस फूलती है। काम करते-करते बहुत थक जाती हूँ।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "अभी कोई दवा ले रही हैं, या किसी दवा से एलर्जी है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "कोई दवा नहीं, एलर्जी भी नहीं। मेरा नाम सुनीता वर्मा है, नंबर 90000 00102।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "धन्यवाद सुनीता जी। मैंने समझा: तीन हफ़्ते से थकान, सीढ़ी पर साँस फूलना, बुखार नहीं, कोई दवा या एलर्जी नहीं। नंबर 90000 00102। क्या यह सही है?",
+        "language": "hi-IN"
+      },
+      {
+        "role": "patient",
+        "text": "हाँ, सही है।",
+        "language": "hi-IN"
+      },
+      {
+        "role": "assistant",
+        "text": "आपको सामान्य रोग विभाग में डॉक्टर मीरा अय्यर देखेंगी।",
+        "language": "hi-IN"
+      }
+    ],
+    "kiosk": false,
+    "briefPlayed": true,
+    "feedback": null,
+    "minutesAgo": 8640
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "name": "aarogya-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aarogya backend: voice-first patient intake and doctor briefs on Sarvam AI",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "multer": "^2.5.0",
+    "ws": "^8.18.3"
+  }
+}

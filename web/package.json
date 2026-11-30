@@ -1,0 +1,30 @@
+{
+  "name": "aarogya-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:mock": "VITE_MOCK=1 vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.0",
+    "@fontsource-variable/baloo-da-2": "^5.3.0",
+    "@fontsource-variable/baloo-tamma-2": "^5.3.0",
+    "@fontsource-variable/baloo-tammudu-2": "^5.3.0",
+    "@fontsource-variable/baloo-thambi-2": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
+    "vite": "^6.4.6"
+  }
+}

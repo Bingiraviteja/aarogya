@@ -1,0 +1,307 @@
+{
+ "language": "hi-IN",
+ "turns": [
+  {
+   "role": "patient",
+   "text": "नमस्ते, मुझे तीन दिन से पेट में ऊपर की तरफ़ दर्द है, खाना खाने के बाद ज़्यादा होता है।"
+  },
+  {
+   "role": "assistant",
+   "text": "नमस्ते। आपकी हर बात पूरी तरह निजी है और सिर्फ़ आपके डॉक्टर तक जाएगी। दर्द कैसा लगता है, जलन जैसा या दबाव जैसा?",
+   "language": "hi-IN",
+   "stage": "asking",
+   "step": 1,
+   "facts": [
+    {
+     "kind": "problem",
+     "text": "पेट में दर्द"
+    },
+    {
+     "kind": "where",
+     "text": "पेट के ऊपर"
+    },
+    {
+     "kind": "since",
+     "text": "तीन दिन से"
+    },
+    {
+     "kind": "worse",
+     "text": "खाने के बाद ज़्यादा"
+    }
+   ],
+   "department": null,
+   "departmentLocal": null,
+   "reason": null,
+   "doctor": null,
+   "token": null
+  },
+  {
+   "role": "patient",
+   "text": "जलन जैसा, और खट्टी डकार भी आती है। एक बार antacid लिया था, थोड़ा आराम मिला।"
+  },
+  {
+   "role": "assistant",
+   "text": "समझ गई। आपका नाम क्या है?",
+   "language": "hi-IN",
+   "stage": "asking",
+   "step": 1,
+   "facts": [
+    {
+     "kind": "problem",
+     "text": "पेट में दर्द"
+    },
+    {
+     "kind": "problem",
+     "text": "जलन जैसा दर्द"
+    },
+    {
+     "kind": "where",
+     "text": "पेट के ऊपर"
+    },
+    {
+     "kind": "since",
+     "text": "तीन दिन से"
+    },
+    {
+     "kind": "worse",
+     "text": "खाने के बाद ज़्यादा"
+    },
+    {
+     "kind": "other_symptoms",
+     "text": "खट्टी डकार"
+    },
+    {
+     "kind": "tried",
+     "text": "antacid से थोड़ा आराम"
+    }
+   ],
+   "department": null,
+   "departmentLocal": null,
+   "reason": null,
+   "doctor": null,
+   "token": null
+  },
+  {
+   "role": "patient",
+   "text": "रवि शर्मा। मेरा नंबर 90000 00199 है।"
+  },
+  {
+   "role": "assistant",
+   "text": "धन्यवाद रवि जी। एक बार मिला लेती हूँ: आप रवि शर्मा हैं, नंबर 90000 00199। तीन दिन से पेट के ऊपर जलन वाला दर्द है जो खाने के बाद बढ़ता है, खट्टी डकार आती है, और antacid से थोड़ा आराम मिला। क्या यह सही है?",
+   "language": "hi-IN",
+   "stage": "confirming",
+   "step": 2,
+   "facts": [
+    {
+     "kind": "problem",
+     "text": "पेट में दर्द"
+    },
+    {
+     "kind": "problem",
+     "text": "जलन जैसा दर्द"
+    },
+    {
+     "kind": "where",
+     "text": "पेट के ऊपर"
+    },
+    {
+     "kind": "since",
+     "text": "तीन दिन से"
+    },
+    {
+     "kind": "worse",
+     "text": "खाने के बाद ज़्यादा"
+    },
+    {
+     "kind": "other_symptoms",
+     "text": "खट्टी डकार"
+    },
+    {
+     "kind": "tried",
+     "text": "antacid से थोड़ा आराम"
+    },
+    {
+     "kind": "name",
+     "text": "रवि शर्मा"
+    },
+    {
+     "kind": "phone",
+     "text": "90000 00199"
+    }
+   ],
+   "department": "Gastroenterology",
+   "departmentLocal": "पेट रोग विभाग",
+   "reason": null,
+   "doctor": {
+    "id": "d_gastro",
+    "name": "Dr. Arjun Rao",
+    "nameLocal": "डॉक्टर अर्जुन राव",
+    "gender": "m",
+    "department": "Gastroenterology",
+    "mode": "in_clinic"
+   },
+   "token": null,
+   "readback": [
+    "रवि शर्मा, 90000 00199",
+    "तीन दिन से पेट के ऊपर जलन वाला दर्द",
+    "खाने के बाद ज़्यादा, खट्टी डकार",
+    "antacid से थोड़ा आराम"
+   ]
+  },
+  {
+   "role": "patient",
+   "text": "हाँ, सही है।"
+  },
+  {
+   "role": "assistant",
+   "text": "धन्यवाद रवि जी। आपको पेट रोग विभाग में डॉक्टर अर्जुन राव क्लिनिक में देखेंगे, क्योंकि पेट और पाचन की परेशानियाँ यही विभाग देखता है। अपना ख्याल रखिए।",
+   "language": "hi-IN",
+   "stage": "done",
+   "step": 3,
+   "facts": [
+    {
+     "kind": "problem",
+     "text": "पेट में दर्द"
+    },
+    {
+     "kind": "problem",
+     "text": "जलन जैसा दर्द"
+    },
+    {
+     "kind": "where",
+     "text": "पेट के ऊपर"
+    },
+    {
+     "kind": "since",
+     "text": "तीन दिन से"
+    },
+    {
+     "kind": "worse",
+     "text": "खाने के बाद ज़्यादा"
+    },
+    {
+     "kind": "other_symptoms",
+     "text": "खट्टी डकार"
+    },
+    {
+     "kind": "tried",
+     "text": "antacid से थोड़ा आराम"
+    },
+    {
+     "kind": "name",
+     "text": "रवि शर्मा"
+    },
+    {
+     "kind": "phone",
+     "text": "90000 00199"
+    }
+   ],
+   "department": "Gastroenterology",
+   "departmentLocal": "पेट रोग विभाग",
+   "reason": "पेट और पाचन की परेशानियाँ यही विभाग देखता है।",
+   "doctor": {
+    "id": "d_gastro",
+    "name": "Dr. Arjun Rao",
+    "nameLocal": "डॉक्टर अर्जुन राव",
+    "gender": "m",
+    "department": "Gastroenterology",
+    "mode": "in_clinic"
+   },
+   "token": "GE-016"
+  }
+ ],
+ "result": {
+  "language": "hi-IN",
+  "stage": "done",
+  "step": 3,
+  "facts": [
+   {
+    "kind": "problem",
+    "text": "पेट में दर्द"
+   },
+   {
+    "kind": "problem",
+    "text": "जलन जैसा दर्द"
+   },
+   {
+    "kind": "where",
+    "text": "पेट के ऊपर"
+   },
+   {
+    "kind": "since",
+    "text": "तीन दिन से"
+   },
+   {
+    "kind": "worse",
+    "text": "खाने के बाद ज़्यादा"
+   },
+   {
+    "kind": "other_symptoms",
+    "text": "खट्टी डकार"
+   },
+   {
+    "kind": "tried",
+    "text": "antacid से थोड़ा आराम"
+   },
+   {
+    "kind": "name",
+    "text": "रवि शर्मा"
+   },
+   {
+    "kind": "phone",
+    "text": "90000 00199"
+   }
+  ],
+  "department": "Gastroenterology",
+  "departmentLocal": "पेट रोग विभाग",
+  "reason": "पेट और पाचन की परेशानियाँ यही विभाग देखता है।",
+  "doctor": {
+   "id": "d_gastro",
+   "name": "Dr. Arjun Rao",
+   "nameLocal": "डॉक्टर अर्जुन राव",
+   "gender": "m",
+   "department": "Gastroenterology",
+   "mode": "in_clinic"
+  },
+  "token": "GE-016",
+  "reply": "धन्यवाद रवि जी। आपको पेट रोग विभाग में डॉक्टर अर्जुन राव क्लिनिक में देखेंगे, क्योंकि पेट और पाचन की परेशानियाँ यही विभाग देखता है। अपना ख्याल रखिए।",
+  "visitId": null,
+  "fallback": false,
+  "brief": "Ravi Sharma, Hindi speaker. Upper abdominal pain for three days, burning in character and worse after meals, with sour belching. One dose of an antacid gave some relief.",
+  "factsEn": [
+   {
+    "kind": "problem",
+    "text": "Upper abdominal pain"
+   },
+   {
+    "kind": "problem",
+    "text": "Burning pain"
+   },
+   {
+    "kind": "since",
+    "text": "Three days"
+   },
+   {
+    "kind": "worse",
+    "text": "After meals"
+   },
+   {
+    "kind": "other_symptoms",
+    "text": "Sour belching"
+   },
+   {
+    "kind": "tried",
+    "text": "Antacid, some relief"
+   }
+  ],
+  "quotes": [
+   {
+    "text": "खाना खाने के बाद ज़्यादा होता है",
+    "language": "hi-IN",
+    "english": "It gets worse after eating"
+   }
+  ],
+  "reasonEn": "Stomach and digestion problems are seen in Gastroenterology.",
+  "reasonLine": "Upper abdominal pain · three days"
+ }
+}

@@ -1,0 +1,8 @@
+[
+  {"id": "9000000101", "name": "Basavaraj Patil", "nameNative": "ಬಸವರಾಜ ಪಾಟೀಲ", "age": 68, "phone": "9000000101", "languages": ["kn-IN"], "conditions": ["Type 2 diabetes (12 years)", "High blood pressure"]},
+  {"id": "9000000102", "name": "Sunita Verma", "nameNative": "सुनीता वर्मा", "age": 34, "phone": "9000000102", "languages": ["hi-IN"], "conditions": []},
+  {"id": "9000000103", "name": "Venkatesh Naidu", "nameNative": "వెంకటేశ్ నాయుడు", "age": 52, "phone": "9000000103", "languages": ["te-IN"], "conditions": ["Knee pain; operation advised elsewhere"]},
+  {"id": "9000000104", "name": "Murugan Selvam", "nameNative": "முருகன் செல்வம்", "age": 61, "phone": "9000000104", "languages": ["ta-IN"], "conditions": ["Smoker"]},
+  {"id": "9000000105", "name": "Ananya Rao", "nameNative": null, "age": 27, "phone": "9000000105", "languages": ["en-IN"], "conditions": ["Penicillin allergy"]},
+  {"id": "anon_seed_walkin", "name": null, "nameNative": null, "age": null, "phone": null, "languages": ["hi-IN"], "conditions": []}
+]

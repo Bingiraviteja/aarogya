@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    # .env is optional: without it the app starts with voice AI disabled.
+    # (The long env_file syntax with "required: false" needs Docker Compose 2.24 or newer.)
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "3000" # keep the container port fixed to match the mapping above
+    restart: unless-stopped

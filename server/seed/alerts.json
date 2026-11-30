@@ -1,0 +1,3 @@
+[
+  { "id": "al_seed_1", "visitId": "v_seed_basavaraj_old", "patientId": "9000000101", "prescriptionId": "rx_seed_metformin", "type": "missed_doses", "detail": "Missed evening metformin doses on two check-ins in a row; also reports burning in the feet at night.", "resolved": false, "minutesAgo": 1440 }
+]

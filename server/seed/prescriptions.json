@@ -1,0 +1,4 @@
+[
+  { "id": "rx_seed_metformin", "visitId": "v_seed_basavaraj_old", "patientId": "9000000101", "medicine": "Metformin 500 mg", "dose": "1 tablet twice a day after food", "days": 30, "minutesAgo": 14300 },
+  { "id": "rx_seed_iron", "visitId": "v_seed_sunita_past", "patientId": "9000000102", "medicine": "Iron tablet", "dose": "1 tablet twice a day after food", "days": 10, "minutesAgo": 8600 }
+]

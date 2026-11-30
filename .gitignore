@@ -1,0 +1,6 @@
+.env
+node_modules/
+dist/
+data/*.json
+!server/seed/*.json
+.DS_Store
