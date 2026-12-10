@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+// Local secrets (TURN, GCP) from .env when present; Cloud Run passes real env vars instead.
+try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* no .env */ }
+
 export const config = {
   port: Number(process.env.PORT || 8080),
   dataDir: process.env.DATA_DIR || path.join(ROOT, 'data'), // 'memory' = nothing written to disk

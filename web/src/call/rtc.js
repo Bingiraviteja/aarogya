@@ -7,9 +7,20 @@
 //
 // The doctor is the initiator (sends the offer once the patient answers); the patient answers offers.
 // Messages: {type:'rtc', consultId, to, payload:{kind:'offer'|'answer'|'ice'|'bye', sdp|candidate}}
-import { subscribeLive, sendLive } from '../api.js';
+import { subscribeLive, sendLive, api } from '../api.js';
 
-const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+const STUN_ONLY = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+
+// STUN + our TURN relay (short-lived credentials from the server). Falls back to STUN only.
+let iceCache = null; // { at, servers }
+async function iceServers(role) {
+  if (iceCache && Date.now() - iceCache.at < 30 * 60 * 1000) return iceCache.servers;
+  try {
+    const { iceServers: servers } = await api.get('/api/rtc/ice', { role });
+    if (Array.isArray(servers) && servers.length) { iceCache = { at: Date.now(), servers }; return servers; }
+  } catch { /* offline or old server */ }
+  return STUN_ONLY;
+}
 
 export function startRtc({ consultId, role, peerId, initiator, onState, onRemoteStream }) {
   let pc = null;
@@ -22,9 +33,14 @@ export function startRtc({ consultId, role, peerId, initiator, onState, onRemote
   const state = (s) => { if (!closed && onState) onState(s); };
   const send = (payload) => sendLive({ type: 'rtc', consultId, to: peerId, payload }, role);
 
-  async function ensurePc() {
-    if (pc) return pc;
-    pc = new RTCPeerConnection({ iceServers: ICE });
+  let pcReady = null;
+  function ensurePc() {
+    if (!pcReady) pcReady = setupPc();
+    return pcReady;
+  }
+
+  async function setupPc() {
+    pc = new RTCPeerConnection({ iceServers: await iceServers(role) });
     local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
     local.getTracks().forEach((t) => pc.addTrack(t, local));
     pc.onicecandidate = (e) => { if (e.candidate) send({ kind: 'ice', candidate: e.candidate.toJSON() }); };
