@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reception desk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #F3FAF5; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="32" height="32" viewBox="0 0 40 40" role="img" aria-label="Aarogya logo" style="flex-shrink: 0"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font-size: 15px; font-weight: 600; color: #0B6B2B">Reception desk · Yashoda Hospitals</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #D5EBDC">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 600">Scanned code AR-2048</div><div style="font-size: 14px; color: #4B5F52">Or type the code the patient says</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #D5EBDC; border-radius: 16px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(11, 107, 43, 0.08)">
+<div style="display: flex; align-items: center; gap: 12px"><span role="img" aria-label="Ravi" style="width: 48px; height: 48px; border-radius: 24px; background: #0B6B2B; color: #FFFFFF; font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">R</span><div style="display: flex; flex-direction: column"><div style="font-size: 19px; font-weight: 600">Ravi, 34</div><div style="font-size: 14px; color: #4B5F52">Booked through Aarogya</div></div></div>
+<div style="display: grid; grid-template-columns: 76px 1fr; gap: 6px 12px; font-size: 15px; line-height: 1.5">
+<div style="color: #4B5F52">Doctor</div><div>Dr. Anitha Reddy</div>
+<div style="color: #4B5F52">Slot</div><div>Today, 6:30 PM</div>
+<div style="color: #4B5F52">Fee</div><div>₹500, collect at the desk</div>
+<div style="color: #4B5F52">Concern</div><div>Fever and cold, 2 days</div>
+</div>
+<sc-if value="{{ notIn }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ checkIn }}" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0; border: 0; font-family: inherit">Check in and tell the doctor</button>
+</sc-if>
+<sc-if value="{{ isIn }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="height: 56px; border-radius: 12px; background: #E3F4E8; color: #0B6B2B; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Done" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="#0B9E3A"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Checked in · send to Room 204</div>
+</sc-if>
+</div>
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #12261A">Today for Dr. Anitha Reddy</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #D5EBDC; border-radius: 12px; background: #FFFFFF"><div style="width: 72px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">6:15 PM</div><div style="flex-grow: 1; font-size: 15px">Farah, 29</div><div style="font-size: 13px; font-weight: 600; color: #4B5F52">With the doctor</div></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #D5EBDC; border-radius: 12px; background: #FFFFFF"><div style="width: 72px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">6:30 PM</div><div style="flex-grow: 1; font-size: 15px">Ravi, 34</div><div style="font-size: 13px; font-weight: 600; color: #0B6B2B">{{ raviState }}</div></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #D5EBDC; border-radius: 12px; background: #FFFFFF"><div style="width: 72px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">6:45 PM</div><div style="flex-grow: 1; font-size: 15px">Lakshmi, 52</div><div style="font-size: 13px; font-weight: 600; color: #4B5F52">Not arrived</div></div>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">The doctor and the patient are both told the moment you check someone in.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { checkedIn: false };
+}
+renderVals() {
+const done = this.state.checkedIn;
+return {
+isIn: done,
+notIn: !done,
+raviState: done ? 'Checked in · next' : 'At the desk',
+checkIn: () => this.setState({ checkedIn: true })
+};
+}
+}
+</script>
+</body>
+</html>

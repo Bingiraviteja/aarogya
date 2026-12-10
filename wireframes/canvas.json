@@ -1,0 +1,655 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "AfterCall.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6. After the call: the doctor page",
+   "w": 390,
+   "x": 2350,
+   "y": 1264
+  },
+  "Handoff.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "2. Doctor card",
+   "w": 390,
+   "x": 470,
+   "y": 1264
+  },
+  "HLocation.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1. Allow location",
+   "w": 390,
+   "x": 0,
+   "y": 2528
+  },
+  "Hospital.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "2. Pick a hospital",
+   "w": 390,
+   "x": 470,
+   "y": 2528
+  },
+  "VisitBooked.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3. Visit booked",
+   "w": 390,
+   "x": 940,
+   "y": 2528
+  },
+  "CheckIn.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4. QR at reception",
+   "w": 390,
+   "x": 1410,
+   "y": 2528
+  },
+  "Queue.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5. Checked in, waiting",
+   "w": 390,
+   "x": 1880,
+   "y": 2528
+  },
+  "Room.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6. Doctor's app: patient waiting",
+   "w": 390,
+   "x": 2350,
+   "y": 2528
+  },
+  "RoomLive.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "7. Doctor's app: notes on",
+   "w": 390,
+   "x": 2820,
+   "y": 2528
+  },
+  "InCall.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5. On the call",
+   "w": 390,
+   "x": 1880,
+   "y": 1264
+  },
+  "Incoming.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4. Doctor calls",
+   "w": 390,
+   "x": 1410,
+   "y": 1264
+  },
+  "Main.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Home",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "Talk.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1. Patient speaks",
+   "w": 390,
+   "x": 0,
+   "y": 1264
+  },
+  "Waiting.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3. Waiting for the call",
+   "w": 390,
+   "x": 940,
+   "y": 1264
+  },
+  "Location.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1. Allow location",
+   "w": 390,
+   "x": 0,
+   "y": 3792
+  },
+  "Pharmacy.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "2. Store found, confirm order",
+   "w": 390,
+   "x": 470,
+   "y": 3792
+  },
+  "Placed.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3. Order placed",
+   "w": 390,
+   "x": 940,
+   "y": 3792
+  },
+  "DocHome.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1. Doctor home",
+   "w": 390,
+   "x": 0,
+   "y": 5056
+  },
+  "DocRequests.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "2. Patients waiting",
+   "w": 390,
+   "x": 470,
+   "y": 5056
+  },
+  "Doctor.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3. Summary and recording",
+   "w": 390,
+   "x": 940,
+   "y": 5056
+  },
+  "DocCall.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4. On the call",
+   "w": 390,
+   "x": 1410,
+   "y": 5056
+  },
+  "DocAfter.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5. Summary, then prescription",
+   "w": 390,
+   "x": 1880,
+   "y": 5056
+  },
+  "DocRx.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6. Speak the prescription",
+   "w": 390,
+   "x": 2350,
+   "y": 5056
+  },
+  "DocPdf.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "7. PDF, send to patient",
+   "w": 390,
+   "x": 2820,
+   "y": 5056
+  },
+  "MainActive.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Home, after a consultation",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "Language.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Start 1. Choose language",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "Login.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Start 2. Sign in",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "Profile.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Profile",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "History.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Your history",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "TypeChat.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1a. Type instead",
+   "w": 390,
+   "x": 2820,
+   "y": 1264
+  },
+  "AddReport.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1b. Add a report",
+   "w": 390,
+   "x": 3290,
+   "y": 1264
+  },
+  "Emergency.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1c. Emergency",
+   "w": 390,
+   "x": 3760,
+   "y": 1264
+  },
+  "Consent.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "2a. Consent before the callback",
+   "w": 390,
+   "x": 4230,
+   "y": 1264
+  },
+  "MySummary.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "2b. Check your summary",
+   "w": 390,
+   "x": 4700,
+   "y": 1264
+  },
+  "CancelCallback.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3a. Cancel the callback",
+   "w": 390,
+   "x": 5170,
+   "y": 1264
+  },
+  "NewTime.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3b. Doctor suggests another time",
+   "w": 390,
+   "x": 5640,
+   "y": 1264
+  },
+  "Missed.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4a. Missed or declined call",
+   "w": 390,
+   "x": 6110,
+   "y": 1264
+  },
+  "Preparing.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5a. Doctor is writing",
+   "w": 390,
+   "x": 6580,
+   "y": 1264
+  },
+  "Transcript.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6a. Full transcript",
+   "w": 390,
+   "x": 7050,
+   "y": 1264
+  },
+  "Prescription.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6b. Prescription",
+   "w": 390,
+   "x": 7520,
+   "y": 1264
+  },
+  "Reminders.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6c. Medicine reminders",
+   "w": 390,
+   "x": 7990,
+   "y": 1264
+  },
+  "Area.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1a. Type your area",
+   "w": 390,
+   "x": 3290,
+   "y": 2528
+  },
+  "VisitPending.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "2a. Asking the hospital",
+   "w": 390,
+   "x": 3760,
+   "y": 2528
+  },
+  "CancelVisit.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3a. Cancel the visit",
+   "w": 390,
+   "x": 4230,
+   "y": 2528
+  },
+  "CheckInHelp.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4a. Can't find the reception",
+   "w": 390,
+   "x": 4700,
+   "y": 2528
+  },
+  "Reception.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4b. Reception desk: scan and check in",
+   "w": 390,
+   "x": 5170,
+   "y": 2528
+  },
+  "Turn.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5a. Your turn, consent to record",
+   "w": 390,
+   "x": 5640,
+   "y": 2528
+  },
+  "InVisit.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5b. With the doctor",
+   "w": 390,
+   "x": 6110,
+   "y": 2528
+  },
+  "RoomPdf.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "7a. Doctor's app: check and send",
+   "w": 390,
+   "x": 6580,
+   "y": 2528
+  },
+  "VisitDone.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "8. After the visit: the doctor page",
+   "w": 390,
+   "x": 7050,
+   "y": 2528
+  },
+  "Address.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1a. Type the address",
+   "w": 390,
+   "x": 1410,
+   "y": 3792
+  },
+  "Finding.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1b. Finding a store",
+   "w": 390,
+   "x": 1880,
+   "y": 3792
+  },
+  "StoreOptions.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1c. A medicine is missing",
+   "w": 390,
+   "x": 2350,
+   "y": 3792
+  },
+  "CancelOrder.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3a. Cancel the order",
+   "w": 390,
+   "x": 2820,
+   "y": 3792
+  },
+  "OrderTrack.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4. Track the order",
+   "w": 390,
+   "x": 3290,
+   "y": 3792
+  },
+  "DocLogin.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "0. Doctor sign in",
+   "w": 390,
+   "x": 3290,
+   "y": 5056
+  },
+  "DocReminders.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1a. Reminders",
+   "w": 390,
+   "x": 3760,
+   "y": 5056
+  },
+  "DocEarnings.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "1b. Earnings",
+   "w": 390,
+   "x": 4230,
+   "y": 5056
+  },
+  "DocPast.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3a. Past consultations",
+   "w": 390,
+   "x": 4700,
+   "y": 5056
+  },
+  "DocReports.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3b. Reports from the patient",
+   "w": 390,
+   "x": 5170,
+   "y": 5056
+  },
+  "DocSuggest.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "3c. Suggest another time",
+   "w": 390,
+   "x": 5640,
+   "y": 5056
+  },
+  "DocNoAnswer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "4a. Patient did not answer",
+   "w": 390,
+   "x": 6110,
+   "y": 5056
+  },
+  "DocSummaryEdit.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5a. Edit the summary",
+   "w": 390,
+   "x": 6580,
+   "y": 5056
+  },
+  "DocType.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5b. Type the prescription",
+   "w": 390,
+   "x": 7050,
+   "y": 5056
+  },
+  "DocNoRx.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "5c. No medicines",
+   "w": 390,
+   "x": 7520,
+   "y": 5056
+  },
+  "DocRxEdit.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6a. Edit a medicine",
+   "w": 390,
+   "x": 7990,
+   "y": 5056
+  },
+  "Schedule.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "6d. Book an appointment",
+   "w": 390,
+   "x": 8460,
+   "y": 1264
+  }
+ },
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T12:00:00Z"
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "notes": {
+  "t-flow": {
+   "kind": "title1",
+   "maxW": 7910,
+   "text": "Online consultation flow",
+   "w": 240,
+   "x": 0,
+   "y": 964
+  },
+  "t-hospital": {
+   "kind": "title1",
+   "maxW": 6500,
+   "text": "Hospital visit flow",
+   "w": 240,
+   "x": 0,
+   "y": 2228
+  },
+  "t-buy": {
+   "kind": "title1",
+   "maxW": 3210,
+   "text": "Buy medicines flow",
+   "w": 240,
+   "x": 0,
+   "y": 3492
+  },
+  "t-doc": {
+   "kind": "title1",
+   "maxW": 7910,
+   "text": "Doctor app",
+   "w": 240,
+   "x": 0,
+   "y": 4756
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Talk.dc.html",
+  "Handoff.dc.html",
+  "Waiting.dc.html",
+  "Incoming.dc.html",
+  "InCall.dc.html",
+  "AfterCall.dc.html",
+  "HLocation.dc.html",
+  "Hospital.dc.html",
+  "VisitBooked.dc.html",
+  "CheckIn.dc.html",
+  "Queue.dc.html",
+  "Room.dc.html",
+  "RoomLive.dc.html",
+  "Location.dc.html",
+  "Pharmacy.dc.html",
+  "Placed.dc.html",
+  "DocHome.dc.html",
+  "DocRequests.dc.html",
+  "Doctor.dc.html",
+  "DocCall.dc.html",
+  "DocAfter.dc.html",
+  "DocRx.dc.html",
+  "DocPdf.dc.html",
+  "MainActive.dc.html",
+  "Language.dc.html",
+  "Login.dc.html",
+  "Profile.dc.html",
+  "History.dc.html",
+  "TypeChat.dc.html",
+  "AddReport.dc.html",
+  "Emergency.dc.html",
+  "Consent.dc.html",
+  "MySummary.dc.html",
+  "CancelCallback.dc.html",
+  "NewTime.dc.html",
+  "Missed.dc.html",
+  "Preparing.dc.html",
+  "Transcript.dc.html",
+  "Prescription.dc.html",
+  "Reminders.dc.html",
+  "Area.dc.html",
+  "VisitPending.dc.html",
+  "CancelVisit.dc.html",
+  "CheckInHelp.dc.html",
+  "Reception.dc.html",
+  "Turn.dc.html",
+  "InVisit.dc.html",
+  "RoomPdf.dc.html",
+  "VisitDone.dc.html",
+  "Address.dc.html",
+  "Finding.dc.html",
+  "StoreOptions.dc.html",
+  "CancelOrder.dc.html",
+  "OrderTrack.dc.html",
+  "DocLogin.dc.html",
+  "DocReminders.dc.html",
+  "DocEarnings.dc.html",
+  "DocPast.dc.html",
+  "DocReports.dc.html",
+  "DocSuggest.dc.html",
+  "DocNoAnswer.dc.html",
+  "DocSummaryEdit.dc.html",
+  "DocType.dc.html",
+  "DocNoRx.dc.html",
+  "DocRxEdit.dc.html",
+  "Schedule.dc.html"
+ ],
+ "pages": [],
+ "title": "Aarogya Wireframes V2"
+}

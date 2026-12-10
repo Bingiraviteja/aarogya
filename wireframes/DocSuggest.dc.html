@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Suggest another time</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Doctor.dc.html" aria-label="Back" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+<div style="display: flex; flex-direction: column"><h1 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; color: #12261A">Suggest another time</h1><div style="font-size: 13px; color: #4B5F52">Ravi, 34 · waiting 4 min</div></div>
+</div>
+<sc-for list="{{ slots }}" as="sl" hint-placeholder-count="4">
+<button aria-pressed="{{ sl.selected }}" onClick="{{ sl.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 16px; border: 2px solid {{ sl.line }}; border-radius: 14px; background: {{ sl.bg }}; font-family: inherit; text-align: left; color: #12261A">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B9E3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">{{ sl.title }}</span><span style="font-size: 14px; color: #4B5F52">{{ sl.sub }}</span></span>
+<sc-if value="{{ sl.selected }}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Selected" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="#0B9E3A"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</sc-if>
+</button>
+</sc-for>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">The nurse tells Ravi. He can accept, or ask for another doctor now.</div>
+<a href="DocRequests.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0">Send to Ravi</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { picked: 1 };
+}
+renderVals() {
+const list = [
+{ title: 'In 30 minutes', sub: 'Today, 8:15 PM' },
+{ title: 'Today, 8:30 PM', sub: 'After your follow-up with Lakshmi' },
+{ title: 'Today, 9:30 PM', sub: 'Last slot today' },
+{ title: 'Tomorrow, 9:00 AM', sub: 'First slot tomorrow' }
+];
+const picked = this.state.picked;
+return {
+slots: list.map((x, i) => ({
+title: x.title, sub: x.sub,
+selected: i === picked,
+line: i === picked ? '#0B9E3A' : '#D5EBDC',
+bg: i === picked ? '#F3FAF5' : '#FFFFFF',
+pick: () => this.setState({ picked: i })
+}))
+};
+}
+}
+</script>
+</body>
+</html>

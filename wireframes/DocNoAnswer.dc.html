@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient did not answer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="32" height="32" viewBox="0 0 40 40" role="img" aria-label="Aarogya logo" style="flex-shrink: 0"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font-size: 15px; font-weight: 600; color: #0B6B2B">Aarogya call · Doctor's app</div>
+</div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+<span role="img" aria-label="Ravi" style="width: 120px; height: 120px; border-radius: 60px; background: #0B6B2B; color: #FFFFFF; font-size: 52px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">R</span>
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.3; color: #12261A">Ravi did not answer</h1>
+<div style="font-size: 16px; line-height: 1.5; color: #4B5F52; max-width: 290px">Rang for 30 seconds at 7:42 PM. The nurse is telling him he missed your call.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="DocCall.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call again</a>
+<a href="DocSuggest.dc.html" style="height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0; color: #0B6B2B">Suggest another time</a>
+<a href="DocRequests.dc.html" style="height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0; color: #4B5F52">Next patient</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

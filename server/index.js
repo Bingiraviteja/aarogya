@@ -1,0 +1,83 @@
+// Aarogya server: express API + static web/dist + /ws websocket. Loads server/flows/*.js.
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { pathToFileURL } from 'node:url';
+import express from 'express';
+import { config, ROOT } from './config.js';
+import { load, getSession, saveNow } from './store.js';
+import { attachWebSocket, setTokenResolver, closeAll } from './events.js';
+import { buildApi, ctx } from './api.js';
+import { ensureVapid } from './push.js';
+import { startReminderTicker } from './sim.js';
+
+export async function createServer() {
+  load();
+  ensureVapid();
+  setTokenResolver((t) => getSession(t));
+
+  const app = express();
+  app.disable('x-powered-by');
+  const api = buildApi();
+
+  // Flow-specific routes: server/flows/<flow>.js → export default (router, ctx) => void
+  const flowsDir = path.join(ROOT, 'server', 'flows');
+  if (fs.existsSync(flowsDir)) {
+    for (const f of fs.readdirSync(flowsDir).filter((x) => x.endsWith('.js')).sort()) {
+      try {
+        const mod = await import(pathToFileURL(path.join(flowsDir, f)).href);
+        if (typeof mod.default === 'function') mod.default(api, ctx);
+      } catch (e) {
+        console.error(`[flows] could not load ${f}:`, e);
+      }
+    }
+  }
+
+  app.use('/api', api);
+  app.use('/api', (req, res) => res.status(404).json({ error: `no route ${req.method} ${req.originalUrl}` }));
+  // eslint-disable-next-line no-unused-vars
+  app.use('/api', (err, req, res, next) => {
+    const status = err.status || err.statusCode || 500;
+    if (status >= 500) console.error('[api]', req.method, req.originalUrl, err);
+    res.status(status).json({ error: err.message || 'Something went wrong' });
+  });
+
+  if (fs.existsSync(config.webDist)) {
+    app.use(express.static(config.webDist, {
+      index: false,
+      setHeaders(res, p) {
+        if (/sw\.js$|workbox-.*\.js$|push-sw\.js$/.test(p)) res.setHeader('Cache-Control', 'no-cache');
+        else if (/\/assets\/.*-[A-Za-z0-9_-]{8}\./.test(p)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      },
+    }));
+    app.get('*', (req, res) => res.sendFile(path.join(config.webDist, 'index.html')));
+  } else {
+    app.get('/', (req, res) => res.type('text').send('Aarogya API is running. Build the web app (npm run build) or use the Vite dev server.'));
+  }
+
+  const server = http.createServer(app);
+  attachWebSocket(server);
+  startReminderTicker();
+  return server;
+}
+
+export async function start(port = config.port) {
+  const server = await createServer();
+  await new Promise((resolve) => server.listen(port, resolve));
+  console.log(`[aarogya] http://localhost:${port}  data=${config.dataDir} ai=${config.ai ? 'on' : 'off'} simSpeed=${config.simSpeed}`);
+  const stop = () => {
+    try { saveNow(); } catch { /* ignore */ }
+    closeAll();
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+  return server;
+}
+
+function realUrl(p) {
+  try { return pathToFileURL(fs.realpathSync(p)).href.toLowerCase(); } catch { return ''; }
+}
+const isMain = !!process.argv[1] && realUrl(process.argv[1]) === realUrl(new URL(import.meta.url).pathname);
+if (isMain) start();

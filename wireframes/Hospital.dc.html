@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick a hospital</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="HLocation.dc.html" aria-label="Back" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+<div style="display: flex; flex-direction: column"><h1 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; color: #12261A">Hospitals near you</h1><div style="font-size: 13px; color: #4B5F52">General Medicine · 3 nearest with a doctor free</div></div>
+</div>
+<sc-for list="{{ hospitals }}" as="h" hint-placeholder-count="3">
+<button aria-pressed="{{ h.selected }}" onClick="{{ h.pick }}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 2px solid {{ h.line }}; border-radius: 16px; background: {{ h.bg }}; font-family: inherit; text-align: left; color: #12261A">
+<span style="display: flex; align-items: center; gap: 12px; width: 100%">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 12px; background: #E3F4E8; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18v11H3z"/><path d="M8 10V4h8v6"/><path d="M12 5.5v3M10.5 7h3"/><path d="M6.5 13.5h2M6.5 17h2M15.5 13.5h2M15.5 17h2M10.5 21v-3.5h3V21"/></svg></span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 17px; font-weight: 600">{{ h.name }}</span>
+<span style="font-size: 13px; color: #4B5F52">{{ h.far }}</span>
+</span>
+<sc-if value="{{ h.selected }}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Selected" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="#0B9E3A"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</sc-if>
+</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 14px">
+<span style="font-weight: 600">{{ h.doctor }}</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="#E8A317" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+<span>{{ h.rating }}</span>
+</span>
+<span style="display: flex; align-items: center; justify-content: space-between; width: 100%">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 14px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B6B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+{{ h.slot }}
+</span>
+<span style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums">{{ h.fee }}</span>
+</span>
+</button>
+</sc-for>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<a href="VisitPending.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0">Request visit</a>
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">Booked in your name. You pay the fee at the hospital.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { picked: 0 };
+}
+renderVals() {
+const list = [
+{ name: 'Yashoda Hospitals', far: '1.2 km away', doctor: 'Dr. Anitha Reddy', rating: '4.7 (860 ratings)', slot: 'Earliest: Today, 6:30 PM', fee: '₹500' },
+{ name: 'Apollo Hospitals', far: '2.5 km away', doctor: 'Dr. Karthik Varma', rating: '4.8 (1,120 ratings)', slot: 'Earliest: Today, 7:15 PM', fee: '₹700' },
+{ name: 'KIMS Hospitals', far: '3.8 km away', doctor: 'Dr. Meena Iyer', rating: '4.6 (540 ratings)', slot: 'Earliest: Tomorrow, 9:00 AM', fee: '₹450' }
+];
+const picked = this.state.picked;
+return {
+hospitals: list.map((h, i) => ({
+name: h.name, far: h.far, doctor: h.doctor, rating: h.rating, slot: h.slot, fee: h.fee,
+selected: i === picked,
+line: i === picked ? '#0B9E3A' : '#D5EBDC',
+bg: i === picked ? '#F3FAF5' : '#FFFFFF',
+pick: () => this.setState({ picked: i })
+}))
+};
+}
+}
+</script>
+</body>
+</html>

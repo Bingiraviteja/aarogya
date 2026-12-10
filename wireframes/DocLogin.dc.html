@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doctor sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B6B2B}a:hover{color:#084F20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: #FFFFFF; color: #12261A; font-family: 'Poppins', 'Noto Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Aarogya logo" style="flex-shrink: 0"><rect width="40" height="40" rx="10" fill="#0B9E3A"/><path d="M20 9c-7.2 0-13 4.5-13 10 0 3.1 1.8 5.8 4.7 7.7L10.5 32l5.6-3.3c1.2.3 2.5.4 3.9.4 7.2 0 13-4.5 13-10S27.2 9 20 9z" fill="#FFFFFF"/><path d="M12.5 19.5h3.5l2-4 3 8 2-4h4.5" fill="none" stroke="#0B9E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font-size: 20px; font-weight: 600; color: #0B6B2B">Aarogya for doctors</div>
+</div>
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.3; color: #12261A">Your phone number</h1>
+<div style="font-size: 16px; line-height: 1.5; color: #4B5F52">I will send a 6-digit code by SMS.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="lg-phone" style="font-size: 14px; color: #4B5F52">Mobile number</label>
+<input id="lg-phone" type="tel" placeholder="10-digit number" style="height: 56px; width: 100%; box-sizing: border-box; padding: 0 16px; border: 1px solid #7FA98F; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 17px; color: #12261A">
+</div>
+<div style="flex-grow: 1"></div>
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">Patients are called from the app, your number stays private.</div>
+<button onClick="{{ toCode }}" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0; border: 0; font-family: inherit">Send code</button>
+</div>
+</sc-if>
+<sc-if value="{{ isCode }}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.3; color: #12261A">Enter the code</h1>
+<div style="font-size: 16px; line-height: 1.5; color: #4B5F52">Sent by SMS to your number.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="lg-code" style="font-size: 14px; color: #4B5F52">6-digit code</label>
+<input id="lg-code" type="tel" placeholder="000000" style="height: 56px; width: 100%; box-sizing: border-box; padding: 0 16px; border: 1px solid #7FA98F; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 17px; color: #12261A">
+</div>
+<div style="display: flex; gap: 12px">
+<button style="height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0; font-family: inherit; color: #0B6B2B; flex: 1">Send again</button>
+<button onClick="{{ toPhone }}" style="height: 52px; border-radius: 12px; border: 1px solid #D5EBDC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0; font-family: inherit; color: #4B5F52; flex: 1">Change number</button>
+</div>
+<div style="flex-grow: 1"></div>
+<button onClick="{{ toAbout }}" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0; border: 0; font-family: inherit">Check the code</button>
+</div>
+</sc-if>
+<sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.3; color: #12261A">Your registration</h1>
+<div style="font-size: 16px; line-height: 1.5; color: #4B5F52">It is printed on every prescription you sign.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="lg-name" style="font-size: 14px; color: #4B5F52">Your name</label>
+<input id="lg-name" type="text" value="Dr. Suresh Rao" style="height: 56px; width: 100%; box-sizing: border-box; padding: 0 16px; border: 1px solid #7FA98F; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 17px; color: #12261A">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="lg-reg" style="font-size: 14px; color: #4B5F52">Medical registration number</label>
+<input id="lg-reg" type="text" placeholder="As on your certificate" style="height: 56px; width: 100%; box-sizing: border-box; padding: 0 16px; border: 1px solid #7FA98F; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 17px; color: #12261A">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="lg-council" style="font-size: 14px; color: #4B5F52">State medical council</label>
+<input id="lg-council" type="text" placeholder="For example, Telangana" style="height: 56px; width: 100%; box-sizing: border-box; padding: 0 16px; border: 1px solid #7FA98F; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 17px; color: #12261A">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="lg-spec" style="font-size: 14px; color: #4B5F52">Speciality</label>
+<input id="lg-spec" type="text" value="General Physician" style="height: 56px; width: 100%; box-sizing: border-box; padding: 0 16px; border: 1px solid #7FA98F; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 17px; color: #12261A">
+</div>
+<div style="flex-grow: 1"></div>
+<div style="font-size: 13px; line-height: 1.5; color: #4B5F52; text-align: center">We check the number with the council. You can take patients once it is verified.</div>
+<a href="DocHome.dc.html" style="height: 56px; border-radius: 12px; background: #0A8431; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; box-sizing: border-box; flex-shrink: 0">Submit for verification</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { step: 1 };
+}
+renderVals() {
+const step = this.state.step;
+return {
+isPhone: step === 1,
+isCode: step === 2,
+isAbout: step === 3,
+toPhone: () => this.setState({ step: 1 }),
+toCode: () => this.setState({ step: 2 }),
+toAbout: () => this.setState({ step: 3 })
+};
+}
+}
+</script>
+</body>
+</html>
