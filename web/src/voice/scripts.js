@@ -1,6 +1,8 @@
 // Scripted intake conversations from the wireframe (Talk.dc.html) plus the sample content every
 // AI fallback uses. Plain JS: the server imports this too, so web and server agree on the samples.
 
+import { fillName } from '../i18n/lines.js';
+
 // Alternating lines: even index = nurse, odd index = patient. {name} = patient's first name.
 export const INTAKE_SCRIPTS = {
   te: {
@@ -94,7 +96,7 @@ export const INTAKE_SCRIPTS = {
 export function intakeScript(lang = 'te', script = 'latin', name = 'Ravi') {
   const set = INTAKE_SCRIPTS[lang] || INTAKE_SCRIPTS.en;
   const lines = set[script] || set.latin;
-  return lines.map((text, i) => ({ who: i % 2 === 0 ? 'nurse' : 'patient', text: text.replace(/\{name\}/g, name || '') }));
+  return lines.map((text, i) => ({ who: i % 2 === 0 ? 'nurse' : 'patient', text: fillName(text, name) }));
 }
 
 /** What the doctor sees after the wireframe conversation (Waiting / MySummary / Doctor / Room). */

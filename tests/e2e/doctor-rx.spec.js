@@ -502,7 +502,7 @@ test.describe('DocPdf', () => {
 
     await page.getByTestId('pdf-send').click();
     await expect(page.getByTestId('sent-toast')).toContainText('Sent to Ravi');
-    await expect(page.getByTestId('sent-toast')).toContainText('Summary and prescription');
+    await expect(page.getByTestId('sent-toast')).toContainText('Summary, recording and prescription'); // fixtures carry a sample recording
     await expect(page.getByTestId('sent-status')).toHaveText('Sent to Ravi');
     await expect(page.getByTestId('pdf-change')).toHaveCount(0);
     await expect(page.getByTestId('pdf-send')).toHaveCount(0);

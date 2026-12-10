@@ -66,7 +66,15 @@ export default function OrderTrack() {
         <div style={{ display: 'flex', gap: 12 }}>
           <SecondaryButton to="/" style={{ flex: 1 }} testid="track-home">Back to home</SecondaryButton>
           {canCancel ? <SecondaryButton tone="muted" to={`/o/${oid}/cancel`} style={{ flex: 1 }} testid="track-cancel">Cancel order</SecondaryButton> : null}
+          {!canCancel && !cancelled && o.status !== 'delivered' ? (
+            <SecondaryButton tone="muted" disabled style={{ flex: 1 }} testid="track-cancel-off" aria-describedby="track-cancel-why">Cancel order</SecondaryButton>
+          ) : null}
         </div>
+        {!canCancel && !cancelled && o.status !== 'delivered' ? (
+          <div id="track-cancel-why" data-testid="track-cancel-why" style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>
+            It has left the store, so it cannot be cancelled now. Call the store if you need help.
+          </div>
+        ) : null}
       </div>
     </Screen>
   );

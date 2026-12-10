@@ -11,7 +11,7 @@ import {
   C, Screen, Spacer, Icon, Logo, DoneMark, AudioPlayer, Toast, ListeningBars, PrimaryButton, SecondaryButton, rxWhen, medName,
   formatDate, slotLabel, tomorrowAt,
 } from '../../ui/index.js';
-import { useConsult, Gate, whenLine, timesWords, useLocalReminders } from './parts.jsx';
+import { useConsult, Gate, SignedOnly, whenLine, timesWords, useLocalReminders } from './parts.jsx';
 
 const smallBtn = {
   width: '100%', height: 52, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 0, fontSize: 14,
@@ -310,5 +310,5 @@ function ResultView({ c, refetch }) {
 export default function ConsultResult() {
   const { cid } = useParams();
   const res = useConsult(cid, ['consult.updated', 'rx.ready']);
-  return <Gate res={res}>{(c) => <ResultView c={c} refetch={res.refetch} />}</Gate>;
+  return <Gate res={res}>{(c) => <SignedOnly c={c}><ResultView c={c} refetch={res.refetch} /></SignedOnly>}</Gate>;
 }

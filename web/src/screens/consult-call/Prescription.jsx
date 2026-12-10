@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, fileUrl } from '../../api.js';
 import { C, Screen, TopBar, PrimaryButton, SecondaryButton, PrescriptionDoc, Toast, formatDate } from '../../ui/index.js';
-import { useConsult, Gate } from './parts.jsx';
+import { useConsult, Gate, SignedOnly } from './parts.jsx';
 
 function PrescriptionView({ c }) {
   const doctor = c.doctor || {};
@@ -63,5 +63,5 @@ function PrescriptionView({ c }) {
 export default function Prescription() {
   const { cid } = useParams();
   const res = useConsult(cid, ['consult.updated', 'rx.ready']);
-  return <Gate res={res} back={`/c/${cid}`}>{(c) => <PrescriptionView c={c} />}</Gate>;
+  return <Gate res={res} back={`/c/${cid}`}>{(c) => <SignedOnly c={c}><PrescriptionView c={c} /></SignedOnly>}</Gate>;
 }

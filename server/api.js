@@ -237,7 +237,7 @@ export function buildApi() {
 
   r.post('/demo/fixtures', wrap(async (req, res) => {
     if (config.production && process.env.ALLOW_FIXTURES !== '1') throw new HttpError(404, 'not found');
-    res.json(await makeFixtures(!!req.body?.fresh));
+    res.json(await makeFixtures(!!req.body?.fresh, { anyTime: !!req.body?.anyTime }));
   }));
 
   // ---- auth
@@ -285,7 +285,8 @@ export function buildApi() {
 
   r.post('/auth/signout', (req, res) => {
     const t = tokenFrom(req);
-    if (t && db.sessions[t]) { delete db.sessions[t]; save(); }
+    // Dev fixture sessions (/__screens) are shared by every reviewer: one Sign out must not end the others'.
+    if (t && db.sessions[t] && !db.sessions[t].fixture) { delete db.sessions[t]; save(); }
     res.json({ ok: true });
   });
 
@@ -445,8 +446,12 @@ export function buildApi() {
 
   /** Copy a finished consult into a fresh one (AfterCall "Call me back" / "Hospital visit"). */
   function followUpConsult(prev, type) {
+    // A callback goes to an online-consult doctor: the same one when they take calls, else the first online doctor
+    // (a hospital doctor seen at a visit does not do phone callbacks).
+    const prevDoc = getDoctor(prev.doctorId);
+    const callDoctorId = prevDoc?.mode === 'online' ? prevDoc.id : db.doctors.find((d) => d.mode === 'online' && d.verified)?.id || prev.doctorId;
     return insert('consults', {
-      id: newId('c'), type, patientId: prev.patientId, doctorId: type === 'call' ? prev.doctorId : null, hospitalId: null,
+      id: newId('c'), type, patientId: prev.patientId, doctorId: type === 'call' ? callDoctorId : null, hospitalId: null,
       createdAt: nowIso(), intake: { ...prev.intake }, reports: [], consent: { record: null, at: null }, status: 'intake',
       suggestedTime: null, slot: null, checkinCode: null, checkedInAt: null, room: null, call: null, summary: null, rx: null,
       followUp: null, rating: null, fee: type === 'call' ? ONLINE_FEE : null, followUpOf: prev.id,
@@ -1048,11 +1053,14 @@ export function buildApi() {
 }
 
 // ---------------------------------------------------------------- dev fixtures: one of everything for Ravi
-async function makeFixtures(fresh) {
-  if (!fresh && db.fixtures && db.fixtures.consults && Object.values(db.fixtures.consults.call).every((id) => getConsult(id))) {
+// anyTime: slots straight from the clock, ignoring opening hours (tests that need a slot within the hour).
+async function makeFixtures(fresh, { anyTime = false } = {}) {
+  if (!fresh && !anyTime && db.fixtures && db.fixtures.consults && Object.values(db.fixtures.consults.call).every((id) => getConsult(id))) {
     return { ...db.fixtures, tokens: fixtureTokens() };
   }
   const now = Date.now();
+  const gen = `g${now.toString(36)}`;
+  dropOldFixtures(db.fixtures?.gen);
   const iso = (minAgo) => new Date(now - minAgo * 60000).toISOString();
   const ravi = getPatient('p_ravi');
   const { sampleIntake, SAMPLE_RX, SAMPLE_SUMMARY_DOCTOR, SAMPLE_SUMMARY_PATIENT, SAMPLE_CALL_TRANSCRIPT } = await import('../web/src/voice/scripts.js');
@@ -1060,9 +1068,9 @@ async function makeFixtures(fresh) {
   const base = (type, status, extra = {}) => ({
     id: newId('c'), type, patientId: ravi.id, doctorId: type === 'call' ? 'd_suresh' : 'd_anitha', hospitalId: type === 'visit' ? 'h_yashoda' : null,
     createdAt: iso(30), requestedAt: iso(4), intake: intake(), reports: [], consent: { record: status === 'intake' ? null : true, at: iso(4) },
-    status, suggestedTime: null, slot: type === 'visit' ? nextSlot(45).toISOString() : null, checkinCode: null, checkedInAt: null,
+    status, suggestedTime: null, slot: type === 'visit' ? nextSlot(45, new Date(), { anyTime }).toISOString() : null, checkinCode: null, checkedInAt: null,
     room: type === 'visit' ? '204' : null, call: null, summary: null, rx: null, followUp: null, rating: null,
-    fee: type === 'call' ? ONLINE_FEE : 500, fixture: true, ...extra,
+    fee: type === 'call' ? ONLINE_FEE : 500, fixture: true, fixtureGen: gen, ...extra,
   });
   const drafted = () => ({
     call: { startedAt: iso(12), endedAt: iso(4), durationSec: 492, recordingUrl: null, transcript: SAMPLE_CALL_TRANSCRIPT },
@@ -1073,7 +1081,7 @@ async function makeFixtures(fresh) {
   const callStatuses = ['intake', 'requested', 'suggested', 'ringing', 'missed', 'in_call', 'ended', 'drafting', 'sent', 'cancelled'];
   for (const s of callStatuses) {
     const extra = {};
-    if (s === 'suggested') extra.suggestedTime = nextSlot(30).toISOString();
+    if (s === 'suggested') extra.suggestedTime = nextSlot(30, new Date(), { anyTime }).toISOString();
     if (s === 'ringing') extra.call = { ringAt: iso(0) };
     if (s === 'missed') extra.call = { ringAt: iso(1), missedAt: iso(0.5) };
     if (s === 'in_call') extra.call = { ringAt: iso(2), startedAt: iso(1.5) };
@@ -1093,6 +1101,13 @@ async function makeFixtures(fresh) {
     const c = insert('consults', base('visit', s, extra));
     consults.visit[s] = c.id;
   }
+  // Drafted and signed results carry a playable sample recording, like the real flow's upload.
+  const wav = sampleRecordingWav();
+  for (const id of [consults.call.drafting, consults.call.sent, consults.visit.drafting, consults.visit.sent]) {
+    const c = getConsult(id);
+    const f = saveFile({ buffer: wav, mime: 'audio/wav', consultId: c.id, kind: 'recording' });
+    c.call = { ...(c.call || {}), recordingUrl: f.url };
+  }
   // Signed results get a real PDF, like the real flow.
   for (const id of [consults.call.sent, consults.visit.sent]) {
     const c = getConsult(id);
@@ -1106,7 +1121,7 @@ async function makeFixtures(fresh) {
     const o = {
       id: newId('o'), patientId: ravi.id, consultId: sentCall.id, storeId: null, allItems: orderItemsFromRx(sentCall.rx), items: [], delivery: 0, total: 0,
       payment: 'cod', address: { label: 'Madhapur, Hyderabad', house: '', landmark: '', area: s === 'options' ? 'Kondapur' : 'Madhapur', lat: 17.4483, lng: 78.3915, fromLocation: true },
-      status: s, options: [], timeline: {}, eta: null, arriveBy: null, createdAt: iso(20), fixture: true,
+      status: s, options: [], timeline: {}, eta: null, arriveBy: null, createdAt: iso(20), fixture: true, fixtureGen: gen,
     };
     if (s === 'options') o.options = [domain.quoteFor(o, 's_apollo'), domain.quoteFor(o, 's_srisai', ['Cetirizine'])];
     if (s !== 'finding' && s !== 'options') Object.assign(o, domain.quoteFor(o, 's_srisai'));
@@ -1120,11 +1135,45 @@ async function makeFixtures(fresh) {
   }
   const remind = insert('reminders', {
     id: newId('rem'), patientId: ravi.id, consultId: sentCall.id, ...(() => { const plan = reminderDocFor(sentCall); return { times: plan.slots.map((x) => x.time), slots: plan.slots, days: plan.days, until: plan.until }; })(),
-    on: true, createdAt: nowIso(), fixture: true,
+    on: true, createdAt: nowIso(), fixture: true, fixtureGen: gen,
   });
-  db.fixtures = { consults, orders, reminderId: remind.id, createdAt: nowIso() };
+  db.fixtures = { gen, consults, orders, reminderId: remind.id, createdAt: nowIso() };
   save();
   return { ...db.fixtures, tokens: fixtureTokens() };
+}
+
+/**
+ * Keep fixtures bounded: each fresh call removes every fixture set except the previous one (which a
+ * reviewer or test may still have open), together with what hangs off those consults.
+ */
+function dropOldFixtures(keepGen) {
+  const old = (x) => x.fixture && x.fixtureGen !== keepGen;
+  const gone = new Set(db.consults.filter(old).map((c) => c.id));
+  if (!gone.size && !db.orders.some(old) && !db.reminders.some(old)) return;
+  db.consults = db.consults.filter((c) => !gone.has(c.id));
+  db.orders = db.orders.filter((o) => !old(o) && !gone.has(o.consultId));
+  db.reminders = db.reminders.filter((r) => !old(r) && !gone.has(r.consultId));
+  for (const k of ['appointments', 'doctorReminders']) {
+    if (Array.isArray(db[k])) db[k] = db[k].filter((x) => !gone.has(x.consultId));
+  }
+  for (const [name, meta] of Object.entries(db.files || {})) if (meta.consultId && gone.has(meta.consultId)) deleteFile(name);
+}
+
+/** A 6-second mono WAV (soft, speech-like tone bursts) used as the fixtures' call recording. */
+function sampleRecordingWav() {
+  const rate = 8000;
+  const n = rate * 6;
+  const b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) {
+    const t = i / rate;
+    const env = Math.max(0, Math.sin(Math.PI * ((t * 1.6) % 1))) * (Math.floor(t * 1.6) % 3 === 2 ? 0.2 : 1);
+    const v = env * 0.18 * (Math.sin(2 * Math.PI * 180 * t) + 0.5 * Math.sin(2 * Math.PI * 360 * t));
+    b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2);
+  }
+  return b;
 }
 
 function fixtureTokens() {

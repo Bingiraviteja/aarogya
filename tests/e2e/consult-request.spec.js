@@ -239,7 +239,7 @@ test('Emergency: 108, maps, family member (prompt then tel), summary sent to the
   await expect(page.getByTestId('emergency-hospital')).toContainText('Yashoda Hospitals ·');
   const maps = await page.getByTestId('emergency-maps').getAttribute('href');
   expect(maps).toContain('https://www.google.com/maps/dir/?api=1');
-  expect(maps).toContain('destination=17.4504');
+  expect(maps).toContain('destination=17.4505');
   await shot(page, 'Emergency');
   // No family number yet → ask for it, then the button calls it.
   await page.getByTestId('emergency-family').click();

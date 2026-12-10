@@ -16,7 +16,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       devOptions: { enabled: process.env.PWA_DEV === '1', type: 'module' },
-      includeAssets: ['assets/*', 'icons/*', 'push-sw.js'],
+      // public/assets, public/icons and push-sw.js are already precached by workbox.globPatterns. Listing them here
+      // too made Workbox see assets/dr-suresh-rao.jpg twice with different revisions and abort the whole precache
+      // (add-to-cache-list-conflicting-entries): no offline shell.
+      includeAssets: [],
       manifest: {
         name: 'Aarogya',
         short_name: 'Aarogya',
@@ -41,6 +44,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//, /^\/ws/],
         importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'],
+        // Only Vite's hashed build files skip the revision check (public/assets/dr-suresh-rao.jpg is not hashed).
+        dontCacheBustURLsMatching: /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/,
         runtimeCaching: [
           { urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'fonts' } },
         ],

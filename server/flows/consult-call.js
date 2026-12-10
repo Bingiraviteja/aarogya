@@ -4,7 +4,10 @@
 //   POST /api/consults/:id/follow-up   {type:'call'}  → new consult (status intake) for the same doctor, same intake
 //                                      (AfterCall "Call me back" → Consent of the new consult)
 //   GET  /api/consults/:id/slots       → { slots:[{id, at, title, sub}] } computed from the real clock (Schedule)
+//   POST /api/consults/:id/later       Missed → "I am busy, call me later": the doctor's next free slot becomes a
+//                                      suggested time (status suggested) that NewTime shows and accept-time accepts
 import { ONLINE_FEE } from '../seed.js';
+import { nextSlot, slotLabel } from '../../web/src/ui/format.js';
 
 export default function consultCallFlow(r, ctx) {
   const { auth, HttpError, consultView, store, sim } = ctx;
@@ -39,6 +42,22 @@ export default function consultCallFlow(r, ctx) {
       followUp: null, rating: null, fee: type === 'call' ? ONLINE_FEE : null, followUpOf: prev.id,
     });
     res.status(201).json(consultView(c));
+  }));
+
+  r.post('/consults/:id/later', auth('patient'), safe((req, res) => {
+    const c = load(req);
+    if (c.status === 'suggested') return res.json(consultView(c));
+    if (!['missed', 'requested'].includes(c.status)) throw new HttpError(409, `cannot move the call in status ${c.status}`);
+    const doctor = store.getDoctor(c.doctorId);
+    const atTime = nextSlot(Math.max(30, Number(doctor?.callbackMins) || 15));
+    c.status = 'suggested';
+    c.suggestedTime = atTime.toISOString();
+    c.suggestedBy = 'patient';
+    store.save();
+    sim.callSettled(c);
+    ctx.emitConsult(c, 'time.suggested', { at: c.suggestedTime, label: slotLabel(atTime), by: 'patient' });
+    ctx.emit([c.doctorId], { type: 'doctor.queue', consultId: c.id, data: { status: c.status } });
+    res.json(consultView(c));
   }));
 
   r.get('/consults/:id/slots', auth('patient'), safe((req, res) => {

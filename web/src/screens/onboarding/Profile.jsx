@@ -91,7 +91,7 @@ export default function Profile() {
           <div data-testid="profile-meta" style={{ fontSize: 14, color: C.tint2 }}>{meta}</div>
         </div>
         <Link to="/start" state={langState} data-testid="profile-language-chip"
-          style={{ height: 36, padding: '0 12px', borderRadius: 18, border: `1px solid ${C.white}`, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13,
+          style={{ height: 44, minWidth: 44, padding: '0 14px', borderRadius: 22, border: `1px solid ${C.white}`, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13,
             fontWeight: 600, color: C.white, textDecoration: 'none', boxSizing: 'border-box', flexShrink: 0 }}>
           <Icon name="globe" size={16} color={C.white} />{lang}
         </Link>

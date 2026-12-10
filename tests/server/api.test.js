@@ -237,6 +237,16 @@ test('doctor suggests another time; patient accepts; missed call; call now', asy
   await post(`/api/doctor/consults/${c.id}/call`, { token: dt });
   const miss = await post(`/api/doctor/consults/${c.id}/no-answer`, { token: dt });
   assert.equal(miss.data.status, 'missed');
+  // Missed → "I am busy, call me later": the doctor's next slot becomes a suggested time the patient can accept.
+  await post(`/api/doctor/consults/${c.id}/call`, { token: dt });
+  await post(`/api/doctor/consults/${c.id}/no-answer`, { token: dt });
+  const later = await post(`/api/consults/${c.id}/later`, { token: pt });
+  assert.equal(later.data.status, 'suggested');
+  assert.equal(later.data.suggestedBy, 'patient');
+  assert.ok(new Date(later.data.suggestedTime) - Date.now() >= 29 * 60000);
+  const ok = await post(`/api/consults/${c.id}/accept-time`, { token: pt });
+  assert.equal(ok.data.status, 'requested');
+  assert.equal(ok.data.slot, later.data.suggestedTime);
   const again = await post(`/api/consults/${c.id}/callnow`, { token: pt });
   assert.equal(again.data.status, 'requested');
   const cancelled = await post(`/api/consults/${c.id}/cancel`, { token: pt });
@@ -392,8 +402,33 @@ test('fixtures give one of every status and demo reset restores the seed', async
   assert.equal(c.data.status, 'checked_in');
   const again = await post('/api/demo/fixtures', { body: {} });
   assert.equal(again.data.consults.call.sent, fx.data.consults.call.sent);
+  // drafted/sent fixtures carry a playable recording
+  const sent = await get(`/api/consults/${fx.data.consults.call.sent}`, { token: fx.data.tokens.patient });
+  assert.match(sent.data.call.recordingUrl, /^\/api\/files\/recording-/);
+  // fresh fixtures stay bounded: only the newest two sets are kept
+  const pt0 = fx.data.tokens.patient;
+  const count = async () => (await get('/api/consults', { token: pt0 })).data.consults.length;
+  await post('/api/demo/fixtures', { body: { fresh: true } });
+  const two = await count();
+  await post('/api/demo/fixtures', { body: { fresh: true } });
+  await post('/api/demo/fixtures', { body: { fresh: true } });
+  assert.equal(await count(), two);
+  // signing out of a shared fixture session does not end it for other reviewers
+  await post('/api/auth/signout', { token: pt0 });
+  assert.equal((await get('/api/me', { token: pt0 })).status, 200);
   const r = await post('/api/demo/reset');
   assert.equal(r.data.ok, true);
   const pt = await signIn('9000000001');
   assert.equal((await get('/api/consults', { token: pt })).data.consults.length, 1);
+});
+
+test('slots stay inside opening hours (9:00 AM to 9:30 PM India time)', async () => {
+  const { nextSlot, istParts, fromIst } = await import('../../web/src/ui/format.js');
+  const at = (hh, mm) => fromIst(2026, 12, 11, hh, mm);
+  const p = (d) => istParts(d);
+  assert.deepEqual(p(nextSlot(30, at(18, 5))), { y: 2026, m: 12, d: 11, hh: 18, mm: 45 });
+  assert.deepEqual(p(nextSlot(30, at(1, 20))), { y: 2026, m: 12, d: 11, hh: 9, mm: 0 });
+  assert.deepEqual(p(nextSlot(30, at(21, 40))), { y: 2026, m: 12, d: 12, hh: 9, mm: 0 });
+  assert.deepEqual(p(nextSlot(30, at(21, 0))), { y: 2026, m: 12, d: 11, hh: 21, mm: 30 });
+  assert.deepEqual(p(nextSlot(30, at(23, 50), { anyTime: true })), { y: 2026, m: 12, d: 12, hh: 0, mm: 30 });
 });

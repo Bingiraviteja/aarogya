@@ -16,10 +16,40 @@ const tile = {
   justifyContent: 'center', fontSize: 20, fontWeight: 600, color: C.text, textDecoration: 'none', boxSizing: 'border-box', cursor: 'pointer', padding: 0,
 };
 
+// SPEC: a setting chooses native script or transliterated (Latin) text. Shown once a signed-in patient
+// has an Indian language, so they can switch e.g. Telugu between "Mee peru" and "మీ పేరు".
+function ScriptChoice({ lang, script, onChange }) {
+  const l = LANGS.find((x) => x.code === lang);
+  if (!l) return null;
+  const opts = [
+    { id: 'native', title: l.native, sub: `${l.name} letters`, font: `${l.font.split(',')[0]}, inherit` },
+    { id: 'latin', title: 'ABC', sub: `${l.name} in English letters`, font: 'inherit' },
+  ];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <h2 id="script-label" style={{ margin: 0, fontSize: 15, fontWeight: 600, color: C.text }}>How the nurse writes</h2>
+      <div role="group" aria-labelledby="script-label" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+        {opts.map((o) => {
+          const on = script === o.id;
+          return (
+            <button key={o.id} type="button" data-testid={`language-script-${o.id}`} aria-pressed={on} onClick={() => onChange(o.id)}
+              style={{ minHeight: 56, borderRadius: 12, border: on ? `2px solid ${C.green}` : `1px solid ${C.border}`, background: on ? C.tint : C.white,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, padding: '6px 8px', boxSizing: 'border-box',
+                color: C.text, fontFamily: 'inherit', cursor: 'pointer' }}>
+              <span lang={o.id === 'native' ? lang : 'en'} style={{ fontSize: 16, fontWeight: 600, fontFamily: o.font }}>{o.title}</span>
+              <span style={{ fontSize: 12, color: C.muted }}>{o.sub}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function Language() {
   const navigate = useNavigate();
   const loc = useLocation();
-  const { lang, setLang } = useLang();
+  const { lang, script, setLang, setScript } = useLang();
   const signedIn = auth.signedIn('patient');
   const [error, setError] = useState(null);
 
@@ -69,6 +99,7 @@ export default function Language() {
           );
         })}
       </div>
+      {signedIn && lang !== 'en' ? <ScriptChoice lang={lang} script={script} onChange={setScript} /> : null}
       <Spacer />
       {error ? <div role="alert" style={{ fontSize: 14, color: C.dangerText, textAlign: 'center' }}>{error}</div> : null}
       <button type="button" data-testid="language-say" onClick={sayIt} disabled={voice.thinking} aria-pressed={voice.listening}

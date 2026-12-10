@@ -72,7 +72,7 @@ export default function Emergency() {
         <BackButton to={back} />
         <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, color: C.dangerText }}>Emergency</h1>
       </div>
-      <NurseSays k="Emergency.call108" vars={{ name: name || 'Ravi' }} />
+      <NurseSays k="Emergency.call108" vars={{ name: name || '' }} />
       <a href="tel:108" data-testid="emergency-108"
         style={{ height: 88, borderRadius: 16, background: C.danger, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, fontSize: 22,
           fontWeight: 600, textDecoration: 'none', flexShrink: 0 }}>

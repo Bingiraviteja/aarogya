@@ -204,10 +204,16 @@ test.describe('onboarding', () => {
     await asPatient(page, fx.tokens.patient, { id: 'p_ravi', name: 'Ravi' });
     await page.goto('/');
     await expect(page.getByTestId('home-active')).toBeVisible();
-    // The chips scroll as a marquee; it moves only while not hovered/focused. Stop it so taps land.
-    await expect(page.locator('.ob-todo')).toHaveCSS('animation-name', 'obtodo');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(page.locator('.ob-todo')).toHaveCSS('animation-name', 'none');
+    // The chips drift as a marquee only when they overflow; the first touch stops it for good (no reduced motion here).
+    const strip = page.getByTestId('home-todo-strip');
+    await expect(strip).toBeVisible();
+    await strip.dispatchEvent('pointerdown');
+    await expect(strip).toHaveAttribute('data-moving', '0');
+    for (const id of ['home-todo-tick-water', 'home-todo-link-water', 'home-todo-tick-medicine', 'home-todo-link-medicine']) {
+      const b = await page.getByTestId(id).boundingBox();
+      expect(b.height, id).toBeGreaterThanOrEqual(44);
+      if (id.includes('tick')) expect(b.width, id).toBeGreaterThanOrEqual(44);
+    }
     await expect(page.getByText('Things to do today')).toBeVisible();
     await expect(page.getByTestId('home-todo-water')).toContainText('2 more litres of water');
     await expect(page.getByTestId('home-todo-medicine')).toContainText('Take medicines ·');
@@ -219,6 +225,7 @@ test.describe('onboarding', () => {
     await expect(page.getByTestId('home-todo-water')).toHaveAttribute('data-done', '1');
     await page.reload();
     await expect(page.getByTestId('home-todo-left')).toHaveText('1 left');
+    await strip.dispatchEvent('pointerdown');
     await page.getByTestId('home-todo-tick-medicine').click();
     await expect(page.getByTestId('home-todo-left')).toHaveText('All done');
     await page.getByTestId('home-todo-tick-water').click();
@@ -228,6 +235,7 @@ test.describe('onboarding', () => {
     await page.getByTestId('home-todo-link-medicine').click();
     await expect(page).toHaveURL(/\/reminders\?cid=c_/);
     await page.goto('/');
+    await strip.dispatchEvent('pointerdown');
     await page.getByTestId('home-todo-link-water').click();
     await expect(page).toHaveURL(/\/c\/c_[a-z0-9]+$/);
     await page.goto('/');
@@ -276,9 +284,18 @@ test.describe('onboarding', () => {
     await expect(page).toHaveURL(/\/profile$/);
     await expect(page.getByTestId('profile-language-chip')).toHaveText('Hindi');
     await expect.poll(async () => (await apiCall(request, 'GET', '/api/me', { token: fx.tokens.patient })).user.language).toBe('hi');
-    // language chip → Language → back arrow returns to Profile without changing
+    // language chip (44 px) → Language → script setting: native letters ↔ English letters, saved to the server
+    const chip = await page.getByTestId('profile-language-chip').boundingBox();
+    expect(chip.height).toBeGreaterThanOrEqual(44);
     await page.getByTestId('profile-language-chip').click();
     await expect(page).toHaveURL(/\/start$/);
+    await expect(page.getByTestId('language-script-latin')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('language-script-native').click();
+    await expect(page.getByTestId('language-script-native')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/\/start$/);
+    await expect.poll(async () => (await apiCall(request, 'GET', '/api/me', { token: fx.tokens.patient })).user.script).toBe('native');
+    await page.getByTestId('language-script-latin').click();
+    await expect.poll(async () => (await apiCall(request, 'GET', '/api/me', { token: fx.tokens.patient })).user.script).toBe('latin');
     await page.getByTestId('language-back').click();
     await expect(page).toHaveURL(/\/profile$/);
     // back arrow → Home

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { langName } from '../../i18n/index.js';
 import { C, Screen, TopBar, formatDate, durationWords } from '../../ui/index.js';
-import { useConsult, Gate } from './parts.jsx';
+import { useConsult, Gate, SignedOnly } from './parts.jsx';
 
 function Toggle({ on, onClick, children, testid }) {
   return (
@@ -51,5 +51,5 @@ function TranscriptView({ c }) {
 export default function Transcript() {
   const { cid } = useParams();
   const res = useConsult(cid, ['consult.updated']);
-  return <Gate res={res} back={`/c/${cid}`}>{(c) => <TranscriptView c={c} />}</Gate>;
+  return <Gate res={res} back={`/c/${cid}`}>{(c) => <SignedOnly c={c}><TranscriptView c={c} /></SignedOnly>}</Gate>;
 }

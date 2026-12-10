@@ -16,7 +16,10 @@ export default function DocSuggest() {
   const { data: c, error, refetch } = useResource(`/api/consults/${cid}`, { live: ['consult.updated'] });
   const agenda = useResource('/api/doctor/agenda');
   const [slotsAt] = useState(() => new Date());
-  const slots = useMemo(() => suggestSlots(slotsAt, (agenda.data?.reminders || []).filter((x) => x.consultId !== cid)), [slotsAt, agenda.data, cid]);
+  // Moving a reminder never offers the time it already has.
+  const current = reminderId ? (agenda.data?.reminders || []).find((x) => x.id === reminderId)?.at : null;
+  const slots = useMemo(() => suggestSlots(slotsAt, (agenda.data?.reminders || []).filter((x) => x.consultId !== cid))
+    .filter((x) => !current || Math.abs(x.at - new Date(current)) >= 15 * 60000), [slotsAt, agenda.data, cid, current]);
   const [picked, setPicked] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sendErr, setSendErr] = useState(null);

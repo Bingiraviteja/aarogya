@@ -128,11 +128,17 @@ test('Missed: copy + Ask the doctor to call now → Waiting', async ({ page, req
 test('Missed: "I am busy" → NewTime and "Cancel request" → CancelCallback', async ({ page, request }) => {
   const w = await setup(page, request);
   await page.goto(`/c/${C().missed}/missed`);
-  await page.getByTestId('missed-later').click();
-  await expect(page).toHaveURL(new RegExp(`/c/${C().missed}/new-time$`));
-  await page.goto(`/c/${C().missed}/missed`);
   await page.getByTestId('missed-cancel').click();
   await expect(page).toHaveURL(new RegExp(`/c/${C().missed}/cancel$`));
+  await page.goto(`/c/${C().missed}/missed`);
+  await page.getByTestId('missed-later').click();
+  // "Later" asks for the doctor's next free slot: NewTime shows it and Okay waits for it.
+  await expect(page).toHaveURL(new RegExp(`/c/${C().missed}/new-time$`));
+  await expect(page.getByTestId('newtime-time')).toHaveText(/^(Today|Tomorrow), \d{1,2}:\d{2} [AP]M$/);
+  expect((await get(request, C().missed)).status).toBe('suggested');
+  await page.getByTestId('newtime-ok').click();
+  await expect(page).toHaveURL(new RegExp(`/c/${C().missed}/waiting$`));
+  expect((await get(request, C().missed)).status).toBe('requested');
   noErrors(w);
 });
 
@@ -236,7 +242,7 @@ test('AfterCall: content and every link', async ({ page, request }) => {
   await expect(page.getByTestId('result-when')).toHaveText(/^Call · \d{1,2} \w{3} \d{4} · \d{1,2}:\d{2} (AM|PM) · 8 min 12 sec$/);
   await expect(page.getByText('Approved by doctor')).toBeVisible();
   await expect(page.getByTestId('result-summary')).toHaveText('Fever and cold for 2 days. Rest and drink plenty of fluids. Take the medicines for 3 days. Call back if the fever stays after that.');
-  await expect(page.getByTestId('result-play')).toBeDisabled(); // no recording on the fixture
+  await expect(page.getByTestId('result-play')).toBeEnabled(); // fixtures carry a sample recording
   await expect(page.getByText(/2 medicines · 3 days · \d{1,2} \w{3} \d{4}/)).toBeVisible();
   await expect(page.getByText('Paracetamol 650 mg')).toBeVisible();
   await expect(page.getByText('3 times a day')).toBeVisible();
@@ -334,7 +340,7 @@ test('VisitDone: visit wording, hospital, links', async ({ page, request }) => {
   await expect(s.getByText('General Physician · Yashoda Hospitals')).toBeVisible();
   await expect(page.getByTestId('result-when')).toHaveText(/^Hospital visit · (today|\d{1,2} \w{3} \d{4}) · \d{1,2}:\d{2} (AM|PM) · Room 204$/);
   await expect(s.getByText('Visit recording')).toBeVisible();
-  await expect(s.getByText('21:04')).toBeVisible();
+  await expect(page.getByTestId('result-play')).toBeEnabled(); // fixtures carry a sample recording
   await expect(s.getByText('See Dr. Anitha Reddy again')).toBeVisible();
   await page.getByTestId('result-set-reminder').click();
   await expect(page.getByTestId('result-reminders')).toBeVisible();

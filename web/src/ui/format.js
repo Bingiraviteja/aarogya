@@ -90,11 +90,29 @@ export function fromIst(y, m, d, hh = 0, mm = 0) {
   return new Date(Date.UTC(y, m - 1, d, hh, mm) - 330 * 60000);
 }
 
-/** Next quarter hour at least `gapMin` minutes from now. */
-export function nextSlot(gapMin = 0, now = new Date()) {
+/** Opening hours for slots (India time): first slot 9:00 AM, last slot 9:30 PM. */
+export const SLOT_HOURS = { open: [9, 0], close: [21, 30] };
+
+/**
+ * Next quarter hour at least `gapMin` minutes from now, inside opening hours: a time before
+ * 9:00 AM moves to 9:00 AM that day, a time after 9:30 PM moves to 9:00 AM the next day.
+ * Pass {anyTime: true} for the raw quarter hour (e.g. seed data for someone already checked in).
+ */
+export function nextSlot(gapMin = 0, now = new Date(), { anyTime = false } = {}) {
   const t = toDate(now).getTime() + gapMin * 60000;
   const q = 15 * 60000;
-  return new Date(Math.ceil(t / q) * q);
+  const d = new Date(Math.ceil(t / q) * q);
+  if (anyTime) return d;
+  const p = istParts(d);
+  const mins = p.hh * 60 + p.mm;
+  const [oh, om] = SLOT_HOURS.open;
+  const [ch, cm] = SLOT_HOURS.close;
+  if (mins < oh * 60 + om) return fromIst(p.y, p.m, p.d, oh, om);
+  if (mins > ch * 60 + cm) {
+    const n = istParts(new Date(d.getTime() + 86400000));
+    return fromIst(n.y, n.m, n.d, oh, om);
+  }
+  return d;
 }
 
 /** Tomorrow (India time) at hh:mm. */

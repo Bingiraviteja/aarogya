@@ -1,6 +1,6 @@
 // Home (/): Main (nothing to do today) or MainActive ("Things to do today" from reminders + the doctor's advice).
 // Wireframes: wireframes/Main.dc.html, wireframes/MainActive.dc.html
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Screen, Brand, Icon, Loading, ErrorBox, C, dayKey } from '../../ui/index.js';
 import { useResource } from '../../api.js';
@@ -14,10 +14,12 @@ const CSS = `
 @keyframes obshine{0%{background-position:100% 0}100%{background-position:0% 0}}
 .ob-ticker{animation:obtick 17.5s ease-in-out infinite}
 @keyframes obtick{0%,11%{transform:translateY(0)}14.28%,25.28%{transform:translateY(-44px)}28.57%,39.57%{transform:translateY(-88px)}42.85%,53.85%{transform:translateY(-132px)}57.14%,68.14%{transform:translateY(-176px)}71.42%,82.42%{transform:translateY(-220px)}85.71%,96.71%{transform:translateY(-264px)}100%{transform:translateY(-308px)}}
-.ob-todo{animation:obtodo 16s linear infinite}
-.ob-todo:hover,.ob-todo:focus-within,.ob-todo:active{animation-play-state:paused}
+.ob-todo-strip{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ob-todo-strip::-webkit-scrollbar{display:none}
+.ob-todo-run{animation:obtodo 16s linear infinite}
+.ob-todo-run:hover,.ob-todo-run:focus-within,.ob-todo-run:active{animation-play-state:paused}
 @keyframes obtodo{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-@media (prefers-reduced-motion: reduce){.ob-ring,.ob-shine,.ob-ticker,.ob-todo{animation:none}.ob-shine{color:#0B6B2B;background:none}}
+@media (prefers-reduced-motion: reduce){.ob-ring,.ob-shine,.ob-ticker,.ob-todo-run{animation:none}.ob-shine{color:#0B6B2B;background:none}}
 `;
 
 // The rotating "Tell me your concern" line, in the wireframe's order.
@@ -50,15 +52,15 @@ function TodoChip({ item, done, onTick, hidden }) {
   const label = item.text;
   return (
     <span aria-hidden={hidden ? 'true' : undefined} data-testid={hidden ? undefined : `home-todo-${item.kind}`} data-done={done ? '1' : '0'}
-      style={{ height: 40, padding: '0 14px 0 4px', borderRadius: 20, border: `1px solid ${done ? C.border : C.green}`, background: done ? C.white : C.tint,
+      style={{ height: 44, padding: '0 14px 0 2px', borderRadius: 22, border: `1px solid ${done ? C.border : C.green}`, background: done ? C.white : C.tint,
         display: 'flex', alignItems: 'center', gap: 2, whiteSpace: 'nowrap', flexShrink: 0, boxSizing: 'border-box' }}>
       <button type="button" tabIndex={hidden ? -1 : undefined} onClick={onTick} aria-pressed={done}
         aria-label={done ? `Not done yet: ${label}` : `Mark done: ${label}`} data-testid={hidden ? undefined : `home-todo-tick-${item.kind}`}
-        style={{ width: 30, height: 38, border: 0, background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 19 }}>
+        style={{ width: 44, height: 44, margin: '0 -6px 0 -2px', border: 0, background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 22, cursor: 'pointer' }}>
         <Icon name={done ? 'check' : TODO_ICON[item.kind] || 'check'} size={16} color={done ? C.green : C.dark} />
       </button>
       <Link to={item.to} tabIndex={hidden ? -1 : undefined} data-testid={hidden ? undefined : `home-todo-link-${item.kind}`}
-        style={{ height: 38, display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 600, color: done ? C.muted : C.dark, textDecoration: done ? 'line-through' : 'none' }}>
+        style={{ height: 44, display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 600, color: done ? C.muted : C.dark, textDecoration: done ? 'line-through' : 'none' }}>
         {label}
       </Link>
     </span>
@@ -76,6 +78,42 @@ function ThingsToDo({ todo }) {
     saveTicks(day, next);
   };
   const left = todo.filter((t) => !ticks.includes(key(t))).length;
+
+  // The strip drifts like the wireframe's marquee only while the chips overflow and nobody has touched it.
+  // The first touch, hover, focus or wheel stops it for good, at the same spot, and it becomes a swipeable row,
+  // so a finger never chases a moving target.
+  const stripRef = useRef(null);
+  const rowRef = useRef(null);
+  const [loop, setLoop] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const offsetRef = useRef(0);
+  const moving = loop && !touched;
+  useLayoutEffect(() => {
+    if (touched) return undefined;
+    const measure = () => {
+      const strip = stripRef.current;
+      const row = rowRef.current;
+      if (!strip || !row) return;
+      const one = loop ? row.scrollWidth / 2 : row.scrollWidth;
+      setLoop(one > strip.clientWidth + 1);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [todo.length, loop, touched]);
+  const stop = () => {
+    if (!moving) return;
+    const row = rowRef.current;
+    let x = 0;
+    try { x = new DOMMatrixReadOnly(getComputedStyle(row).transform).m41 || 0; } catch { x = 0; }
+    offsetRef.current = -x;
+    setTouched(true);
+  };
+  // Swap the transform for the same scroll offset before paint, so nothing jumps under the finger.
+  useLayoutEffect(() => {
+    if (touched && stripRef.current) stripRef.current.scrollLeft = offsetRef.current;
+  }, [touched]);
+
   const chips = (hidden) => todo.map((t, i) => (
     <TodoChip key={`${hidden ? 'h' : 'v'}${i}`} item={t} hidden={hidden} done={ticks.includes(key(t))} onTick={() => toggle(t)} />
   ));
@@ -85,11 +123,13 @@ function ThingsToDo({ todo }) {
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: C.text }}>Things to do today</h2>
         <div data-testid="home-todo-left" aria-live="polite" style={{ fontSize: 13, color: C.muted }}>{left ? `${left} left` : 'All done'}</div>
       </div>
-      <div style={{ overflow: 'hidden', margin: '0 -24px', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)',
-        maskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)' }}>
-        <div className="ob-todo" style={{ display: 'flex', gap: 8, width: 'max-content', padding: '0 8px 0 24px' }}>
+      <div ref={stripRef} className="ob-todo-strip" data-testid="home-todo-strip" data-moving={moving ? '1' : '0'}
+        onPointerDown={stop} onPointerEnter={stop} onTouchStart={stop} onFocus={stop} onWheel={stop}
+        style={{ margin: '0 -24px', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)',
+          maskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)' }}>
+        <div ref={rowRef} className={moving ? 'ob-todo-run' : undefined} style={{ display: 'flex', gap: 8, width: 'max-content', padding: '0 24px' }}>
           {chips(false)}
-          {chips(true)}
+          {loop ? chips(true) : null}
         </div>
       </div>
     </div>

@@ -29,7 +29,7 @@ export default function Talk() {
   const linesRef = useRef([]);
   const intakeRef = useRef(null);
   const speed = Number(new URLSearchParams(loc.search).get('speed')) || 1;
-  const name = (auth.user('patient')?.name || '').split(' ')[0] || 'Ravi';
+  const name = (auth.user('patient')?.name || '').split(' ')[0];
 
   const submit = useCallback(async (intake) => {
     intakeRef.current = intake;

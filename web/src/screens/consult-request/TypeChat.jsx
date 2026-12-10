@@ -20,7 +20,7 @@ export default function TypeChat() {
   const navigate = useNavigate();
   const n = useNurse();
   useLang();
-  const name = (auth.user('patient')?.name || '').split(' ')[0] || 'Ravi';
+  const name = (auth.user('patient')?.name || '').split(' ')[0];
   const [history, setHistory] = useState([]); // after the greeting: [{who, text}]
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);

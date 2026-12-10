@@ -1,7 +1,7 @@
 // DocLogin (wireframe DocLogin): phone → code → registration → DocHome. Known doctors skip registration.
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Screen, Spacer, Logo, PrimaryButton, SecondaryButton, ErrorBox, C, T, inputStyle } from '../../ui/index.js';
+import { Screen, Spacer, Logo, PrimaryButton, SecondaryButton, C, T, inputStyle } from '../../ui/index.js';
 import { api, auth } from '../../api.js';
 import { note } from './common.jsx';
 
@@ -24,6 +24,11 @@ function Head({ title, sub }) {
 }
 
 const col = { flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 16 };
+
+// A form message (validation or server reply), shown like the patient Login: one plain line, no crash heading.
+function FormError({ error }) {
+  return <div role="alert" data-testid="doclogin-error" style={{ fontSize: 14, color: C.dangerText }}>{(error && error.message) || String(error || '')}</div>;
+}
 
 export default function DocLogin() {
   const navigate = useNavigate();
@@ -86,7 +91,7 @@ export default function DocLogin() {
           <Head title="Your phone number" sub="I will send a 6-digit code by SMS." />
           <Field id="lg-phone" label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel" placeholder="10-digit number"
             value={phone} onChange={(e) => setPhone(e.target.value)} data-testid="doclogin-phone" />
-          {error ? <ErrorBox error={error} /> : null}
+          {error ? <FormError error={error} /> : null}
           <Spacer />
           <div style={note}>Patients are called from the app, your number stays private.</div>
           <PrimaryButton type="submit" loading={busy} testid="doclogin-send">Send code</PrimaryButton>
@@ -107,7 +112,7 @@ export default function DocLogin() {
             <SecondaryButton style={{ flex: 1 }} onClick={() => sendCode(true)} disabled={busy} testid="doclogin-resend">Send again</SecondaryButton>
             <SecondaryButton tone="muted" style={{ flex: 1 }} onClick={() => { setStep(1); setCode(''); setError(null); }} testid="doclogin-change">Change number</SecondaryButton>
           </div>
-          {error ? <ErrorBox error={error} /> : null}
+          {error ? <FormError error={error} /> : null}
           <Spacer />
           <PrimaryButton type="submit" loading={busy} testid="doclogin-check">Check the code</PrimaryButton>
         </form>
@@ -120,7 +125,7 @@ export default function DocLogin() {
           <Field id="lg-reg" label="Medical registration number" type="text" placeholder="As on your certificate" value={form.regNo} onChange={set('regNo')} data-testid="doclogin-reg" />
           <Field id="lg-council" label="State medical council" type="text" placeholder="For example, Telangana" value={form.council} onChange={set('council')} data-testid="doclogin-council" />
           <Field id="lg-spec" label="Speciality" type="text" value={form.specialty} onChange={set('specialty')} data-testid="doclogin-spec" />
-          {error ? <ErrorBox error={error} /> : null}
+          {error ? <FormError error={error} /> : null}
           <Spacer />
           <div style={note}>We check the number with the council. You can take patients once it is verified.</div>
           <PrimaryButton type="submit" loading={busy} testid="doclogin-submit">Submit for verification</PrimaryButton>

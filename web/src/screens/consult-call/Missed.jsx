@@ -1,7 +1,8 @@
 // Missed (wireframe Missed.dc.html): the patient missed or declined the doctor's call.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
+import { consultLink } from '../../links.js';
 import { C, Screen, Spacer, NurseSays, DoctorRow, Icon, PrimaryButton, SecondaryButton, formatTime } from '../../ui/index.js';
 import { useConsult, Gate } from './parts.jsx';
 
@@ -12,6 +13,25 @@ function MissedView({ c }) {
   const doctor = c.doctor || {};
   const calledAt = c.call?.ringAt || c.call?.missedAt;
   const missed = c.status === 'missed';
+
+  // The consult moved on elsewhere (doctor suggested a time, called again, patient cancelled): follow it.
+  // Ringing is left to the incoming-call overlay.
+  useEffect(() => {
+    if (busy || c.status === 'missed' || c.status === 'ringing') return;
+    navigate(c.status === 'cancelled' ? '/' : consultLink(c), { replace: true });
+  }, [c.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const later = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post(`/api/consults/${c.id}/later`);
+      navigate(`/c/${c.id}/new-time`);
+    } catch (e) {
+      setBusy(false);
+      setError(e.message);
+    }
+  };
 
   const callNow = async () => {
     setBusy(true);
@@ -48,7 +68,7 @@ function MissedView({ c }) {
       {error ? <div role="alert" style={{ fontSize: 14, color: C.dangerText, textAlign: 'center' }}>{error}</div> : null}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <PrimaryButton icon="phone" onClick={callNow} loading={busy} testid="missed-callnow">Ask the doctor to call now</PrimaryButton>
-        <SecondaryButton to={`/c/${c.id}/new-time`} testid="missed-later">I am busy, call me later</SecondaryButton>
+        <SecondaryButton onClick={later} disabled={busy} testid="missed-later">I am busy, call me later</SecondaryButton>
         <SecondaryButton tone="muted" to={`/c/${c.id}/cancel`} testid="missed-cancel">Cancel request</SecondaryButton>
       </div>
     </Screen>
@@ -57,6 +77,6 @@ function MissedView({ c }) {
 
 export default function Missed() {
   const { cid } = useParams();
-  const res = useConsult(cid);
+  const res = useConsult(cid, ['consult.updated', 'call.ringing', 'call.answered', 'call.declined', 'call.ended', 'call.missed', 'time.suggested']);
   return <Gate res={res}>{(c) => <MissedView c={c} />}</Gate>;
 }

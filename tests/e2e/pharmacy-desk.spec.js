@@ -90,6 +90,8 @@ test.describe('buy medicines', () => {
     // Live: packed (≈6 s at speed 50) → cancel disappears; on the way shows dots + nurse "daarilo"
     await expect(page.getByTestId('track-packed')).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
     await expect(page.getByTestId('track-cancel')).toHaveCount(0);
+    await expect(page.getByTestId('track-cancel-off')).toBeDisabled();
+    await expect(page.getByTestId('track-cancel-why')).toHaveText(/left the store, so it cannot be cancelled/);
     await expect(page.getByTestId('track-on_way')).toHaveAttribute('data-state', 'now', { timeout: 15_000 });
     await expect(page.getByText('Mee medicines daarilo unnayi.')).toBeVisible();
     await expect(page.getByTestId('track-on_way')).toContainText(/Arrives by \d{1,2}:\d{2} (AM|PM)/);

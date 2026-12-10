@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { API, apiCall, signIn, resetDemo, fixtures, watchErrors } from './helpers.js';
+import { nextSlot } from '../../web/src/ui/format.js';
 
 const INTAKE = { concern: 'Fever and cold', since: '2 days', fever: '101 °F, measured', also: 'Body pains, a little cough', bpSugar: 'None', language: 'te' };
 // 1x1 PNG
@@ -351,7 +352,8 @@ test.describe('DocSuggest', () => {
     await page.goto(`/doctor/c/${cid}/suggest`);
     await expect(page.getByRole('heading', { name: 'Suggest another time' })).toBeVisible();
     await expect(page.getByText(/Ravi, 34 · waiting \d+ min/)).toBeVisible();
-    await expect(page.getByTestId('docsuggest-slot-0')).toContainText('In 30 minutes');
+    // In opening hours the first choice is "In 30 minutes"; at night it is the first slot of the morning.
+    await expect(page.getByTestId('docsuggest-slot-0')).toContainText(/In 30 minutes|First slot (this morning|tomorrow)/);
     await expect(page.getByTestId('docsuggest-slot-2')).toBeVisible();
     await expect(page.getByTestId('docsuggest-slot-1')).toHaveAttribute('aria-pressed', 'true'); // wireframe default
     await expect(page.getByText('The nurse tells Ravi. He can accept, or ask for another doctor now.')).toBeVisible();
@@ -363,15 +365,15 @@ test.describe('DocSuggest', () => {
     await page.getByTestId('docsuggest-slot-0').click();
     await expect(page.getByTestId('docsuggest-slot-0')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('docsuggest-slot-1')).toHaveAttribute('aria-pressed', 'false');
-    const sub = (await page.getByTestId('docsuggest-slot-0').innerText()).split('\n').pop();
+    const slot0 = await page.getByTestId('docsuggest-slot-0').innerText();
     await page.getByTestId('docsuggest-send').click();
     await expect(page).toHaveURL(/\/doctor\/requests$/);
     const c = await apiCall(request, 'GET', `/api/consults/${cid}`, { token: pt });
     expect(c.status).toBe('suggested');
-    const mins = Math.round((new Date(c.suggestedTime) - Date.now()) / 60000);
-    expect(mins).toBeGreaterThanOrEqual(29);
-    expect(mins).toBeLessThanOrEqual(46);
-    expect(sub).toMatch(/(Today|Tomorrow), \d+:\d\d (AM|PM)/);
+    // the first slot: 30-45 min from now in opening hours, else the first slot of the morning
+    const off = Math.abs(new Date(c.suggestedTime) - nextSlot(30)) / 60000;
+    expect(off).toBeLessThanOrEqual(15);
+    expect(slot0).toMatch(/(Today|Tomorrow), \d+:\d\d (AM|PM)/);
     // queue row now says the suggested time
     await expect(page.locator(`[data-cid="${cid}"]`)).toContainText('Callback · you suggested');
   });
@@ -382,7 +384,8 @@ test.describe('DocReminders', () => {
     await signIn(page, request, { role: 'doctor', phone: '9000000100' });
     const dt = await doctorToken(request);
     const { cid } = await raviRequests(request);
-    const later = new Date(Date.now() + 3 * 3600000);
+    // After the seeded follow-up with Lakshmi (next opening-hours slot + 60 min), whatever the clock says.
+    const later = new Date(nextSlot(60).getTime() + 2 * 3600000);
     await apiCall(request, 'POST', `/api/doctor/consults/${cid}/suggest`, { token: dt, data: { at: later.toISOString() } });
 
     await page.goto('/doctor/reminders');

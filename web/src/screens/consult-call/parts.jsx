@@ -1,6 +1,8 @@
 // Shared bits for the consult-call screens: wireframe animations, consult loader, ringtone, local reminders.
 import React, { useEffect, useRef } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useResource } from '../../api.js';
+import { consultLink } from '../../links.js';
 import { C, Loading, ErrorBox, Screen, BackButton, formatDate, formatTime, durationWords, isToday, hhmmShort } from '../../ui/index.js';
 
 /** CSS from the wireframes (halo rings, answer pulse, dots, listening bars, rec blink). */
@@ -45,6 +47,17 @@ export function Verified({ size = 18 }) {
 /** Load a consult with live refetch. Renders loading / error screens until it is there. */
 export function useConsult(cid, live = ['consult.updated', 'call.ringing', 'call.answered', 'call.declined', 'call.ended', 'call.missed', 'rx.ready']) {
   return useResource(cid ? `/api/consults/${cid}` : null, { live });
+}
+
+/**
+ * The result screens (AfterCall / VisitDone, Prescription, Transcript) show only what the doctor signed. Before
+ * that the patient goes to the consult's own screen (Preparing, Waiting, InCall…): an unapproved draft never
+ * reaches the patient. Statuses whose own screen is the result route (cancelled) render as they are.
+ */
+export function SignedOnly({ c, children }) {
+  const to = consultLink(c);
+  if (c.status !== 'sent' && to !== `/c/${c.id}`) return <Navigate to={to} replace />;
+  return children;
 }
 
 export function Gate({ res, back = '/', children }) {

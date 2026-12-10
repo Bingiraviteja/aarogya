@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { recorderMime } from '../../call/rtc.js';
+import { consultLink } from '../../links.js';
 import { C, SHADOW, Screen, PrimaryButton, SecondaryButton, Logo } from '../../ui/index.js';
 import { useVisit, Frame, HospitalStyles, withQuery } from './common.jsx';
 
@@ -88,7 +89,7 @@ export default function InVisit() {
     if (!c || ending.current) return;
     if (['ended', 'drafting', 'sent'].includes(c.status)) {
       ending.current = true;
-      upload().finally(() => navigate(`/c/${cid}`, { replace: true }));
+      upload().finally(() => navigate(consultLink(c), { replace: true })); // Preparing until the doctor signs
     } else if (c.status === 'turn') {
       navigate(`/v/${cid}/turn`, { replace: true });
     } else if (['checked_in', 'booked'].includes(c.status)) {
@@ -116,8 +117,8 @@ export default function InVisit() {
     setErr(null);
     try {
       await upload();
-      await api.post(`/api/visits/${cid}/over`);
-      navigate(`/c/${cid}`, { replace: true });
+      const after = await api.post(`/api/visits/${cid}/over`);
+      navigate(consultLink(after || { id: cid, type: 'visit', status: 'ended' }), { replace: true });
     } catch (e) {
       ending.current = false;
       setErr(e.message);

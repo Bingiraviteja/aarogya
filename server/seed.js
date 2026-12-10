@@ -64,13 +64,13 @@ export function seedData(now = new Date()) {
   // earliest: { gapMin } = next quarter hour at least gapMin from now; { tomorrow: [h, m] } = tomorrow at that time.
   const hospitals = [
     { id: 'h_yashoda', name: 'Yashoda Hospitals', distanceKm: 1.2, doctorId: 'd_anitha', rating: 4.7, ratings: 860,
-      earliest: { gapMin: 60 }, fee: 500, room: '204', floor: '2nd floor', lat: 17.4504, lng: 78.3808, frontDeskPhone: '04045674567',
+      earliest: { gapMin: 60 }, fee: 500, room: '204', floor: '2nd floor', lat: 17.4505, lng: 78.3804, frontDeskPhone: '04045674567',
       area: 'Hitech City, Hyderabad' },
     { id: 'h_apollo', name: 'Apollo Hospitals', distanceKm: 2.5, doctorId: 'd_karthik', rating: 4.8, ratings: 1120,
-      earliest: { gapMin: 105 }, fee: 700, room: '112', floor: '1st floor', lat: 17.4156, lng: 78.4123, frontDeskPhone: '04023607777',
+      earliest: { gapMin: 105 }, fee: 700, room: '112', floor: '1st floor', lat: 17.4291, lng: 78.4037, frontDeskPhone: '04023607777',
       area: 'Jubilee Hills, Hyderabad' },
     { id: 'h_kims', name: 'KIMS Hospitals', distanceKm: 3.8, doctorId: 'd_meena', rating: 4.6, ratings: 540,
-      earliest: { tomorrow: [9, 0] }, fee: 450, room: '310', floor: '3rd floor', lat: 17.4625, lng: 78.3568, frontDeskPhone: '04044885000',
+      earliest: { tomorrow: [9, 0] }, fee: 450, room: '310', floor: '3rd floor', lat: 17.4618, lng: 78.3586, frontDeskPhone: '04044885000',
       area: 'Kondapur, Hyderabad' },
   ];
 
@@ -122,7 +122,7 @@ export function seedData(now = new Date()) {
   };
   farahIntake.briefText = briefFor(farahIntake, { name: 'Farah', age: 29 });
 
-  const farahSlot = new Date(nextSlot(0, now).getTime() - 15 * 60000);
+  const farahSlot = new Date(nextSlot(0, now, { anyTime: true }).getTime() - 15 * 60000);
   const farah = {
     id: 'c_farah', type: 'visit', patientId: 'p_farah', doctorId: 'd_anitha', hospitalId: 'h_yashoda', createdAt: ago(90),
     intake: farahIntake, reports: [], consent: { record: null, at: null }, status: 'checked_in',

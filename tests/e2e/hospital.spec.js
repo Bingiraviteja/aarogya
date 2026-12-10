@@ -193,7 +193,7 @@ test.describe('hospital visit', () => {
     await expect(page.getByTestId('visit-booked-slot')).toHaveText(/^(Today|Tomorrow), \d{1,2}:\d{2} [AP]M$/);
     await expect(page.getByText('Dr. Anitha Reddy, General Physician')).toBeVisible();
     await expect(page.getByText('₹500, pay at the hospital')).toBeVisible();
-    await expect(page.getByTestId('visit-booked-maps')).toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1&destination=17\.4504/);
+    await expect(page.getByTestId('visit-booked-maps')).toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1&destination=17\.4505/);
     await expect(page.getByTestId('visit-booked-reminder')).toBeVisible();
     await expect(page.getByText('The doctor has your summary: fever and cold, 2 days')).toBeVisible();
     await shot(page, 'VisitBooked');
@@ -218,7 +218,8 @@ test.describe('hospital visit', () => {
 
   test('VisitBooked reminder: the server sends the push one hour before the slot', async ({ request }) => {
     test.setTimeout(60_000);
-    const fx = await fixtures(request);
+    // anyTime: the fixture slot is ~45 min from the clock even at night (normal slots keep to opening hours)
+    const fx = await apiCall(request, 'POST', '/api/demo/fixtures', { data: { fresh: true, anyTime: true } });
     const { token } = await apiCall(request, 'POST', '/api/auth/verify', { data: { phone: '9000000001', code: '123456', role: 'patient' } });
     const id = fx.consults.visit.booked; // fixture slot is ~45 min away: inside the hour
     await expect.poll(async () => (await getConsult(request, token, id)).visitReminderSentAt, { timeout: 40_000, intervals: [2000] }).toBeTruthy();
@@ -374,7 +375,7 @@ test.describe('hospital visit', () => {
     await page.waitForTimeout(1500);
     await expect.poll(() => page.evaluate(() => window.__aarogyaVisitRecorder?.()?.chunks)).toBeGreaterThan(0);
     await page.getByTestId('invisit-over').click();
-    await expect(page).toHaveURL(new RegExp(`/c/${id}$`), { timeout: 15000 });
+    await expect(page).toHaveURL(new RegExp(`/c/${id}(/preparing)?$`), { timeout: 15000 }); // Preparing until signed
     const v = await getConsult(request, token, id);
     expect(['ended', 'drafting', 'sent']).toContain(v.status);
     expect(v.patientRecordingUrl).toMatch(/^\/api\/files\/recording-/);
@@ -389,7 +390,7 @@ test.describe('hospital visit', () => {
     await expect(page.getByTestId('invisit-status')).toBeVisible();
     const doc = await apiCall(request, 'POST', '/api/auth/verify', { data: { phone: '9000000101', code: '123456', role: 'doctor' } });
     await apiCall(request, 'POST', `/api/visits/${id}/over`, { token: doc.token });
-    await expect(page).toHaveURL(new RegExp(`/c/${id}$`), { timeout: 10000 });
+    await expect(page).toHaveURL(new RegExp(`/c/${id}(/preparing)?$`), { timeout: 10000 }); // Preparing until signed
     expect(w.errors, w.errors.join('\n')).toEqual([]);
   });
   test('VisitBooked after cancelling: shows the cancelled state, persists on reload, Go home', async ({ page, request }) => {

@@ -73,8 +73,11 @@ export function suggestSlots(now = new Date(), agenda = []) {
     if (out.some((x) => Math.abs(x.at - at) < 15 * 60000)) return;
     out.push({ id: at.toISOString(), at, title, sub });
   };
+  // Slots keep to opening hours (nextSlot). Out of hours the first choice is the first slot of the morning.
   const a = nextSlot(30, now);
-  add(a, 'In 30 minutes', slotLabel(a, now));
+  const open = a.getTime() === nextSlot(30, now, { anyTime: true }).getTime();
+  if (open) add(a, 'In 30 minutes', slotLabel(a, now));
+  else add(a, slotLabel(a, now), isToday(a, now) ? 'First slot this morning' : 'First slot tomorrow');
   const follow = agenda
     .filter((x) => x.kind === 'reminder' && isToday(x.at, now) && new Date(x.at) > a)
     .sort((x, y) => new Date(x.at) - new Date(y.at))[0];
@@ -82,14 +85,21 @@ export function suggestSlots(now = new Date(), agenda = []) {
     const at = new Date(new Date(follow.at).getTime() + 15 * 60000);
     const name = String(follow.title || '').replace(/^.*?with\s+/i, '').replace(/,\s*\d+$/, '').replace(/^Call( back)?\s+/i, '');
     add(at, slotLabel(at, now), `After your follow-up with ${name || 'your patient'}`);
-  } else {
+  } else if (open) {
     const b = nextSlot(90, now);
-    if (isToday(b, now)) add(b, slotLabel(b, now), 'In about an hour and a half');
+    if (isToday(b, now) && b.getTime() === nextSlot(90, now, { anyTime: true }).getTime()) add(b, slotLabel(b, now), 'In about an hour and a half');
+  } else {
+    const b = new Date(a.getTime() + 3600000);
+    add(b, slotLabel(b, now), 'An hour after that');
   }
   const last = todayAt(21, 30, now);
   add(last, slotLabel(last, now), 'Last slot today');
   const tmr = tomorrowAt(9, 0, now);
   add(tmr, slotLabel(tmr, now), 'First slot tomorrow');
+  if (out.length < 3) {
+    const eve = tomorrowAt(18, 0, now);
+    add(eve, slotLabel(eve, now), 'Tomorrow evening');
+  }
   return out.sort((x, y) => x.at - y.at);
 }
 

@@ -5,7 +5,8 @@ import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
+    {/* Future flags set explicitly (silences the v7 warnings). startTransition stays off: wrapping navigations in a transition races the screens' status redirects. */}
+    <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: true }}>
       <App />
     </BrowserRouter>
   </React.StrictMode>,

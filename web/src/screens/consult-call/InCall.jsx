@@ -1,9 +1,9 @@
 // InCall (wireframe InCall.dc.html): the call with the doctor. Real WebRTC audio when a real doctor is on the
 // other phone; with the auto-doctor just the screen and the timer. End → /end → Preparing.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
-import { startRtc } from '../../call/rtc.js';
+import { joinCall, getPatientCall, onPatientCall, setCallMuted, setCallSpeaker, leaveCall } from './patientCall.js';
 import { consultLink } from '../../links.js';
 import { C, FONT, SHADOW, Icon, Logo, DoctorPhoto, clock } from '../../ui/index.js';
 import { CallStyles, useConsult, Gate } from './parts.jsx';
@@ -32,12 +32,12 @@ function InCallView({ c }) {
   const navigate = useNavigate();
   const doctor = c.doctor || {};
   const [now, setNow] = useState(Date.now());
-  const [muted, setMuted] = useState(false);
-  const [speakerOn, setSpeakerOn] = useState(false);
-  const [rtcState, setRtcState] = useState(null);
+  const live = getPatientCall(c.id);
+  const [muted, setMuted] = useState(live ? live.muted : false);
+  const [speakerOn, setSpeakerOn] = useState(live ? live.speaker : false);
+  const [rtcState, setRtcState] = useState(live ? live.state : null);
   const [note, setNote] = useState(null);
   const [ending, setEnding] = useState(false);
-  const call = useRef(null);
 
   // Timer from the server's start time, so a refresh keeps counting.
   useEffect(() => {
@@ -47,43 +47,45 @@ function InCallView({ c }) {
   const started = c.call?.startedAt ? new Date(c.call.startedAt).getTime() : now;
   const secs = Math.max(0, Math.floor((now - started) / 1000));
 
-  // Real audio only when a real doctor is driving this call.
+  // Real audio only when a real doctor is driving this call. The audio lives in patientCall.js, so minimising
+  // the call or adding a report (this screen unmounts) does not hang up; coming back picks up the same call.
   useEffect(() => {
     let alive = true;
-    let rtc = null;
-    api.get(`/api/consults/${c.id}/live`).then((r) => {
-      if (!alive || !r?.doctorLive) return;
-      rtc = startRtc({ consultId: c.id, role: 'patient', peerId: c.doctorId, initiator: false, onState: (s) => alive && setRtcState(s) });
-      call.current = rtc;
-    }).catch(() => {});
-    return () => {
-      alive = false;
-      if (rtc) rtc.hangup();
-      call.current = null;
-    };
-  }, [c.id, c.doctorId]);
+    const off = onPatientCall((s) => {
+      if (!alive) return;
+      const mine = s && s.cid === c.id ? s : null;
+      setRtcState(mine ? mine.state : null);
+    });
+    if (!getPatientCall(c.id) && c.status === 'in_call') {
+      api.get(`/api/consults/${c.id}/live`).then((r) => {
+        if (!alive || !r?.doctorLive || r.status !== 'in_call') return;
+        joinCall({ cid: c.id, doctorId: c.doctorId });
+      }).catch(() => {});
+    }
+    return () => { alive = false; off(); };
+  }, [c.id, c.doctorId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The doctor hung up (or the call ended elsewhere): move on.
   useEffect(() => {
+    if (c.status !== 'in_call') leaveCall(c.id);
     if (c.status !== 'in_call' && !ending) navigate(consultLink(c), { replace: true });
   }, [c, ending, navigate]);
 
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
-    call.current?.setMuted(m);
+    setCallMuted(c.id, m);
   };
   const toggleSpeaker = async () => {
     const on = !speakerOn;
     setSpeakerOn(on);
-    if (call.current) await call.current.setSpeaker(on);
+    await setCallSpeaker(c.id, on);
   };
   const end = async () => {
     if (ending) return;
     setEnding(true);
     try {
-      call.current?.hangup();
-      call.current = null;
+      leaveCall(c.id);
       await api.post(`/api/consults/${c.id}/end`);
     } catch { /* already ended: Preparing shows the real state */ }
     navigate(`/c/${c.id}/preparing`, { replace: true });

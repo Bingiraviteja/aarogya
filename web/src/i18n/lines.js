@@ -166,6 +166,21 @@ export const NURSE_LINES = {
   },
 };
 
+/**
+ * Put the patient's first name into a line. With no name the line reads as a neutral greeting:
+ * the name and its honorific go ("Cheppandi {name} garu, em ayyindi?" → "Cheppandi, em ayyindi?",
+ * "{name}, it is your turn" → "It is your turn").
+ */
+export function fillName(text, name) {
+  const s = String(text ?? '');
+  const n = String(name ?? '').trim();
+  if (n) return s.replace(/\{name\}/g, n);
+  const out = s
+    .replace(/^\{name\}(?:\s+(?:garu|ji|sir|గారు|जी|சார்))?[,.]?\s*/u, '')
+    .replace(/,?\s*\{name\}(?:\s+(?:garu|ji|sir|గారు|जी|சார்))?/gu, '');
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
 /** Look up a nurse line. lang: 'te'|'hi'|'en'|...; script: 'latin'|'native'. */
 export function nurseLine(key, { lang = 'en', script = 'latin', vars = {} } = {}) {
   const entry = NURSE_LINES[key];
@@ -173,5 +188,6 @@ export function nurseLine(key, { lang = 'en', script = 'latin', vars = {} } = {}
   let v = entry[lang] ?? entry.en;
   if (v && typeof v === 'object') v = v[script] ?? v.latin ?? v.native;
   if (typeof v !== 'string') v = typeof entry.en === 'string' ? entry.en : key;
+  if ('name' in vars) v = fillName(v, vars.name);
   return v.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m));
 }
