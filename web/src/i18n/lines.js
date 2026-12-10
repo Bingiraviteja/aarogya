@@ -148,6 +148,22 @@ export const NURSE_LINES = {
     te: { latin: 'Book cheyyana?', native: 'బుక్ చేయనా?' },
     hi: { latin: 'Book kar doon?', native: 'बुक कर दूँ?' },
   },
+  // pharmacy-desk: OrderTrack bubble for the other order states (on the way = OrderTrack.onWay)
+  'OrderTrack.placed': {
+    en: 'The store is checking your prescription.',
+    te: { latin: 'Store vaallu mee prescription check chesthunnaru.', native: 'స్టోర్ వాళ్ళు మీ ప్రిస్క్రిప్షన్ చెక్ చేస్తున్నారు.' },
+    hi: { latin: 'Store aapka prescription check kar raha hai.', native: 'स्टोर आपका प्रिस्क्रिप्शन चेक कर रहा है.' },
+  },
+  'OrderTrack.delivered': {
+    en: 'Your medicines are delivered. Take them on time.',
+    te: { latin: 'Mee medicines vachesayi. Time ki vesukondi.', native: 'మీ మెడిసిన్స్ వచ్చేశాయి. టైమ్ కి వేసుకోండి.' },
+    hi: { latin: 'Aapki dawaiyan aa gayi. Time par lijiye.', native: 'आपकी दवाइयाँ आ गईं. टाइम पर लीजिए.' },
+  },
+  'OrderTrack.cancelled': {
+    en: 'This order is cancelled.',
+    te: { latin: 'Ee order cancel ayyindi.', native: 'ఈ ఆర్డర్ క్యాన్సిల్ అయ్యింది.' },
+    hi: { latin: 'Yeh order cancel ho gaya.', native: 'यह ऑर्डर कैंसिल हो गया.' },
+  },
 };
 
 /** Look up a nurse line. lang: 'te'|'hi'|'en'|...; script: 'latin'|'native'. */

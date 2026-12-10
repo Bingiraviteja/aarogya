@@ -1,12 +1,165 @@
-// STUB (onboarding): replace with the real screen. Wireframe(s): Main, MainActive
-import React from 'react';
-import { Screen, TopBar } from '../../ui/index.js';
+// Home (/): Main (nothing to do today) or MainActive ("Things to do today" from reminders + the doctor's advice).
+// Wireframes: wireframes/Main.dc.html, wireframes/MainActive.dc.html
+import React, { useMemo, useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { Screen, Brand, Icon, Loading, ErrorBox, C, dayKey } from '../../ui/index.js';
+import { useResource } from '../../api.js';
+import { loadTicks, saveTicks } from './session.js';
+
+const CSS = `
+.ob-ring{position:absolute;left:50%;top:50%;width:136px;height:136px;margin:-68px 0 0 -68px;border-radius:50%;background:#0B9E3A;opacity:0;animation:obwave 2.4s ease-out infinite;pointer-events:none}
+.ob-ring2{animation-delay:.8s}.ob-ring3{animation-delay:1.6s}
+@keyframes obwave{0%{transform:scale(1);opacity:.35}100%{transform:scale(1.7);opacity:0}}
+.ob-shine{background:linear-gradient(100deg,#0B6B2B 0%,#0B6B2B 40%,#7BE0A0 50%,#0B6B2B 60%,#0B6B2B 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:obshine 2.8s linear infinite}
+@keyframes obshine{0%{background-position:100% 0}100%{background-position:0% 0}}
+.ob-ticker{animation:obtick 17.5s ease-in-out infinite}
+@keyframes obtick{0%,11%{transform:translateY(0)}14.28%,25.28%{transform:translateY(-44px)}28.57%,39.57%{transform:translateY(-88px)}42.85%,53.85%{transform:translateY(-132px)}57.14%,68.14%{transform:translateY(-176px)}71.42%,82.42%{transform:translateY(-220px)}85.71%,96.71%{transform:translateY(-264px)}100%{transform:translateY(-308px)}}
+.ob-todo{animation:obtodo 16s linear infinite}
+.ob-todo:hover,.ob-todo:focus-within,.ob-todo:active{animation-play-state:paused}
+@keyframes obtodo{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.ob-ring,.ob-shine,.ob-ticker,.ob-todo{animation:none}.ob-shine{color:#0B6B2B;background:none}}
+`;
+
+// The rotating "Tell me your concern" line, in the wireframe's order.
+const CONCERN = [
+  ['en', 'Tell me your concern', null],
+  ['hi', 'अपनी परेशानी बताइए', "'Noto Sans Devanagari', sans-serif"],
+  ['te', 'మీ ఇబ్బంది చెప్పండి', "'Noto Sans Telugu', sans-serif"],
+  ['ta', 'உங்கள் கவலையைச் சொல்லுங்கள்', "'Noto Sans Tamil', sans-serif"],
+  ['kn', 'ನಿಮ್ಮ ತೊಂದರೆ ಹೇಳಿ', "'Noto Sans Kannada', sans-serif"],
+  ['bn', 'আপনার অসুবিধা বলুন', "'Noto Sans Bengali', sans-serif"],
+  ['mr', 'तुमचा त्रास सांगा', "'Noto Sans Devanagari', sans-serif"],
+];
+
+const TODO_ICON = { steps: 'pulse', water: 'drop', medicine: 'pill' };
+
+function ConcernTicker() {
+  const line = { height: 44, lineHeight: '44px', fontSize: 21, fontWeight: 600, textAlign: 'center', whiteSpace: 'nowrap' };
+  return (
+    <div aria-label="Tell me your concern" role="img" style={{ height: 44, overflow: 'hidden', width: '100%' }}>
+      <div className="ob-ticker" style={{ display: 'flex', flexDirection: 'column' }}>
+        {[...CONCERN, ['en', CONCERN[0][1], null, true]].map(([lang, text, font, dup], i) => (
+          <div key={i} className="ob-shine" lang={lang} aria-hidden={dup ? 'true' : undefined} style={{ ...line, fontFamily: font || undefined }}>{text}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TodoChip({ item, done, onTick, hidden }) {
+  const label = item.text;
+  return (
+    <span aria-hidden={hidden ? 'true' : undefined} data-testid={hidden ? undefined : `home-todo-${item.kind}`} data-done={done ? '1' : '0'}
+      style={{ height: 40, padding: '0 14px 0 4px', borderRadius: 20, border: `1px solid ${done ? C.border : C.green}`, background: done ? C.white : C.tint,
+        display: 'flex', alignItems: 'center', gap: 2, whiteSpace: 'nowrap', flexShrink: 0, boxSizing: 'border-box' }}>
+      <button type="button" tabIndex={hidden ? -1 : undefined} onClick={onTick} aria-pressed={done}
+        aria-label={done ? `Not done yet: ${label}` : `Mark done: ${label}`} data-testid={hidden ? undefined : `home-todo-tick-${item.kind}`}
+        style={{ width: 30, height: 38, border: 0, background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 19 }}>
+        <Icon name={done ? 'check' : TODO_ICON[item.kind] || 'check'} size={16} color={done ? C.green : C.dark} />
+      </button>
+      <Link to={item.to} tabIndex={hidden ? -1 : undefined} data-testid={hidden ? undefined : `home-todo-link-${item.kind}`}
+        style={{ height: 38, display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 600, color: done ? C.muted : C.dark, textDecoration: done ? 'line-through' : 'none' }}>
+        {label}
+      </Link>
+    </span>
+  );
+}
+
+function ThingsToDo({ todo }) {
+  const day = dayKey(new Date());
+  const [ticks, setTicks] = useState(() => loadTicks(day));
+  const key = (t) => `${t.kind}:${t.text}`;
+  const toggle = (t) => {
+    const k = key(t);
+    const next = ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k];
+    setTicks(next);
+    saveTicks(day, next);
+  };
+  const left = todo.filter((t) => !ticks.includes(key(t))).length;
+  const chips = (hidden) => todo.map((t, i) => (
+    <TodoChip key={`${hidden ? 'h' : 'v'}${i}`} item={t} hidden={hidden} done={ticks.includes(key(t))} onTick={() => toggle(t)} />
+  ));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: C.text }}>Things to do today</h2>
+        <div data-testid="home-todo-left" aria-live="polite" style={{ fontSize: 13, color: C.muted }}>{left ? `${left} left` : 'All done'}</div>
+      </div>
+      <div style={{ overflow: 'hidden', margin: '0 -24px', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)',
+        maskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)' }}>
+        <div className="ob-todo" style={{ display: 'flex', gap: 8, width: 'max-content', padding: '0 8px 0 24px' }}>
+          {chips(false)}
+          {chips(true)}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
+  const { data, error, loading, refetch } = useResource('/api/patient/home', {
+    live: ['consult.updated', 'rx.ready', 'order.updated', 'visit.confirmed', 'call.ended'],
+  });
+
+  const active = !!(data && data.latestResult && data.todo && data.todo.length);
+  const firstName = useMemo(() => String(data?.patient?.name || '').trim().split(/\s+/)[0], [data]);
+
+  if (!data && loading) return <Screen testid="home-loading"><Loading /></Screen>;
+  if (!data && error) return <Screen testid="home-error"><ErrorBox error={error} onRetry={refetch} /></Screen>;
+  if (data && !data.patient?.name) return <Navigate to="/login?step=about" replace />;
+
+  const lv = data.lastVisit;
+  let historySub = 'Your consultations will show here';
+  if (lv) {
+    historySub = active
+      ? `${lv.doctorName} · ${lv.type === 'visit' ? 'visit' : 'call'} on ${lv.date}`
+      : `Last visit: ${lv.specialty} · ${lv.date}`;
+  }
+
   return (
-    <Screen testid="stub-Home">
-      <TopBar back title="Home" />
-      <p>TODO: Main, MainActive</p>
+    <Screen testid={active ? 'home-active' : 'home-main'} gap={active ? 20 : 24}>
+      <style>{CSS}</style>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Brand />
+        <Link to="/profile" aria-label="Profile" data-testid="home-profile"
+          style={{ width: 48, height: 48, borderRadius: 24, border: `1px solid ${C.border}`, background: C.white, display: 'flex', alignItems: 'center',
+            justifyContent: 'center', padding: 0, boxSizing: 'border-box', textDecoration: 'none' }}>
+          <Icon name="user" size={22} />
+        </Link>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <h1 data-testid="home-greeting" style={{ margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.3, color: C.text }}>Namaste, {firstName}</h1>
+        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: C.muted }}>How are you feeling today?</p>
+      </div>
+      {active ? <ThingsToDo todo={data.todo} /> : null}
+      <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        <ConcernTicker />
+        <div style={{ position: 'relative', width: 232, height: 232, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="ob-ring" aria-hidden="true" />
+          <div className="ob-ring ob-ring2" aria-hidden="true" />
+          <div className="ob-ring ob-ring3" aria-hidden="true" />
+          <Link to="/talk" aria-label="Talk to Nurse" data-testid="home-talk"
+            style={{ position: 'relative', width: 136, height: 136, borderRadius: 68, background: C.green, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+            <Icon name="mic" size={56} color={C.white} />
+          </Link>
+        </div>
+        <div style={{ fontSize: 22, fontWeight: 600, color: C.text }}>Talk to Nurse</div>
+        <div style={{ fontSize: 16, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>I'll guide you to the right doctor.</div>
+        <Link to="/type" data-testid="home-type"
+          style={{ height: 48, padding: '0 16px', fontSize: 16, color: C.dark, textDecoration: 'underline', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
+          Type instead
+        </Link>
+      </div>
+      <Link to="/history" data-testid="home-history"
+        style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 68, padding: '12px 16px', border: `1px solid ${C.border}`, borderRadius: 12, background: C.tint,
+          textAlign: 'left', color: C.text, boxSizing: 'border-box', textDecoration: 'none' }}>
+        <Icon name="file" size={24} color={C.green} />
+        <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ fontSize: 16, fontWeight: 600 }}>Your history</span>
+          <span data-testid="home-history-sub" style={{ fontSize: 14, color: C.muted }}>{historySub}</span>
+        </span>
+        <Icon name="chevron" size={20} />
+      </Link>
     </Screen>
   );
 }

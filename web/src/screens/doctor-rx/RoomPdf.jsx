@@ -1,12 +1,7 @@
-// STUB (doctor-rx): replace with the real screen. Wireframe(s): RoomPdf
+// RoomPdf (/doctor/room/:cid/pdf): DocPdf with the hospital-visit wording (back + Change something → RoomLive).
 import React from 'react';
-import { Screen, TopBar } from '../../ui/index.js';
+import { PdfScreen } from './DocPdf.jsx';
 
 export default function RoomPdf() {
-  return (
-    <Screen testid="stub-RoomPdf">
-      <TopBar back title="RoomPdf" />
-      <p>TODO: RoomPdf</p>
-    </Screen>
-  );
+  return <PdfScreen visit />;
 }
