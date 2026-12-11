@@ -4,12 +4,35 @@
 import { auth } from '../api.js';
 import workletUrl from './worklets.js?url';
 
+// Phones (Samsung Internet, iOS Safari) only let a page start audio during a tap. The Talk screen opens after a
+// navigation and a fetch, so the tap is long gone by then and both contexts stay suspended: no voice out, no mic in.
+// So the two contexts are made once, on a tap (primeAudio, called from a page-wide pointerdown listener), and reused
+// for every conversation. A later tap anywhere on the Talk screen wakes them too.
+const shared = { mic: null, play: null, loaded: new WeakSet() };
+
+/** Create (or wake) the voice audio contexts. Call it inside a tap handler. */
+export function primeAudio() {
+  try {
+    if (!shared.mic) shared.mic = new AudioContext({ sampleRate: 16000 });
+    if (!shared.play) shared.play = new AudioContext({ sampleRate: 24000 });
+    for (const c of [shared.mic, shared.play]) if (c.state !== 'running') c.resume().catch(() => {});
+  } catch { /* no Web Audio */ }
+}
+
+async function loadWorklet(ctx) {
+  if (shared.loaded.has(ctx)) return;
+  await ctx.audioWorklet.addModule(workletUrl);
+  shared.loaded.add(ctx);
+}
+
 export function startLiveIntake({ language, script, onLine, onListening, onDone, onEmergency, onBooking, onFail, onStatus }) {
   let ws = null;
   let micCtx = null;
   let playCtx = null;
   let stream = null;
   let playNode = null;
+  let micNode = null;
+  let source = null;
   let wake = null;
   let live = false;
   let stopped = false;
@@ -30,8 +53,11 @@ export function startLiveIntake({ language, script, onLine, onListening, onDone,
   function teardown(delayPlayback) {
     live = false;
     stream?.getTracks().forEach((t) => t.stop());
-    const ctxs = [micCtx, playCtx];
-    setTimeout(() => ctxs.forEach((c) => { try { c?.close(); } catch { /* closed */ } }), delayPlayback ? 4000 : 0);
+    try { source?.disconnect(); micNode?.disconnect(); } catch { /* ignore */ }
+    if (micNode) micNode.port.onmessage = null;
+    // The contexts stay open for the next conversation; only this one's nodes go.
+    const node = playNode;
+    setTimeout(() => { try { node?.disconnect(); } catch { /* ignore */ } }, delayPlayback ? 4000 : 0);
     try { wake?.release?.(); } catch { /* ignore */ }
     wake = null;
     onListening && onListening(false);
@@ -49,11 +75,12 @@ export function startLiveIntake({ language, script, onLine, onListening, onDone,
   (async () => {
     try {
       status({ connecting: true });
-      micCtx = new AudioContext({ sampleRate: 16000 });
-      playCtx = new AudioContext({ sampleRate: 24000 });
-      await Promise.all([micCtx.resume(), playCtx.resume()]);
-      await micCtx.audioWorklet.addModule(workletUrl);
-      await playCtx.audioWorklet.addModule(workletUrl);
+      primeAudio(); // works on laptops (and on a phone if this still runs inside the tap)
+      micCtx = shared.mic;
+      playCtx = shared.play;
+      if (!micCtx || !playCtx) throw new Error('no Web Audio');
+      await loadWorklet(micCtx);
+      await loadWorklet(playCtx);
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch (e) {
       console.warn('[voice] audio setup failed', e);
@@ -63,8 +90,9 @@ export function startLiveIntake({ language, script, onLine, onListening, onDone,
     playNode = new AudioWorkletNode(playCtx, 'player');
     playNode.connect(playCtx.destination);
     playNode.port.onmessage = (e) => { if (live) { onListening && onListening(!e.data.playing); status({ speaking: !!e.data.playing }); } };
-    const micNode = new AudioWorkletNode(micCtx, 'mic-capture');
-    micCtx.createMediaStreamSource(stream).connect(micNode);
+    micNode = new AudioWorkletNode(micCtx, 'mic-capture');
+    source = micCtx.createMediaStreamSource(stream);
+    source.connect(micNode);
 
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const q = new URLSearchParams({ token: auth.token('patient') || '', lang: language || '', script: script || '' });
@@ -95,6 +123,7 @@ export function startLiveIntake({ language, script, onLine, onListening, onDone,
 
   return {
     mode: 'live',
+
     /** Hang up without an intake (leaving the screen). */
     stop() {
       if (stopped) return;
