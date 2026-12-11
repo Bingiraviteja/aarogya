@@ -71,8 +71,12 @@ function PreparingView({ c }) {
       </div>
       <NurseSays k="Preparing.writing" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 16, borderRadius: 16, background: C.tint }}>
-        <Step testid="preparing-step-recorded" done={recorded} title={visit ? 'Visit recorded' : 'Call recorded'} sub={recorded ? 'Saved for you' : 'Saving the recording'} />
-        <Step testid="preparing-step-summary" done={written} title="Summary written" sub="From what the doctor said" />
+        {c.standIn ? (
+          <Step testid="preparing-step-recorded" done title="Demo call" sub="No doctor was on the line, so nothing was recorded" />
+        ) : (
+          <Step testid="preparing-step-recorded" done={recorded} title={visit ? 'Visit recorded' : 'Call recorded'} sub={recorded ? 'Saved for you' : 'Saving the recording'} />
+        )}
+        <Step testid="preparing-step-summary" done={written} title="Summary written" sub={c.standIn ? 'From what you told Aarogya' : 'From what the doctor said'} />
         <Step testid="preparing-step-signed" done={ready} title={ready ? 'Doctor signed it' : 'Doctor is checking it'} sub={ready ? 'Your prescription is ready' : 'Writing and signing your prescription'} />
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, border: `1px solid ${C.border}` }}>

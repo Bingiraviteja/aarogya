@@ -44,7 +44,7 @@ test.describe('onboarding', () => {
     const w = watchErrors(page);
     await page.goto('/start');
     await expect(page.getByRole('heading', { name: 'Choose your language' })).toBeVisible();
-    await expect(page.getByText('The nurse speaks and writes in it. You can change it any time.')).toBeVisible();
+    await expect(page.getByText('Aarogya speaks and writes in it. You can change it any time.')).toBeVisible();
     for (const code of ['en', 'hi', 'te', 'ta', 'kn', 'bn', 'mr']) await expect(page.getByTestId(`language-${code}`)).toBeVisible();
     await expect(page.getByTestId('language-back')).toHaveCount(0);
     await page.getByTestId('language-ta').click();
@@ -164,7 +164,7 @@ test.describe('onboarding', () => {
     await page.goto('/');
     await expect(page.getByTestId('home-main')).toBeVisible();
     await expect(page.getByText('How are you feeling today?')).toBeVisible();
-    await expect(page.getByText('Talk to Nurse', { exact: true })).toBeVisible();
+    await expect(page.getByText('Talk to Aarogya', { exact: true })).toBeVisible();
     await expect(page.getByText("I'll guide you to the right doctor.")).toBeVisible();
     await expect(page.locator('.ob-ticker > div')).toHaveCount(8);
     await expect(page.getByTestId('home-history-sub')).toHaveText('Your consultations will show here');

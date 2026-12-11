@@ -119,11 +119,16 @@ function InCallView({ c }) {
           <div data-testid="incall-timer" role="timer" style={{ fontSize: 18, fontWeight: 600, color: C.dark, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>{clock(secs)}</div>
           {status ? <div role="status" style={{ fontSize: 13, color: C.dangerText }}>{status}</div> : null}
         </div>
+        {c.standIn ? (
+          <div role="note" data-testid="incall-standin" style={{ fontSize: 14, lineHeight: 1.4, color: C.muted, textAlign: 'center', padding: '10px 14px', borderRadius: 12, background: '#FFFFFF', border: `1px solid ${C.border}` }}>
+            Demo call: no doctor is online, so nobody is on this line. End the call to see the result. For a real call, sign in as the doctor on another phone and switch Online.
+          </div>
+        ) : null}
         <div style={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <DoctorPhoto doctor={doctor} size={230} bg="#FFFFFF" border="5px solid #FFFFFF" shadow={SHADOW.photo} />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 28, background: '#FFFFFF', border: `1px solid ${C.border}`, maxWidth: '100%', boxSizing: 'border-box' }}>
-          <Logo size={26} label="Aarogya nurse" />
+          <Logo size={26} label="Aarogya" />
           <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }}>Aarogya is listening</div>
           <div aria-hidden="true" style={{ display: 'flex', alignItems: 'center', gap: 3, height: 20 }}>
             {[0, 0.15, 0.3, 0.45, 0.6].map((d) => <div key={d} className="cc-bar" style={{ animationDelay: `${d}s` }} />)}

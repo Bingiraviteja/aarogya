@@ -122,10 +122,10 @@ export default function Room() {
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 17, fontWeight: 600 }}>{brief.playing ? 'Playing… tap to stop' : `Hear ${pronoun(p.sex)} concern`}</span>
-          <span style={{ fontSize: 14, color: C.muted }}>{brief.recorded ? 'Recording from the nurse chat' : 'Summary from the nurse chat, read aloud'}{brief.secs ? ` · ${brief.secs} seconds` : ''}</span>
+          <span style={{ fontSize: 14, color: C.muted }}>{brief.recorded ? 'Recording from the Aarogya chat' : 'Summary from the Aarogya chat, read aloud'}{brief.secs ? ` · ${brief.secs} seconds` : ''}</span>
         </span>
       </button>
-      <FactsCard intake={c.intake} title="Summary from the nurse" />
+      <FactsCard intake={c.intake} title="Summary from Aarogya" />
       <Link to={`/doctor/c/${cid}/past`} data-testid="room-past" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '10px 16px', border: `1px solid ${C.border}`,
         borderRadius: 12, background: C.white, color: C.text, boxSizing: 'border-box', textDecoration: 'none' }}>
         <Icon name="clock" size={22} color={C.green} />

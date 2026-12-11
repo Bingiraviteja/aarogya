@@ -112,7 +112,27 @@ export async function draftFromRecording({ audio, mime, consult, patient }) {
     summaryPatient: SAMPLE_SUMMARY_PATIENT,
     rx: JSON.parse(JSON.stringify(SAMPLE_RX)),
   });
-  if (!audio?.length) return { ...fallback(), source: 'fallback' };
+  if (!audio?.length) {
+    // Stand-in doctor (nobody real on the call): write what a general physician would typically advise for what the
+    // patient told the nurse, so the result matches their complaint. No transcript: nothing was said on the call.
+    if (!config.ai || !consult?.intake?.concern) return { ...fallback(), transcript: consult?.standIn ? [] : fallback().transcript, source: 'fallback' };
+    return withFallback('draftFromIntake', async () => {
+      const i = consult.intake;
+      const out = await gemini({
+        system: `You write the consultation result for a DEMO health app. A stand-in general physician "saw" a patient based only on the intake below, taken by the Aarogya assistant.
+Write what a careful Indian general physician would typically advise for this complaint: conservative, common over-the-counter medicines only
+(for example paracetamol, cetirizine, ORS, antacids), no antibiotics, no steroids, nothing for children under 12 or pregnancy without saying to see a doctor.
+If the complaint needs an exam or tests, say so in the advice and keep medicines minimal or none. Plain short English.
+Return JSON {summary: for the doctor, 2-3 sentences, summaryPatient: for the patient, 2-3 simple sentences, rx: {${RX_SHAPE}}}.`,
+        parts: [{ text: `Patient: ${patient?.name || 'patient'}${patient?.age ? `, ${patient.age}` : ''}${patient?.sex ? `, ${patient.sex}` : ''}
+Intake: ${JSON.stringify({ concern: i.concern, since: i.since, fever: i.fever, also: i.also, bpSugar: i.bpSugar })}` }],
+        temperature: 0.2,
+        timeoutMs: 25000,
+      });
+      if (!out?.summary) throw new Error('no summary');
+      return { transcript: [], summary: String(out.summary), summaryPatient: String(out.summaryPatient || out.summary), rx: normaliseRx(out.rx), source: 'standin' };
+    }, () => ({ ...fallback(), transcript: consult?.standIn ? [] : fallback().transcript, source: 'fallback' }));
+  }
   return withFallback('draftFromRecording', async () => {
     const out = await gemini({
       system: CLINIC_SYSTEM,
@@ -124,7 +144,7 @@ Return JSON: {
  summaryPatient: for the patient, 2-3 simple sentences,
  rx: {${RX_SHAPE}}
 }
-Patient intake from the nurse (context): ${JSON.stringify(consult?.intake ? { concern: consult.intake.concern, since: consult.intake.since, fever: consult.intake.fever, also: consult.intake.also, bpSugar: consult.intake.bpSugar } : {})}` },
+Patient intake taken by Aarogya (context): ${JSON.stringify(consult?.intake ? { concern: consult.intake.concern, since: consult.intake.since, fever: consult.intake.fever, also: consult.intake.also, bpSugar: consult.intake.bpSugar } : {})}` },
         audioPart(audio, mime),
       ],
     });
@@ -304,7 +324,7 @@ export async function nurseReply({ history = [], text = '', language, script, na
   if (!config.ai) return { ...fallback(), source: 'fallback' };
   return withFallback('nurseReply', async () => {
     const out = await gemini({
-      system: `You are Aarogya, a warm nurse in an Indian health app, chatting by text before a doctor callback.
+      system: `You are Aarogya, the warm assistant in an Indian health app, chatting by text before a doctor callback. Never call yourself a nurse.
 Reply in the SAME language and script the patient writes in (Telugu/Hindi/Tamil in Latin letters is common; keep it that way).
 Ask one short question at a time, in this order, skipping what is already known: what happened and since when; fever and how high;
 anything else (cough, body pain); BP, sugar or regular medicines. Never diagnose or prescribe. If it sounds like an emergency

@@ -202,7 +202,7 @@ export default function Login() {
 
       {step === 'about' ? (
         <form onSubmit={(e) => { e.preventDefault(); saveAbout(); }} style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Heading title="About you" sub="Just this once. You can also say it to the nurse." />
+          <Heading title="About you" sub="Just this once. You can also say it to Aarogya." />
           <Field id="lg-name" label="Your name">
             <input id="lg-name" data-testid="login-name" type="text" autoComplete="given-name" placeholder="For example, Ravi"
               value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />

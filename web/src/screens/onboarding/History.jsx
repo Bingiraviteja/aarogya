@@ -90,8 +90,8 @@ export default function History() {
       <h2 style={T.h2}>Your doctors</h2>
       {doctors.length ? doctors.map((e, i) => <DoctorCard key={e.doctor?.id || i} entry={e} index={i} />) : (
         <div data-testid="history-empty" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 15, lineHeight: 1.5, color: C.muted }}>No consultations yet. Tell the nurse what is bothering you and she will find you a doctor.</div>
-          <PrimaryButton to="/talk" icon="mic" size="md" testid="history-talk">Talk to Nurse</PrimaryButton>
+          <div style={{ fontSize: 15, lineHeight: 1.5, color: C.muted }}>No consultations yet. Tell Aarogya what is bothering you and it will find you a doctor.</div>
+          <PrimaryButton to="/talk" icon="mic" size="md" testid="history-talk">Talk to Aarogya</PrimaryButton>
         </div>
       )}
       <Spacer />

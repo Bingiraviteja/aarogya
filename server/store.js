@@ -1,5 +1,6 @@
 // JSON store: one file per port (DATA_DIR/store-<PORT>.json), or in memory when DATA_DIR=memory.
 // Flows use the small helpers below (find/insert/patch) and call emit() from events.js for live updates.
+import { scheduleBackup } from './backup.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -56,6 +57,7 @@ export function saveNow() {
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f + '.tmp', JSON.stringify(db, null, 1));
   fs.renameSync(f + '.tmp', f);
+  scheduleBackup(config.dataDir);
 }
 
 /** Register a callback run on /api/demo/reset (sim timers use it to cancel). */

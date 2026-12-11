@@ -58,7 +58,7 @@ function headline(c) {
     case 'missed': return 'Callback · missed your call';
     case 'ringing': return 'Callback · ringing now';
     case 'in_call': return 'Callback · on the call';
-    case 'intake': return 'Talking to the nurse';
+    case 'intake': return 'Talking to Aarogya';
     case 'cancelled': return 'Request cancelled';
     case 'ended': case 'drafting': case 'sent': return 'Consultation done';
     default: return 'New callback request';
@@ -134,7 +134,7 @@ export default function Doctor() {
         </span>
       </button>
       <Card>
-        <h2 style={T.h2}>Summary from the nurse</h2>
+        <h2 style={T.h2}>Summary from Aarogya</h2>
         <FactsGrid intake={c.intake} />
       </Card>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

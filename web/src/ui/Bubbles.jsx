@@ -16,7 +16,7 @@ export function NurseSays({ k, vars, children, maxWidth = 290, logoSize = 32, st
   const text = k ? n(k, vars) : children;
   return (
     <div data-testid={testid} style={{ display: 'flex', alignItems: 'flex-end', gap: 8, alignSelf: 'flex-start', ...style }}>
-      <Logo size={logoSize} label="Aarogya nurse" />
+      <Logo size={logoSize} label="Aarogya" />
       <div
         lang={k ? lang : undefined}
         style={{

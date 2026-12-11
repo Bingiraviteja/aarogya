@@ -12,8 +12,10 @@ import { ensureVapid } from './push.js';
 import { startReminderTicker } from './sim.js';
 import * as store from './store.js';
 import { attachVoice, voiceAvailable } from './voice-live.js';
+import { restore, flush } from './backup.js';
 
 export async function createServer() {
+  if (config.dataDir !== 'memory') await restore(config.dataDir);
   load();
   ensureVapid();
   setTokenResolver((t) => getSession(t));
@@ -69,9 +71,11 @@ export async function start(port = config.port) {
   const server = await createServer();
   await new Promise((resolve) => server.listen(port, resolve));
   console.log(`[aarogya] http://localhost:${port}  data=${config.dataDir} ai=${config.ai ? 'on' : 'off'} simSpeed=${config.simSpeed}`);
-  const stop = () => {
+  const stop = async () => {
     try { saveNow(); } catch { /* ignore */ }
     closeAll();
+    setTimeout(() => process.exit(0), 8000).unref(); // Cloud Run allows 10 s after SIGTERM
+    await flush(config.dataDir).catch(() => {});
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 1500).unref();
   };

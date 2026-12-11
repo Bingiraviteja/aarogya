@@ -63,7 +63,7 @@ export default function DocSuggest() {
         {sendErr ? <ErrorBox error={sendErr} /> : null}
         <div style={note}>
           {active
-            ? `The nurse tells ${name}. ${subject(p)} can accept, or ask for another doctor now.`
+            ? `Aarogya tells ${name}. ${subject(p)} can accept, or ask for another doctor now.`
             : `This moves your reminder. ${name} is not asked again.`}
         </div>
         <PrimaryButton onClick={send} loading={busy} disabled={!picked} testid="docsuggest-send">{active ? `Send to ${name}` : 'Move the reminder'}</PrimaryButton>

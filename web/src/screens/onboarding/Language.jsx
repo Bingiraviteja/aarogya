@@ -27,7 +27,7 @@ function ScriptChoice({ lang, script, onChange }) {
   ];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <h2 id="script-label" style={{ margin: 0, fontSize: 15, fontWeight: 600, color: C.text }}>How the nurse writes</h2>
+      <h2 id="script-label" style={{ margin: 0, fontSize: 15, fontWeight: 600, color: C.text }}>How Aarogya writes</h2>
       <div role="group" aria-labelledby="script-label" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
         {opts.map((o) => {
           const on = script === o.id;
@@ -84,7 +84,7 @@ export default function Language() {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <h1 style={T.h1Big}>Choose your language</h1>
-        <div style={T.body}>The nurse speaks and writes in it. You can change it any time.</div>
+        <div style={T.body}>Aarogya speaks and writes in it. You can change it any time.</div>
       </div>
       <div role="group" aria-label="Languages" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
         {GRID.map((l) => {

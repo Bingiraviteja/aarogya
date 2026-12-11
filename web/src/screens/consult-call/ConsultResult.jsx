@@ -234,7 +234,7 @@ function ResultView({ c, refetch }) {
           ) : null}
         </div>
         <div data-testid="result-summary" style={{ fontSize: 14, lineHeight: 1.6 }}>{summary || 'The doctor has not written a summary yet.'}</div>
-        {c.consent?.record === false && !c.call?.recordingUrl ? null : (
+        {(c.consent?.record === false || c.standIn) && !c.call?.recordingUrl ? null : (
           <AudioPlayer src={fileUrl(c.call?.recordingUrl)} label={visit ? 'Visit recording' : 'Call recording'} fallbackSec={c.call?.durationSec} testid="result-play" />
         )}
         {c.call?.transcript?.length ? (

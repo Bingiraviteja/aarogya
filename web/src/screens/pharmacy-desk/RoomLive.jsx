@@ -159,7 +159,7 @@ export default function RoomLive() {
         ) : null}
         <div style={{ fontSize: 14, fontWeight: 600, color: C.dark }}>{drafting ? 'Writing…' : 'Taking notes'}</div>
       </div>
-      {micState === 'off' ? <div role="status" style={{ fontSize: 13, color: C.muted, marginTop: -6 }}>The mic is not allowed on this phone. Notes come from the nurse's summary; edit them before sending.</div> : null}
+      {micState === 'off' ? <div role="status" style={{ fontSize: 13, color: C.muted, marginTop: -6 }}>The mic is not allowed on this phone. Notes come from Aarogya's summary; edit them before sending.</div> : null}
       <Box title="Notes so far" editTo={`/doctor/c/${cid}/summary?back=${back}`} editTestid="roomlive-edit-notes">
         {notes.length ? (
           <ul data-testid="roomlive-notes" style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, lineHeight: 1.5 }}>

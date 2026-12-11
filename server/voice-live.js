@@ -118,7 +118,7 @@ async function intakeFrom(transcript, reason, language, name) {
   if (config.ai && lines.some((l) => l.who === 'patient')) {
     try {
       const out = await gemini({
-        system: `You read a conversation between Aarogya (a health app's nurse) and a patient, and fill a short card for the doctor in plain English.
+        system: `You read a conversation between Aarogya (a health app's assistant) and a patient, and fill a short card for the doctor in plain English.
 Fields: concern (the main problem, a few words), since (how long), fever (temperature if said, else "No fever" or "Not measured"),
 also (other symptoms in a few words, or "Nothing else"), bpSugar (BP, sugar or regular medicines, or "None").
 Use only what the patient said. Return JSON {concern, since, fever, also, bpSugar}.`,

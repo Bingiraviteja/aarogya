@@ -68,12 +68,18 @@ export default function Waiting() {
         <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, color: C.text }}>Callback requested</h1>
       </div>
       <div style={{ alignSelf: 'center' }} role="timer" aria-label={counting ? `Doctor calls in ${left} seconds` : 'Doctor calls soon'}>
-        <CountdownRing left={counting ? left : total} total={total} size={200} stroke={8}>
+        <CountdownRing left={counting ? left : (eta?.ringAtLocal || c.status === 'ringing') ? 0 : total} total={total} size={200} stroke={8}>
           {counting ? (
             <div data-testid="waiting-countdown" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <span style={{ fontSize: 13, color: C.muted }}>Doctor calls in</span>
               <span style={{ fontSize: 38, fontWeight: 600, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }} data-testid="waiting-seconds">{left}</span>
               <span style={{ fontSize: 13, color: C.muted }}>seconds</span>
+            </div>
+          ) : c.status === 'ringing' || (eta?.ringAtLocal && !counting) ? (
+            <div data-testid="waiting-now" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <span style={{ fontSize: 13, color: C.muted }}>Doctor is</span>
+              <span style={{ fontSize: 34, fontWeight: 600, lineHeight: 1.2 }}>calling</span>
+              <span style={{ fontSize: 13, color: C.muted }}>now</span>
             </div>
           ) : slotLater ? (
             <div data-testid="waiting-slot" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>

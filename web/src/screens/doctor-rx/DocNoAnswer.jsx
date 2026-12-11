@@ -14,8 +14,8 @@ function ringLine(c) {
   const stop = call.missedAt ? new Date(call.missedAt) : null;
   const secs = start && stop ? Math.max(1, Math.round((stop - start) / 1000)) : 30;
   const at = start ? ` at ${formatTime(start)}` : '';
-  if (call.declined) return `${name} could not take the call${at}. The nurse is telling ${him} you tried to call.`;
-  return `Rang for ${secs} second${secs === 1 ? "" : "s"}${at}. The nurse is telling ${him} ${he} missed your call.`;
+  if (call.declined) return `${name} could not take the call${at}. Aarogya is telling ${him} you tried to call.`;
+  return `Rang for ${secs} second${secs === 1 ? "" : "s"}${at}. Aarogya is telling ${him} ${he} missed your call.`;
 }
 
 export default function DocNoAnswer() {

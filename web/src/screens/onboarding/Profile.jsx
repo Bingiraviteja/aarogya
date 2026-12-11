@@ -116,7 +116,7 @@ export default function Profile() {
         </Link>
       ) : null}
       {!ongoing.length && !next ? (
-        <div data-testid="profile-nothing-ongoing" style={{ fontSize: 14, color: C.muted, padding: '4px 0' }}>Nothing right now. Talk to the nurse when you need a doctor.</div>
+        <div data-testid="profile-nothing-ongoing" style={{ fontSize: 14, color: C.muted, padding: '4px 0' }}>Nothing right now. Talk to Aarogya when you need a doctor.</div>
       ) : null}
 
       <h2 style={T.h2}>Your health</h2>

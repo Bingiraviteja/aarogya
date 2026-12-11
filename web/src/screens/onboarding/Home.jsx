@@ -178,12 +178,12 @@ export default function Home() {
           <div className="ob-ring" aria-hidden="true" />
           <div className="ob-ring ob-ring2" aria-hidden="true" />
           <div className="ob-ring ob-ring3" aria-hidden="true" />
-          <Link to="/talk" aria-label="Talk to Nurse" data-testid="home-talk"
+          <Link to="/talk" aria-label="Talk to Aarogya" data-testid="home-talk"
             style={{ position: 'relative', width: 136, height: 136, borderRadius: 68, background: C.green, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
             <Icon name="mic" size={56} color={C.white} />
           </Link>
         </div>
-        <div style={{ fontSize: 22, fontWeight: 600, color: C.text }}>Talk to Nurse</div>
+        <div style={{ fontSize: 22, fontWeight: 600, color: C.text }}>Talk to Aarogya</div>
         <div style={{ fontSize: 16, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>I'll guide you to the right doctor.</div>
         <Link to="/type" data-testid="home-type"
           style={{ height: 48, padding: '0 16px', fontSize: 16, color: C.dark, textDecoration: 'underline', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>

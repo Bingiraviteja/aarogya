@@ -386,11 +386,13 @@ test('C. auto-doctor: nobody online → callback rings by itself → answer → 
   await overlay.getByTestId('incoming-answer').click();
   await expect(p.getByTestId('incall-screen')).toBeVisible();
   await expect(p.getByTestId('incall-timer')).toHaveText(/^00:0\d$/);
+  await expect(p.getByTestId('incall-standin')).toContainText('no doctor is online');
   // No real doctor: no WebRTC connection is attempted.
   await p.waitForTimeout(1200);
   expect(await p.evaluate(() => window.__pcs.length)).toBe(0);
   await p.getByTestId('incall-end').click();
   await expect(p).toHaveURL(new RegExp(`/c/${c.id}/preparing$`));
+  await expect(p.getByTestId('preparing-step-recorded')).toContainText('Demo call');
   await expect(p.getByTestId('preparing-step-summary')).toHaveAttribute('data-done', 'true', { timeout: 10_000 });
   await expect(p.getByTestId('preparing-open')).toBeEnabled({ timeout: 15_000 });
   await p.getByTestId('preparing-rate-5').click();

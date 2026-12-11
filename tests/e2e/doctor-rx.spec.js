@@ -148,7 +148,7 @@ test.describe('DocNoAnswer', () => {
     const w = watchErrors(page);
     await page.goto(`/doctor/c/${cid}/no-answer`);
     await expect(page.getByRole('heading', { name: 'Ravi did not answer' })).toBeVisible();
-    await expect(page.getByTestId('docnoanswer-line')).toContainText(/Rang for \d+ seconds? at \d{1,2}:\d\d [AP]M\. The nurse is telling him he missed your call\./);
+    await expect(page.getByTestId('docnoanswer-line')).toContainText(/Rang for \d+ seconds? at \d{1,2}:\d\d [AP]M\. Aarogya is telling him he missed your call\./);
     await shot(page, 'DocNoAnswer');
 
     await page.getByTestId('docnoanswer-suggest').click();

@@ -58,6 +58,7 @@ export function afterCallbackRequested(c, delay = DELAYS.autoCall) {
   later(`call:${c.id}`, delay, () => {
     const cur = getConsult(c.id);
     if (!cur || cur.status !== 'requested' || !auto(cur)) return;
+    cur.standIn = true; // no real doctor on this call: the screens say so
     ring(cur);
     afterRing(cur);
   });
@@ -79,6 +80,7 @@ export function afterMissed(c) {
     const cur = getConsult(c.id);
     if (!cur || cur.status !== 'missed' || !auto(cur)) return;
     cur.autoRetried = true;
+    cur.standIn = true;
     ring(cur);
     afterRing(cur);
   });

@@ -235,7 +235,7 @@ test.describe('Doctor', () => {
     await expect(page.getByTestId('doctor-headline')).toHaveText('Doctor view · New callback request');
     await expect(page.getByRole('heading', { name: 'Ravi, 34' })).toBeVisible();
     await expect(page.getByTestId('doctor-sub')).toContainText('speaks Telugu');
-    await expect(page.getByText('Summary from the nurse')).toBeVisible();
+    await expect(page.getByText('Summary from Aarogya')).toBeVisible();
     for (const t of ['Fever and cold', '2 days', '101 °F, measured', 'Body pains, a little cough']) await expect(page.getByText(t, { exact: true })).toBeVisible();
     await expect(page.getByTestId('doctor-brief')).toContainText(/Spoken summary · \d+ seconds/);
 
@@ -325,7 +325,7 @@ test.describe('DocReports', () => {
     await expect(page.getByText('Ravi can add a photo or file before or during the call. It shows here at once.')).toBeVisible();
 
     await page.getByTestId('docreports-ask').click();
-    await expect(page.getByTestId('docreports-asked')).toHaveText('Asked. The nurse is telling Ravi to add his report.');
+    await expect(page.getByTestId('docreports-asked')).toHaveText('Asked. Aarogya is telling Ravi to add his report.');
     await expect(page.getByTestId('docreports-ask')).toHaveCount(0);
     expect((await apiCall(request, 'GET', `/api/consults/${cid}`, { token: pt })).reportAskedAt).toBeTruthy();
     await page.reload();
@@ -356,7 +356,7 @@ test.describe('DocSuggest', () => {
     await expect(page.getByTestId('docsuggest-slot-0')).toContainText(/In 30 minutes|First slot (this morning|tomorrow)/);
     await expect(page.getByTestId('docsuggest-slot-2')).toBeVisible();
     await expect(page.getByTestId('docsuggest-slot-1')).toHaveAttribute('aria-pressed', 'true'); // wireframe default
-    await expect(page.getByText('The nurse tells Ravi. He can accept, or ask for another doctor now.')).toBeVisible();
+    await expect(page.getByText('Aarogya tells Ravi. He can accept, or ask for another doctor now.')).toBeVisible();
 
     await page.getByRole('link', { name: 'Back' }).click();
     await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}$`));

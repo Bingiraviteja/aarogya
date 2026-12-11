@@ -77,7 +77,7 @@ export default function DocReports() {
       )}
       {askErr ? <ErrorBox error={askErr} /> : null}
       {asked ? (
-        <InfoStrip icon="bell" testid="docreports-asked">Asked. The nurse is telling {name} to add {pronoun(p)} report.</InfoStrip>
+        <InfoStrip icon="bell" testid="docreports-asked">Asked. Aarogya is telling {name} to add {pronoun(p)} report.</InfoStrip>
       ) : (
         <PrimaryButton onClick={ask} loading={busy} testid="docreports-ask">Ask {name} for a report</PrimaryButton>
       )}
