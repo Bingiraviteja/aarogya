@@ -1,4 +1,5 @@
 // Address (/buy/address?cid=&back=&oid=): house, landmark, area (typed or said). Saved to the profile.
+// Without cid or oid (from Profile) → only saves the address to the profile and goes back.
 // Without oid → creates the order (→ Finding). With oid (from Pharmacy "change address") → updates that order.
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -21,8 +22,11 @@ function Field({ id, label, value, onChange, placeholder, testid, invalid }) {
 export default function Address() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { cid, error: cidError } = useBuyConsult();
   const oid = params.get('oid');
+  // Opened from Profile: no purchase, so no prescription is needed.
+  const saveOnly = !params.has('cid') && !oid;
+  const { cid, error: buyError } = useBuyConsult();
+  const cidError = saveOnly ? null : buyError;
   const back = params.get('back') || (oid ? `/o/${oid}/confirm` : `/buy/location?cid=${cid || ''}`);
   const [house, setHouse] = useState('');
   const [landmark, setLandmark] = useState('');
@@ -72,7 +76,9 @@ export default function Address() {
     try {
       const areaOnly = a.area.split(',')[0].trim();
       await api.put('/api/me', { address: { house: a.house, landmark: a.landmark, area: areaOnly } });
-      if (oid) {
+      if (saveOnly) {
+        navigate(back);
+      } else if (oid) {
         await api.put(`/api/orders/${oid}/address`, { ...a, area: areaOnly, label: a.area, fromLocation: false });
         navigate(back);
       } else {
@@ -115,7 +121,7 @@ export default function Address() {
       <div style={{ flexGrow: 1 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>Saved for your next order. You can change it in your profile.</div>
-        <PrimaryButton onClick={submit} loading={busy} testid="address-submit">Deliver here</PrimaryButton>
+        <PrimaryButton onClick={submit} loading={busy} testid="address-submit">{saveOnly ? 'Save address' : 'Deliver here'}</PrimaryButton>
       </div>
     </Screen>
   );

@@ -244,6 +244,23 @@ test.describe('onboarding', () => {
     expect(w.errors, w.errors.join('\n')).toEqual([]);
   });
 
+  test('Profile → Delivery address works for a new patient with no prescription yet', async ({ page, request }) => {
+    const w = watchErrors(page);
+    await resetDemo(request);
+    await signIn(page, request, { phone: '9876501234' });
+    await page.goto('/profile');
+    await page.getByTestId('profile-address').click();
+    await expect(page).toHaveURL(/\/buy\/address\?back=\/profile$/);
+    await page.waitForTimeout(500);
+    await expect(page.getByText('Open this from your prescription.')).toHaveCount(0);
+    await page.getByTestId('address-house').fill('12-3');
+    await page.getByTestId('address-area').fill('Kondapur, Hyderabad');
+    await page.getByTestId('address-submit').click();
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page.getByTestId('profile-address')).toContainText('Kondapur');
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
+  });
+
   test('Profile: every row is live and links to the right place', async ({ page, request }) => {
     const w = watchErrors(page);
     await resetDemo(request);
