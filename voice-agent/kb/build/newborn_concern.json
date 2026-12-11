@@ -1,0 +1,37 @@
+{
+ "kind": "complaint",
+ "id": "newborn_concern",
+ "complaint": "Worry about a newborn baby (first 4 weeks)",
+ "people_say": ["naya baby", "navjaat", "baby peela ho gaya", "peeliya", "kamla", "manjal kamalai", "pachakamerlu", "kamale", "manjappittam", "jondis", "kavil", "baby doodh nahi pee raha", "baby sust hai", "baby thanda pad gaya"],
+ "usual_departments": ["pediatrics"],
+ "danger_checks": [
+  {"ask_about": "gasping, pauses in breathing, grunting or very fast breathing, or blue colour", "if_yes": "emergency"},
+  {"ask_about": "fits, jerking, or floppy or stiff", "if_yes": "emergency"},
+  {"ask_about": "very sleepy, hard to wake, or not feeding", "if_yes": "emergency"},
+  {"ask_about": "temperature 38C or more, or 36C or lower, or feels cold", "if_yes": "emergency"},
+  {"ask_about": "yellow in the first 24 hours, or yellow palms and soles", "if_yes": "emergency"},
+  {"ask_about": "no wet nappies", "if_yes": "emergency"},
+  {"ask_about": "yellow after 24 hours that is worse or not improving, dark urine or pale stools", "if_yes": "same_day"},
+  {"ask_about": "red eyes", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "age in days; born early or small", "why": "weight under 1.8 kg is a priority sign", "changes": "safety"},
+  {"point": "feeding: sucking well, how often, refusing", "why": "refusal to feed is a priority sign", "changes": "safety"},
+  {"point": "breathing, colour, temperature", "why": "emergency signs in newborns", "changes": "safety"},
+  {"point": "yellow colour: when it started, how far down, urine and stool colour", "why": "first-day jaundice or palms and soles is serious", "changes": "safety"},
+  {"point": "alertness, cry, movements", "why": "lethargy or high-pitched cry with jaundice is an emergency", "changes": "safety"},
+  {"point": "wet nappies and stools per day", "why": "shows feeding and hydration", "changes": "safety"},
+  {"point": "birth details: hospital or home, NICU, sibling needed jaundice treatment, mother's blood group", "why": "jaundice risk factors", "changes": "doctor"},
+  {"point": "vomiting, belly swelling, cord or eye discharge", "why": "priority signs", "changes": "doctor"}],
+ "switches": [
+  {"if": "baby well; question is latching or milk supply", "then": "lactation_consultation"}],
+ "saved_context_matters": ["mother O or Rh-negative blood group: jaundice risk", "G6PD deficiency in family: jaundice risk"],
+ "special_groups": {},
+ "india_context": "ICMR STW: sunlight should not be used to treat jaundice; avoid naphthalene balls (G6PD). Breastfeeding difficulty, mild jaundice and regurgitation are non-urgent if no emergency signs.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "ICMR STW: Neonatal Emergency Triage", "url": "https://stw.icmr.org.in/pdfs/1726568620_neonatal_emergency_triage.pdf"},
+  {"title": "ICMR STW: Neonatal Jaundice", "url": "https://stw.icmr.org.in/pdfs/1726568620_neonatal_jaundice.pdf"},
+  {"title": "NHS: Newborn jaundice", "url": "https://www.nhs.uk/conditions/jaundice-newborn/"},
+  {"title": "NHS: Fever in children", "url": "https://www.nhs.uk/conditions/fever-in-children/"},
+  {"title": "NHS: Red eye", "url": "https://www.nhs.uk/conditions/red-eye/"}]
+}

@@ -1,0 +1,35 @@
+{
+ "kind": "complaint",
+ "id": "child_loose_motions_vomiting",
+ "complaint": "Loose motions or vomiting in a child",
+ "people_say": ["dast", "loose motion", "patla potty", "ulti", "pet kharab", "vayitru pokku", "vaanthi", "virechanalu", "vaanti", "bedhi", "vayarilakkam", "chardi", "patla paikhana", "bomi", "julab"],
+ "usual_departments": ["pediatrics"],
+ "danger_checks": [
+  {"ask_about": "very sleepy, floppy, hard to wake, or unconscious", "if_yes": "emergency"},
+  {"ask_about": "not able to drink, or drinking poorly", "if_yes": "emergency"},
+  {"ask_about": "skin pinch on the belly goes back very slowly, with sunken eyes", "if_yes": "emergency"},
+  {"ask_about": "green or yellow-green vomit, or vomit with blood or like coffee grounds", "if_yes": "emergency"},
+  {"ask_about": "blue, grey, pale or blotchy skin, cold hands, or fast breathing", "if_yes": "emergency"},
+  {"ask_about": "blood in the stool", "if_yes": "same_day"},
+  {"ask_about": "restless or irritable, sunken eyes, very thirsty, fewer wet nappies, no tears, or cannot keep fluids down", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "child's age", "why": "under 1 year and under 4 months need a lower threshold", "changes": "safety"},
+  {"point": "how many loose stools a day and for how many days", "why": "3+ a day is diarrhoea; over 14 days is persistent and needs a doctor", "changes": "doctor"},
+  {"point": "blood in stool", "why": "dysentery needs a doctor", "changes": "safety"},
+  {"point": "vomiting: how often; keeping fluids down", "why": "decides if oral fluids can work", "changes": "safety"},
+  {"point": "drinking, urine or wet nappies, tears, alertness", "why": "classifies dehydration as none, some or severe (WHO)", "changes": "safety"},
+  {"point": "fever, cough, recent measles", "why": "measles in past 6 weeks or another illness needs referral", "changes": "doctor"},
+  {"point": "what was given: ORS, fluids, food, breastfeeding, medicines, home remedies", "why": "record only; doctor plans fluids from this", "changes": "doctor"},
+  {"point": "child very thin or not growing", "why": "severe malnutrition with diarrhoea needs hospital care", "changes": "safety"}],
+ "switches": [
+  {"if": "an adult, not a child", "then": "gastroenterology"}],
+ "saved_context_matters": ["severe malnutrition or HIV: refer to hospital", "infant under 4 months with persistent diarrhoea: hospital"],
+ "special_groups": {"child": "dysentery under 1 year, or after measles, needs hospital (ICMR)"},
+ "india_context": "ICMR STW and WHO use ORS and zinc and keep feeding, including breast milk; danger signs to return immediately: many watery stools, repeated vomiting, very thirsty, eating or drinking poorly, fever or blood in stool.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "ICMR STW: Acute Diarrhea (children)", "url": "https://stw.icmr.org.in/pdfs/1725952338_paediatrics_diarrhea.pdf"},
+  {"title": "WHO fact sheet: Diarrhoeal disease", "url": "https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease"},
+  {"title": "NHS: Diarrhoea and vomiting", "url": "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/"},
+  {"title": "NHS: Dehydration", "url": "https://www.nhs.uk/conditions/dehydration/"}]
+}

@@ -1,0 +1,30 @@
+{
+ "kind": "complaint",
+ "id": "neck_shoulder_pain",
+ "complaint": "Neck or shoulder pain",
+ "people_say": ["gardan dard", "gardan akad gayi", "kandhe mein dard", "cervical", "frozen shoulder", "kazhuthu vali", "meda noppi", "kuttige novu", "kazhuthu vedana", "ghar byatha", "maan dukhi", "khanda dukhi"],
+ "usual_departments": ["orthopedics"],
+ "danger_checks": [
+  {"ask_about": "chest pain or pressure with sweating or breathlessness, or pain spreading to arm or jaw", "if_yes": "emergency"},
+  {"ask_about": "after injury: arm or shoulder changed shape, or cannot move the arm", "if_yes": "emergency"},
+  {"ask_about": "no feeling in the arm, pins and needles that do not go, or arm hot or cold to touch", "if_yes": "same_day"},
+  {"ask_about": "sudden very bad pain, severe pain in both shoulders, or fever", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "neck or shoulder; which side; spreading to the arm", "why": "nerve pain from the neck vs shoulder joint", "changes": "routing"},
+  {"point": "how it started: woke with it, posture, injury or fall", "why": "injury raises fracture or dislocation", "changes": "safety"},
+  {"point": "pins and needles, weakness, cold arm", "why": "may be more serious", "changes": "safety"},
+  {"point": "chest pain or breathlessness with it", "why": "heart pain can be felt in the shoulder or arm", "changes": "safety"},
+  {"point": "movement: cannot lift arm; stiff for months", "why": "frozen shoulder or joint disease", "changes": "doctor"},
+  {"point": "how long; improving after 2 weeks or not", "why": "no improvement needs a doctor", "changes": "routing"},
+  {"point": "desk work, posture, sleep position", "why": "common causes", "changes": "doctor"}],
+ "switches": [
+  {"if": "diagnosed; wants exercises or posture help", "then": "physiotherapy"},
+  {"if": "numbness or tingling is the main problem", "then": "neurology"}],
+ "saved_context_matters": ["heart disease or diabetes: treat shoulder or arm pain with chest symptoms as possibly cardiac"],
+ "special_groups": {},
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Neck pain", "url": "https://www.nhs.uk/conditions/neck-pain/"},
+  {"title": "NHS: Shoulder pain", "url": "https://www.nhs.uk/conditions/shoulder-pain/"}]
+}

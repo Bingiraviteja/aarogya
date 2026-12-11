@@ -1,0 +1,114 @@
+{
+ "kind": "complaint",
+ "id": "blood_in_stool_piles",
+ "complaint": "Blood in stool or piles",
+ "people_say": [
+  "bawaseer",
+  "khooni bawaseer",
+  "piles",
+  "latrine mein khoon",
+  "moolam",
+  "moolalu",
+  "moolavyadhi",
+  "moolakkuru",
+  "arsh",
+  "mulvyadh",
+  "blood in motion"
+ ],
+ "usual_departments": [
+  "general_surgery",
+  "gastroenterology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "bleeding that will not stop, a lot of blood, or large clots",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "severe pain",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "black or dark red stools, or bloody diarrhoea",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "piles with high fever, feeling unwell, or pus",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "what the blood looks like: bright red on paper or streaks, mixed in, or black",
+   "why": "bright red is usually from the anus; black or dark points higher in the gut",
+   "changes": "routing"
+  },
+  {
+   "point": "how much and how often, and since when",
+   "why": "blood for 3 weeks needs a doctor",
+   "changes": "safety"
+  },
+  {
+   "point": "pain on passing stool, lumps or itching",
+   "why": "pain after hard stools suggests a fissure; lumps and itching suggest piles",
+   "changes": "routing"
+  },
+  {
+   "point": "constipation and straining",
+   "why": "main cause of piles and fissures",
+   "changes": "doctor"
+  },
+  {
+   "point": "change in stool for 3 weeks: softer, thinner, looser",
+   "why": "can be an early sign of bowel cancer",
+   "changes": "safety"
+  },
+  {
+   "point": "weight loss, tiredness, belly pain or lump",
+   "why": "warning features",
+   "changes": "safety"
+  },
+  {
+   "point": "blood thinners, aspirin or painkillers",
+   "why": "record only; they cause or worsen bleeding",
+   "changes": "doctor"
+  },
+  {
+   "point": "iron tablets or beetroot",
+   "why": "can colour stool dark or red",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "black stools or bloody diarrhoea",
+   "then": "gastroenterology"
+  },
+  {
+   "if": "child with blood in stool",
+   "then": "pediatrics"
+  }
+ ],
+ "saved_context_matters": [
+  "on blood thinners: any bleeding needs review; do not advise stopping"
+ ],
+ "special_groups": {
+  "pregnant": "piles are common in pregnancy; route to pregnancy_issues if pregnant"
+ },
+ "india_context": "",
+ "sensitive_notes": "Ask gently and plainly; let them describe it in their own words. Many people delay because of embarrassment.",
+ "sources": [
+  {
+   "title": "NHS: Piles (haemorrhoids)",
+   "url": "https://www.nhs.uk/conditions/piles-haemorrhoids/"
+  },
+  {
+   "title": "NHS: Bleeding from the bottom",
+   "url": "https://www.nhs.uk/conditions/bleeding-from-the-bottom-rectal-bleeding/"
+  },
+  {
+   "title": "ICMR STW: Acute GI bleed in adults (Part A)",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567564_gastrointestinal_bleed_part_a.pdf"
+  }
+ ]
+}

@@ -3,3 +3,7 @@ web/dist
 data
 test-results
 .git
+.env
+playwright-report
+voice-agent/data/sessions/*.json
+voice-agent/data/users/*.json

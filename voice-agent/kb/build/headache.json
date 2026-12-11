@@ -1,0 +1,133 @@
+{
+ "kind": "complaint",
+ "id": "headache",
+ "complaint": "Headache",
+ "people_say": [
+  "sir dard",
+  "sar mein dard",
+  "sar bhaari",
+  "adhasisi",
+  "thalai vali",
+  "tala noppi",
+  "tale novu",
+  "thala vedana",
+  "matha byatha",
+  "doka dukhtay",
+  "migraine"
+ ],
+ "usual_departments": [
+  "neurology",
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "sudden, extremely severe headache, the worst ever",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "with a fit, weakness or numbness, trouble speaking, balancing or walking, or loss of vision",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "drowsy or confused, or a stiff neck with fever or light hurting the eyes",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "head injury in the last 3 months",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "new severe headache in pregnancy or after delivery",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "headache worse on coughing or bending, with vomiting, or with jaw pain on chewing",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "how it started: sudden within minutes, or gradual",
+   "why": "thunderclap onset is an emergency",
+   "changes": "safety"
+  },
+  {
+   "point": "first ever, or their usual type; getting steadily worse over days",
+   "why": "a new progressive headache over a week needs referral and scans",
+   "changes": "safety"
+  },
+  {
+   "point": "where it is and what it is like: one-sided throbbing with nausea, light or sound sensitivity, visual aura",
+   "why": "typical migraine; neurology",
+   "changes": "routing"
+  },
+  {
+   "point": "waking them from sleep, or worse on coughing, bending or exercise",
+   "why": "ICMR red flags for a secondary cause",
+   "changes": "safety"
+  },
+  {
+   "point": "fever, vomiting, vision changes",
+   "why": "infection or raised pressure",
+   "changes": "safety"
+  },
+  {
+   "point": "BP readings if known",
+   "why": "very high BP with headache is urgent",
+   "changes": "safety"
+  },
+  {
+   "point": "how often painkillers are taken",
+   "why": "record only; overuse itself causes headaches",
+   "changes": "doctor"
+  },
+  {
+   "point": "triggers: screen time, missed meals, poor sleep, stress, periods",
+   "why": "common primary causes",
+   "changes": "doctor"
+  },
+  {
+   "point": "cancer or weak immunity",
+   "why": "new headache type here is a red flag",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "very high BP reading with headache",
+   "then": "EMERGENCY"
+  },
+  {
+   "if": "regular headaches with typical migraine features",
+   "then": "neurology"
+  },
+  {
+   "if": "child under 14",
+   "then": "pediatrics"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  }
+ ],
+ "saved_context_matters": [
+  "recent fall or head injury (last 3 months): emergency",
+  "cancer or weak immunity: treat new headache as red flag"
+ ],
+ "special_groups": {
+  "older_adult": "jaw pain on chewing or tender scalp needs same-day care",
+  "pregnant": "new severe headache is a red flag"
+ },
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Headaches",
+   "url": "https://www.nhs.uk/conditions/headaches/"
+  },
+  {
+   "title": "ICMR STW: Headache",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952344_neurology_headache.pdf"
+  }
+ ]
+}

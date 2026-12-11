@@ -1,0 +1,33 @@
+{
+ "kind": "complaint",
+ "id": "blurred_vision",
+ "complaint": "Blurred or reduced vision",
+ "people_say": ["dhundhla dikhna", "saaf nahi dikhta", "nazar kamzor", "chashme ka number badh gaya", "motiyabind", "kan mangalaaga", "kallu masakaga", "kannu manju", "kazhcha kuravu", "jhapsa dekhi", "dhusar disat", "cataract"],
+ "usual_departments": ["ophthalmology"],
+ "danger_checks": [
+  {"ask_about": "sudden loss of sight in one or both eyes, even if it came back", "if_yes": "emergency"},
+  {"ask_about": "a curtain or shadow over part of vision, or sudden double vision", "if_yes": "emergency"},
+  {"ask_about": "sudden blurring with eye pain or a red eye", "if_yes": "emergency"},
+  {"ask_about": "with face drooping, weakness on one side, or slurred speech", "if_yes": "emergency"},
+  {"ask_about": "flashing lights or new floaters", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "sudden or gradual", "why": "sudden change is urgent", "changes": "safety"},
+  {"point": "one eye or both; near or distance", "why": "helps the eye doctor", "changes": "doctor"},
+  {"point": "pain, redness, headache, haloes", "why": "glaucoma or inflammation", "changes": "safety"},
+  {"point": "flashes, floaters, shadow", "why": "retinal detachment", "changes": "safety"},
+  {"point": "double vision or stroke signs", "why": "emergency", "changes": "safety"},
+  {"point": "diabetes: how long, sugar control; high BP", "why": "diabetic eye disease can be silent", "changes": "doctor"},
+  {"point": "glare, frequent change of glasses, age over 40", "why": "cataract and glaucoma", "changes": "doctor"},
+  {"point": "steroid use; family history of glaucoma", "why": "raise glaucoma risk", "changes": "doctor"},
+  {"point": "last eye test or glasses", "why": "baseline", "changes": "doctor"}],
+ "switches": [
+  {"if": "stroke signs", "then": "EMERGENCY"}],
+ "saved_context_matters": ["diabetes: needs eye screening at diagnosis and yearly", "family history of glaucoma: needs screening"],
+ "special_groups": {"older_adult": "everyone 40 and over should be screened for glaucoma", "diabetic": "diabetic retinopathy can be silent even when advanced"},
+ "india_context": "ICMR STW: screen everyone 40+ and anyone with a family history for glaucoma; screen every diabetic for retinopathy at diagnosis and yearly.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Vision loss", "url": "https://www.nhs.uk/conditions/vision-loss/"},
+  {"title": "MedlinePlus: Vision problems", "url": "https://medlineplus.gov/ency/article/003029.htm"},
+  {"title": "ICMR STW: Ophthalmology (cataract, glaucoma, diabetic retinopathy)", "url": "https://stw.icmr.org.in/pdfs/1726569102_ophthalmology_all.pdf"}]
+}

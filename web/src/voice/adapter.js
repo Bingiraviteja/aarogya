@@ -13,14 +13,37 @@
 // Contract for the live client that replaces this: same options, same callbacks, same intake shape. Set
 // window.AAROGYA_VOICE = { startIntake } (or replace this module's export) and the Talk screen uses it.
 import { intakeScript, sampleIntake } from './scripts.js';
+import { startLiveIntake } from './live.js';
 
-export const VOICE_MODE = 'scripted'; // 'live' once the Gemini Live client is plugged in
+// Live = the Gemini Live nurse from ~/Projects/aarogya-voice (copied into voice-agent/, bridged by
+// server/voice-live.js). Used when the server says voice is on; ?voice=scripted forces the scripted one.
+let liveStatus = null;
+export function voiceLive() {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (new URLSearchParams(location.search).get('voice') === 'scripted') return Promise.resolve(false);
+  if (!liveStatus) liveStatus = fetch('/api/voice/status').then((r) => r.json()).then((j) => !!j.live).catch(() => false);
+  return liveStatus;
+}
 
 export function startIntake(opts) {
   if (typeof window !== 'undefined' && window.AAROGYA_VOICE && typeof window.AAROGYA_VOICE.startIntake === 'function') {
     return window.AAROGYA_VOICE.startIntake(opts);
   }
-  return scriptedIntake(opts);
+  if (!opts.live) return scriptedIntake(opts);
+  // Live, falling back to the scripted conversation if the mic is blocked or the server cannot start voice.
+  let current = null;
+  current = startLiveIntake({
+    ...opts,
+    onFail: (reason) => {
+      opts.onFallback && opts.onFallback(reason);
+      current = scriptedIntake(opts);
+    },
+  });
+  return {
+    get mode() { return current.mode; },
+    stop: () => current.stop(),
+    finish: () => current.finish(),
+  };
 }
 
 function scriptedIntake({ language = 'te', script = 'latin', name = 'Ravi', onLine, onListening, onDone, speed = 1 }) {

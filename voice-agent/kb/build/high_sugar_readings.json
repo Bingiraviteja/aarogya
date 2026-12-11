@@ -1,0 +1,113 @@
+{
+ "kind": "complaint",
+ "id": "high_sugar_readings",
+ "complaint": "High sugar readings in a known diabetic",
+ "people_say": [
+  "sugar badh gaya",
+  "sugar high",
+  "sugar ki bimari",
+  "madhumeh",
+  "sugar adhigam",
+  "sugar ekkuva",
+  "sugar jasti",
+  "sugar koodi",
+  "sugar bere geche",
+  "sugar vadhli"
+ ],
+ "usual_departments": [
+  "diabetes_consultation"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "high sugar with vomiting or belly pain",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "fast breathing, fast heartbeat, drowsiness, confusion, or fruity-smelling breath",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "high ketones on a urine or blood test",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "the readings: fasting, after food, HbA1c, and on what device",
+   "why": "home over 7 fasting or over 11 after food is high (NHS guide); the doctor needs actual numbers",
+   "changes": "doctor"
+  },
+  {
+   "point": "type of diabetes, how long, and medicines or insulin, including missed doses",
+   "why": "missed insulin is a common DKA trigger; record only",
+   "changes": "safety"
+  },
+  {
+   "point": "current illness: fever, cough, loose motions, burning urine",
+   "why": "infections push sugar up and can trigger DKA",
+   "changes": "safety"
+  },
+  {
+   "point": "thirst, passing urine often, weight loss, blurred vision",
+   "why": "symptoms of high sugar",
+   "changes": "doctor"
+  },
+  {
+   "point": "changes in diet, activity, stress, steroids, recent operation",
+   "why": "common reasons for rising sugar",
+   "changes": "doctor"
+  },
+  {
+   "point": "foot wounds, tingling, eye problems, repeated infections",
+   "why": "complications that need referral",
+   "changes": "routing"
+  },
+  {
+   "point": "low sugar episodes",
+   "why": "dizziness or sweating spells change treatment",
+   "changes": "safety"
+  },
+  {
+   "point": "pregnancy",
+   "why": "routes to pregnancy care",
+   "changes": "routing"
+  }
+ ],
+ "switches": [
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  },
+  {
+   "if": "foot ulcer or non-healing wound",
+   "then": "general_surgery",
+   "note": "use wound_not_healing guide"
+  },
+  {
+   "if": "not yet diagnosed, high reading on a test",
+   "then": "diabetes_consultation"
+  }
+ ],
+ "saved_context_matters": [
+  "type 1 or on insulin: higher DKA risk; ask about vomiting and breathing first"
+ ],
+ "special_groups": {
+  "pregnant": "high sugar in pregnancy goes to pregnancy_issues"
+ },
+ "india_context": "Ask for the actual values from the meter or lab report.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: High blood sugar (hyperglycaemia)",
+   "url": "https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/"
+  },
+  {
+   "title": "ICMR STW: Diabetic ketoacidosis",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567244_diabetic_ketoacidosis.pdf"
+  },
+  {
+   "title": "ICMR STW: Diabetes mellitus type 2",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567245_diabetes_mellitus_type_2.pdf"
+  }
+ ]
+}

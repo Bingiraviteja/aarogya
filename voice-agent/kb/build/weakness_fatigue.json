@@ -1,0 +1,115 @@
+{
+ "kind": "complaint",
+ "id": "weakness_fatigue",
+ "complaint": "Weakness or tiredness",
+ "people_say": [
+  "kamzori",
+  "thakaan",
+  "jaan nahi hai",
+  "sorvu",
+  "neerasam",
+  "sustu",
+  "ksheenam",
+  "durbol lagche",
+  "ashaktapana",
+  "body weakness"
+ ],
+ "usual_departments": [
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "sudden weakness of one side, face drooping, or slurred speech",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "with breathlessness at rest or chest pain",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "general tiredness, or real loss of strength in a body part",
+   "why": "one-sided or new weakness of a limb is neurological",
+   "changes": "routing"
+  },
+  {
+   "point": "since when, and how much it affects daily life",
+   "why": "a few weeks without a reason needs a doctor",
+   "changes": "doctor"
+  },
+  {
+   "point": "sleep: hours, snoring, gasping at night",
+   "why": "poor sleep and sleep apnoea are common causes",
+   "changes": "doctor"
+  },
+  {
+   "point": "mood, stress, loss of interest",
+   "why": "depression often shows as tiredness",
+   "changes": "routing"
+  },
+  {
+   "point": "thirst, passing urine often, weight loss",
+   "why": "possible diabetes",
+   "changes": "routing"
+  },
+  {
+   "point": "breathless, palpitations, pale skin, heavy periods",
+   "why": "possible anaemia",
+   "changes": "routing"
+  },
+  {
+   "point": "fever, night sweats, weight loss",
+   "why": "possible infection such as TB",
+   "changes": "safety"
+  },
+  {
+   "point": "pregnancy, recent delivery, menopause",
+   "why": "hormonal causes",
+   "changes": "routing"
+  },
+  {
+   "point": "medicines",
+   "why": "some cause drowsiness",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "thirst and frequent urination",
+   "then": "diabetes_consultation"
+  },
+  {
+   "if": "low mood is the main issue",
+   "then": "psychology"
+  },
+  {
+   "if": "heavy periods",
+   "then": "gynecology"
+  },
+  {
+   "if": "known thyroid problem",
+   "then": "endocrinology"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: ask recent sugar readings"
+ ],
+ "special_groups": {},
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Tiredness and fatigue",
+   "url": "https://www.nhs.uk/conditions/tiredness-and-fatigue/"
+  },
+  {
+   "title": "ICMR STW: Stroke",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952342_neurology_stroke.pdf"
+  },
+  {
+   "title": "NHS: Tuberculosis (TB)",
+   "url": "https://www.nhs.uk/conditions/tuberculosis-tb/"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "kind": "test",
+ "id": "liver_function",
+ "test": "Liver function test (LFT)",
+ "people_say": [
+  "LFT",
+  "liver test",
+  "SGPT",
+  "SGOT",
+  "ALT",
+  "AST",
+  "bilirubin",
+  "peeliya test",
+  "jaundice test"
+ ],
+ "what_it_measures": "Substances that show how the liver is working: liver enzymes (SGPT/ALT, SGOT/AST), bilirubin (the yellow pigment in jaundice) and proteins.",
+ "how_to_read": "SGPT/ALT about 4-36 U/L; SGOT/AST about 8-33 U/L; total bilirubin 0.1-1.2 mg/dL, direct below 0.3 mg/dL. Many labs use somewhat different ranges. Doctors read the whole pattern, not one value. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Alcohol, some medicines (such as paracetamol (acetaminophen)), fatty liver, recent illness; AST also rises after heavy exercise, muscle injury or heart problems. Some abnormal results are temporary and repeated later.",
+ "which_doctor": [
+  "gastroenterology",
+  "general_medicine"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "yellow eyes, dark urine, pale stools, vomiting or confusion",
+   "why": "jaundice with these symptoms needs the doctor soon"
+  },
+  {
+   "point": "alcohol use and regular medicines or herbal remedies",
+   "why": "common non-infective reasons the doctor weighs"
+  },
+  {
+   "point": "recent fever, outside food or water",
+   "why": "infection-related hepatitis is one of the things the doctor weighs"
+  }
+ ],
+ "never_say": "Never say 'hepatitis', 'fatty liver' or 'cirrhosis' from the numbers.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Liver Function Tests",
+   "url": "https://medlineplus.gov/lab-tests/liver-function-tests/"
+  },
+  {
+   "title": "MedlinePlus: ALT blood test",
+   "url": "https://medlineplus.gov/ency/article/003473.htm"
+  },
+  {
+   "title": "MedlinePlus: AST blood test",
+   "url": "https://medlineplus.gov/ency/article/003472.htm"
+  },
+  {
+   "title": "MedlinePlus: Bilirubin blood test",
+   "url": "https://medlineplus.gov/ency/article/003479.htm"
+  }
+ ]
+}

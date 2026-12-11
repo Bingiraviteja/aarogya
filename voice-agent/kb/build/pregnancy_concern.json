@@ -1,0 +1,36 @@
+{
+ "kind": "complaint",
+ "id": "pregnancy_concern",
+ "complaint": "Any symptom or worry during pregnancy",
+ "people_say": ["pregnant hoon", "pet se hoon", "umeed se hoon", "baby hone wala hai", "garbh", "garbhavati", "karppam", "garbham", "garbhini", "pregnant achhi", "baby hil nahi raha", "pregnancy mein ulti"],
+ "usual_departments": ["pregnancy_issues"],
+ "danger_checks": [
+  {"ask_about": "bleeding that soaks a pad soon after putting it on, or bleeding with severe belly pain, shoulder pain, or feeling faint", "if_yes": "emergency"},
+  {"ask_about": "baby moving less than usual, a changed pattern, or no movement", "if_yes": "emergency"},
+  {"ask_about": "severe headache that will not go, blurred vision or flashing lights, pain below the ribs, or sudden swelling of face, hands or feet", "if_yes": "emergency"},
+  {"ask_about": "fits", "if_yes": "emergency"},
+  {"ask_about": "cannot keep food or fluids down, passing little or dark urine, dizzy", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "how many weeks or months pregnant", "why": "early weeks bring ectopic and miscarriage risk; movements matter after about 24 weeks", "changes": "safety"},
+  {"point": "any bleeding or spotting: how much, with pain or not", "why": "heavy bleeding or bleeding with pain is an emergency", "changes": "safety"},
+  {"point": "belly pain: where and how bad", "why": "severe pain needs urgent care", "changes": "safety"},
+  {"point": "baby's movements compared with the usual pattern", "why": "reduced movements need checking the same day, even at night", "changes": "safety"},
+  {"point": "headache, vision change, swelling, pain under ribs", "why": "warning signs of pre-eclampsia", "changes": "safety"},
+  {"point": "vomiting: keeping fluids down, urine, weight loss", "why": "severe vomiting can dehydrate and need hospital care", "changes": "safety"},
+  {"point": "first pregnancy or not; past complications; BP, sugar, thyroid, epilepsy, heart problems", "why": "flags a higher-risk pregnancy", "changes": "doctor"},
+  {"point": "antenatal check-ups done, MCP or ANC card, recent Hb and BP", "why": "the doctor builds on existing records", "changes": "doctor"}],
+ "switches": [
+  {"if": "not pregnant and trying to conceive", "then": "infertility"},
+  {"if": "after delivery and the concern is breastfeeding", "then": "lactation_consultation"}],
+ "saved_context_matters": ["high BP, diabetes, thyroid, epilepsy or heart disease: higher-risk pregnancy; ask more about warning signs", "anaemia: ask about tiredness and breathlessness"],
+ "special_groups": {"diabetic": "pregnant with high sugar stays with pregnancy_issues"},
+ "india_context": "ICMR STW antenatal care uses the MCP card or ANC card and RCH number, checks Hb and urine albumin at each visit, and asks about tobacco and alcohol use, consanguinity and family history.",
+ "sensitive_notes": "Do not assume she is married or that the pregnancy is planned or welcome. If she has not told family, keep questions low-key and offer a call back. Ask about tobacco or alcohol without judgement. If she raises ending the pregnancy, do not comment; route to pregnancy_issues.",
+ "sources": [
+  {"title": "NHS: Vaginal bleeding in pregnancy", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vaginal-bleeding/"},
+  {"title": "NHS: Your baby's movements", "url": "https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/"},
+  {"title": "NHS: Pre-eclampsia", "url": "https://www.nhs.uk/conditions/pre-eclampsia/"},
+  {"title": "NHS: Severe vomiting in pregnancy", "url": "https://www.nhs.uk/pregnancy/related-conditions/complications/severe-vomiting/"},
+  {"title": "NHS: Ectopic pregnancy", "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/"},
+  {"title": "ICMR STW: Antenatal Management of Normal Pregnancy", "url": "https://stw.icmr.org.in/pdfs/1725952342_obg_antenatal_management.pdf"}]
+}

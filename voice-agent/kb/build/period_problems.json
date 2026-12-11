@@ -1,0 +1,35 @@
+{
+ "kind": "complaint",
+ "id": "period_problems",
+ "complaint": "Period problems: irregular, heavy, painful or missed periods",
+ "people_say": ["periods problem", "MC problem", "mahwari", "mahina nahi aaya", "date miss ho gayi", "periods late", "zyada bleeding", "periods mein pet dard", "ladies problem", "mashik", "pali", "muttu", "masamura", "bahishtu"],
+ "usual_departments": ["gynecology"],
+ "danger_checks": [
+  {"ask_about": "missed period with sudden sharp one-sided lower belly pain, feeling faint or very pale, or pain in the shoulder tip", "if_yes": "emergency"},
+  {"ask_about": "bleeding so heavy it will not stop, with dizziness or fainting", "if_yes": "emergency"},
+  {"ask_about": "pelvic or period pain that is severe or worse than usual and not eased by painkillers", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "which problem: heavy, irregular, painful or missed, and since when", "why": "sets the track; a missed period means pregnancy is checked first", "changes": "routing"},
+  {"point": "any chance of pregnancy", "why": "a missed period or bleeding with pain may be pregnancy or ectopic pregnancy", "changes": "safety"},
+  {"point": "how heavy: pad change every 1-2 hours, clots coin-size or bigger, longer than 7 days, flooding; tired or breathless", "why": "defines heavy bleeding and hints at anaemia", "changes": "doctor"},
+  {"point": "bleeding between periods, after sex, or after periods had stopped for a year", "why": "needs a doctor to look for a cause", "changes": "safety"},
+  {"point": "pain pattern, and pain during sex or when peeing or passing stool", "why": "points to endometriosis, fibroids or pelvic infection", "changes": "doctor"},
+  {"point": "weight change, facial hair, acne or oily skin, tiredness", "why": "suggests PCOS or thyroid as the cause of irregular cycles", "changes": "doctor"},
+  {"point": "contraception or IUD, breastfeeding, stress, heavy exercise, recent weight loss", "why": "common non-disease causes of changed cycles", "changes": "doctor"},
+  {"point": "age and life stage: teen, 40s, nearing menopause", "why": "after 40 the doctor weighs womb-lining problems more", "changes": "doctor"}],
+ "switches": [
+  {"if": "pregnancy test positive or currently pregnant", "then": "pregnancy_issues"},
+  {"if": "trying to conceive and cycles irregular", "then": "infertility"}],
+ "saved_context_matters": ["thyroid disorder or bleeding disorder: likely relevant to heavy or irregular periods", "on blood thinners: can make periods heavier (record only)", "over 40 with obesity, diabetes, high BP or PCOD: doctor weighs womb-lining risk"],
+ "special_groups": {"child": "teen whose periods have not started by 15 should see a doctor; teens with heavy periods are checked for anaemia and bleeding problems"},
+ "india_context": "ICMR STW asks for pallor (Hb), BMI, thyroid, IUCD use, lactation and medicines, and says pregnancy is ruled out with consent in any woman of reproductive age.",
+ "sensitive_notes": "Ask about possible pregnancy as a routine question for every woman of reproductive age; never ask if she is married or assume she is or is not sexually active. Let her answer yes or no. If family may be listening, offer to pause or to keep answers short. Do not comment on her contraception choices.",
+ "sources": [
+  {"title": "NHS: Heavy periods", "url": "https://www.nhs.uk/conditions/heavy-periods/"},
+  {"title": "NHS: Irregular periods", "url": "https://www.nhs.uk/conditions/irregular-periods/"},
+  {"title": "NHS: Period pain", "url": "https://www.nhs.uk/conditions/period-pain/"},
+  {"title": "NHS: Stopped or missed periods", "url": "https://www.nhs.uk/conditions/stopped-or-missed-periods/"},
+  {"title": "NHS: Ectopic pregnancy", "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/"},
+  {"title": "NHS: Post-menopausal bleeding", "url": "https://www.nhs.uk/conditions/post-menopausal-bleeding/"},
+  {"title": "ICMR STW: Heavy Menstrual Bleeding", "url": "https://stw.icmr.org.in/pdfs/1725959407_obg_heavy_menstrual_bleeding.pdf"}]
+}

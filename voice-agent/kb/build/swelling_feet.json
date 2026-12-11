@@ -1,0 +1,119 @@
+{
+ "kind": "complaint",
+ "id": "swelling_feet",
+ "complaint": "Swelling of feet or ankles",
+ "people_say": [
+  "pairon mein sujan",
+  "pair sooj gaye",
+  "kaal veekkam",
+  "kaallu vaapu",
+  "kaalu baavu",
+  "kaal neeru",
+  "pa phola",
+  "payala suj",
+  "leg swelling"
+ ],
+ "usual_departments": [
+  "general_medicine",
+  "nephrology",
+  "cardiology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "breathless or struggling to breathe, tight or painful chest, or coughing blood",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "palpitations, or feeling faint, confused or clammy",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "one leg swollen without a known cause, or sudden, severe or painful swelling",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "swollen area red and hot, or with fever",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "one leg or both",
+   "why": "one leg suggests a clot or infection; both suggests a body-wide cause",
+   "changes": "safety"
+  },
+  {
+   "point": "sudden or gradual, and since when",
+   "why": "sudden swelling needs urgent care",
+   "changes": "safety"
+  },
+  {
+   "point": "breathless on lying down or at night, recent weight gain",
+   "why": "heart failure signs; cardiology",
+   "changes": "routing"
+  },
+  {
+   "point": "face or tummy swelling, change in urine",
+   "why": "kidney cause; nephrology",
+   "changes": "routing"
+  },
+  {
+   "point": "known heart, kidney or liver disease",
+   "why": "changes department and urgency",
+   "changes": "routing"
+  },
+  {
+   "point": "medicines: some BP medicines, the pill, steroids",
+   "why": "record only; common cause",
+   "changes": "doctor"
+  },
+  {
+   "point": "pregnancy",
+   "why": "routes to pregnancy care",
+   "changes": "routing"
+  },
+  {
+   "point": "long standing or sitting, salty food, weight, varicose veins",
+   "why": "common harmless causes",
+   "changes": "doctor"
+  },
+  {
+   "point": "diabetes",
+   "why": "diabetic with swollen feet needs a prompt doctor",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "breathless lying down or known heart disease",
+   "then": "cardiology"
+  },
+  {
+   "if": "face swelling, urine change or kidney report",
+   "then": "nephrology"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: urgent review",
+  "heart or kidney disease: route to that specialty"
+ ],
+ "special_groups": {
+  "pregnant": "use pregnancy_issues"
+ },
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Swollen ankles, feet and legs (oedema)",
+   "url": "https://www.nhs.uk/conditions/oedema/"
+  },
+  {
+   "title": "ICMR STW: Heart failure",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823345_cardiology_1-3.pdf"
+  }
+ ]
+}

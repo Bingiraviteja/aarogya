@@ -1,0 +1,40 @@
+{
+ "kind": "test",
+ "id": "esr_crp",
+ "test": "ESR and CRP",
+ "people_say": [
+  "ESR",
+  "CRP",
+  "sed rate",
+  "inflammation test",
+  "hs-CRP"
+ ],
+ "what_it_measures": "General signs of inflammation in the body; they show that something is inflamed but not what.",
+ "how_to_read": "ESR mm/hr (Westergren): men under 50 below 15, over 50 below 20; women under 50 below 20, over 50 below 30. CRP: most healthy adults below 0.3 mg/dL (labs often print mg/L, below 3). hs-CRP (heart risk, mg/L): below 1 low, 1-3 average, above 3 high. The range printed on the person's own report wins over these.",
+ "what_moves_it": "ESR rises with age, pregnancy and anaemia; CRP is slightly higher in women, late pregnancy and with oral contraceptives. A normal value does not rule out inflammation.",
+ "which_doctor": [
+  "general_medicine"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "fever, joint pain or swelling, weight loss",
+   "why": "helps the doctor see what the inflammation may relate to"
+  },
+  {
+   "point": "whether it is hs-CRP ordered for heart check",
+   "why": "hs-CRP is read as heart risk and may route to cardiology"
+  }
+ ],
+ "never_say": "Never name a disease from ESR or CRP; they cannot tell the cause.",
+ "sources": [
+  {
+   "title": "MedlinePlus: ESR",
+   "url": "https://medlineplus.gov/ency/article/003638.htm"
+  },
+  {
+   "title": "MedlinePlus: C-reactive protein",
+   "url": "https://medlineplus.gov/ency/article/003356.htm"
+  }
+ ]
+}

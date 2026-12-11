@@ -1,0 +1,47 @@
+{
+ "kind": "test",
+ "id": "malaria_test",
+ "test": "Malaria test (card test / blood smear)",
+ "people_say": [
+  "malaria test",
+  "MP test",
+  "malaria card",
+  "RDT",
+  "smear test",
+  "MPQBC",
+  "thand wala bukhar test"
+ ],
+ "what_it_measures": "Looks for the malaria parasite in the blood, either with a quick card test or by looking at a blood smear under the microscope.",
+ "how_to_read": "Positive or negative, and the type (P. vivax or P. falciparum, sometimes both). The blood smear is the reference method. A negative test with fever that continues needs review and a smear.",
+ "what_moves_it": "A card test read too late (beyond about 30 minutes) can show a false positive.",
+ "which_doctor": [
+  "general_medicine",
+  "pediatrics"
+ ],
+ "urgent_if": "Positive or suspected with any danger sign: continuous vomiting, unable to sit or stand, unable to drink, breathing difficulty, confusion, drowsiness or fits, bleeding, yellow eyes, or no relief 48-72 hours after starting treatment. Pregnant women and children should be seen at a facility.",
+ "useful_questions": [
+  {
+   "point": "danger signs now (vomiting, confusion, breathlessness, yellow eyes)",
+   "why": "decides emergency vs routine"
+  },
+  {
+   "point": "pregnant, or a young child",
+   "why": "national guidance refers these to a health facility"
+  },
+  {
+   "point": "fever still present after a negative test",
+   "why": "needs repeat testing or another cause looked for"
+  }
+ ],
+ "never_say": "Never say a negative test means no malaria when fever continues; never suggest antimalarial medicines.",
+ "sources": [
+  {
+   "title": "NCVBDC: Malaria Training Module for MPHW 2025",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/Malaria-Training-Module-MPHW-2025.pdf"
+  },
+  {
+   "title": "NVBDCP: SOP Quality Assurance Microscopy",
+   "url": "https://ncvbdc.mohfw.gov.in/WriteReadData/l892s/SOP-Quality-Assurance-Microscopy.pdf"
+  }
+ ]
+}

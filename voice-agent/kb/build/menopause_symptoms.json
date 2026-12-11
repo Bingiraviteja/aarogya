@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "menopause_symptoms",
+ "complaint": "Menopause or perimenopause symptoms",
+ "people_say": ["periods band ho rahe", "menopause", "hot flushes", "garmi lagna", "raat ko pasina", "periods ruk gaye", "pali band", "mashik bondho", "muttu nintide", "maadhavidai nindruvittadhu"],
+ "usual_departments": ["gynecology"],
+ "danger_checks": [
+  {"ask_about": "bleeding so heavy it will not stop, with dizziness or fainting", "if_yes": "emergency"},
+  {"ask_about": "palpitations with chest pain, sweating or breathlessness", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "age, date of last period, how the pattern has changed", "why": "menopause is 12 months without a period", "changes": "routing"},
+  {"point": "any bleeding after 12 months without periods, even spotting, pink or brown", "why": "always needs checking; can rarely be cancer", "changes": "safety"},
+  {"point": "heavier bleeding than before while still having periods", "why": "needs a doctor", "changes": "doctor"},
+  {"point": "hot flushes, night sweats, sleep", "why": "core symptoms; guide treatment discussion", "changes": "doctor"},
+  {"point": "mood, anxiety, memory, brain fog", "why": "if mood dominates, a mental-health doctor may help more", "changes": "routing"},
+  {"point": "vaginal dryness, painful sex, urine leaks or repeated urine infections", "why": "common and treatable; often not volunteered", "changes": "doctor"},
+  {"point": "palpitations, joint pain, hair thinning", "why": "palpitations should be seen by a doctor", "changes": "doctor"},
+  {"point": "on HRT, and bleeding still irregular after 6 months on it", "why": "needs a doctor", "changes": "doctor"},
+  {"point": "contraception still used", "why": "needed for 1 year after the last period if 50+, 2 years if 40-49", "changes": "doctor"}],
+ "switches": [
+  {"if": "low mood or anxiety is the main problem", "then": "psychology"},
+  {"if": "burning urine or stones", "then": "urology"}],
+ "saved_context_matters": ["on HRT: ask about bleeding pattern", "diabetes, BP or obesity: record for the doctor"],
+ "special_groups": {},
+ "india_context": "",
+ "sensitive_notes": "Women may feel shy about dryness, sex or leaks; ask briefly and let her say 'no' or 'later'. Do not assume she has a partner or is married. Symptoms can affect mood and relationships; keep it practical and kind.",
+ "sources": [
+  {"title": "NHS: Menopause symptoms", "url": "https://www.nhs.uk/conditions/menopause/symptoms/"},
+  {"title": "NHS: Post-menopausal bleeding", "url": "https://www.nhs.uk/conditions/post-menopausal-bleeding/"},
+  {"title": "NHS: Irregular periods", "url": "https://www.nhs.uk/conditions/irregular-periods/"}]
+}

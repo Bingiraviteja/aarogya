@@ -1,0 +1,30 @@
+{
+ "kind": "complaint",
+ "id": "sleep_problems",
+ "complaint": "Sleep problems",
+ "people_say": ["neend nahi aati", "raat bhar jaagta", "neend toot jaati", "insomnia", "thookam varala", "nidra raavatledu", "nidde barolla", "urakkam varunnilla", "ghum hoy na", "jhop yet nahi"],
+ "usual_departments": ["psychiatry", "psychology", "general_medicine"],
+ "danger_checks": [
+  {"ask_about": "any thought of ending their life or harming themselves (use mental_health_response: Tele-MANAS 14416; 112 if in immediate danger)", "if_yes": "emergency"},
+  {"ask_about": "not sleeping for days with unusual behaviour, very high energy, or hearing voices", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "pattern: falling asleep, waking at night, waking very early", "why": "very early waking is a symptom of depression", "changes": "doctor"},
+  {"point": "how long: under or over 3 months", "why": "3 months or more is long-term insomnia", "changes": "routing"},
+  {"point": "effect on the day and coping", "why": "decides urgency", "changes": "routing"},
+  {"point": "mood, worry, stress", "why": "the commonest causes; routes to mental health", "changes": "routing"},
+  {"point": "alcohol, caffeine, nicotine, drugs, medicines", "why": "frequent causes", "changes": "doctor"},
+  {"point": "shift work, travel, noise, heat, bed", "why": "environment causes", "changes": "doctor"},
+  {"point": "waking to pass urine, pain, night sweats, snoring", "why": "a body cause may route elsewhere", "changes": "routing"}],
+ "switches": [
+  {"if": "mainly snoring", "then": "ent"},
+  {"if": "waking repeatedly to pass urine", "then": "urology"},
+  {"if": "night sweats around menopause", "then": "gynecology"}],
+ "saved_context_matters": ["regular medicines: some disturb sleep (record only)", "mental illness such as bipolar disorder: flag"],
+ "special_groups": {},
+ "india_context": "Tele-MANAS 14416 is the Government of India's free, 24x7 mental health line; callers choose their language and are routed to their state's cell.",
+ "sensitive_notes": "Poor sleep can be a door to talking about worry or low mood; ask gently, not as a checklist.",
+ "sources": [
+  {"title": "NHS: Insomnia", "url": "https://www.nhs.uk/conditions/insomnia/"},
+  {"title": "NHS: Depression in adults: symptoms", "url": "https://www.nhs.uk/mental-health/conditions/depression-in-adults/symptoms/"},
+  {"title": "PIB (MoHFW): Tele-MANAS launch, toll-free 14416", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1866498"}]
+}

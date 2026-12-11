@@ -432,3 +432,9 @@ test('slots stay inside opening hours (9:00 AM to 9:30 PM India time)', async ()
   assert.deepEqual(p(nextSlot(30, at(21, 0))), { y: 2026, m: 12, d: 11, hh: 21, mm: 30 });
   assert.deepEqual(p(nextSlot(30, at(23, 50), { anyTime: true })), { y: 2026, m: 12, d: 12, hh: 0, mm: 30 });
 });
+
+test('voice: markers are stripped from captions; voice is off when AI is off', async () => {
+  const { clean, voiceAvailable } = await import('../../server/voice-live.js');
+  assert.equal(clean('Khansi unda?<no speech>{pause} ok'), 'Khansi unda? ok');
+  if (process.env.AI === 'off') assert.equal(voiceAvailable(), false);
+});

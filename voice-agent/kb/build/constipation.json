@@ -1,0 +1,104 @@
+{
+ "kind": "complaint",
+ "id": "constipation",
+ "complaint": "Constipation",
+ "people_say": [
+  "kabz",
+  "kabziyat",
+  "pet saaf nahi hota",
+  "malachikkal",
+  "malabaddhakam",
+  "malabaddhate",
+  "malabandham",
+  "pet saaf hoy na",
+  "pot saaf hot nahi",
+  "motion not clear"
+ ],
+ "usual_departments": [
+  "gastroenterology",
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "cannot pass stool or wind at all, with tummy pain",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "a lot of blood from the bottom, or black sticky stools",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "what they mean: fewer stools, hard stools, straining, or not feeling empty",
+   "why": "clarifies the complaint",
+   "changes": "doctor"
+  },
+  {
+   "point": "since when, and is it a recent change in usual habit",
+   "why": "a sudden change in bowel habit needs a doctor",
+   "changes": "routing"
+  },
+  {
+   "point": "blood in the stool",
+   "why": "needs examination",
+   "changes": "safety"
+  },
+  {
+   "point": "weight loss without trying, or tired all the time",
+   "why": "warning features",
+   "changes": "safety"
+  },
+  {
+   "point": "tummy pain or bloating",
+   "why": "regular pain or bloating needs a doctor",
+   "changes": "routing"
+  },
+  {
+   "point": "food, fibre, water, activity, toilet routine",
+   "why": "most common causes",
+   "changes": "doctor"
+  },
+  {
+   "point": "medicines, especially strong painkillers",
+   "why": "record only; common cause",
+   "changes": "doctor"
+  },
+  {
+   "point": "pregnancy, recent delivery, or over 65",
+   "why": "more common in these groups",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "blood with pain on passing stool or lumps at the anus",
+   "then": "general_surgery",
+   "note": "use piles guide"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  },
+  {
+   "if": "child",
+   "then": "pediatrics"
+  }
+ ],
+ "saved_context_matters": [],
+ "special_groups": {
+  "older_adult": "watery leakage can be from hard stool stuck inside; ask about behaviour change or confusion in dementia"
+ },
+ "india_context": "",
+ "sensitive_notes": "Ask plainly and briefly; people may be shy about bowel habits.",
+ "sources": [
+  {
+   "title": "NHS: Constipation",
+   "url": "https://www.nhs.uk/conditions/constipation/"
+  },
+  {
+   "title": "NHS: Stomach ache",
+   "url": "https://www.nhs.uk/conditions/stomach-ache/"
+  }
+ ]
+}

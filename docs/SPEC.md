@@ -22,6 +22,14 @@ check-ins). The data lives on the server; every client subscribes to live events
 us, never edit it) builds it. Our Talk screen has a seam (`web/src/voice/adapter.js`) where it will mount; until
 then a scripted conversation plays (the wireframe's per-language scripts in `Talk.dc.html`).
 
+**Live voice (11 Dec 2026):** wired in. `scripts/sync-voice.sh` copies the voice agent's `server/ prompt/ kb/` into
+`voice-agent/` (never edit that copy; re-run the script when the voice repo changes). `server/voice-live.js` bridges
+`/voice?token&lang&script` to its `VoiceSession`: the patient's profile and past consults go in as the agent's user
+context; `find_slots`/`book_visit` answer with this app's options (online callback from Dr. Suresh Rao, or a hospital
+visit picked on the next screen); captions are romanised when script=latin; on end, Flash turns the transcript into
+the intake card. `web/src/voice/live.js` is the browser side. Falls back to the scripted conversation when AI is off,
+`VOICE=off`, `?voice=scripted`, or the mic is blocked.
+
 **Do not read or touch** `~/Projects/aarogya` or `~/Projects/aarogya-live` (old builds with a different UI).
 
 ## Real vs simulated

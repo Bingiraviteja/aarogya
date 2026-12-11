@@ -1,0 +1,28 @@
+{
+ "kind": "complaint",
+ "id": "stress_overthinking",
+ "complaint": "Stress, tension or overthinking",
+ "people_say": ["tension", "stress", "overthinking", "sochta rehta hoon", "dimaag mein bahut kuch chal raha", "pressure", "chinta", "kavalai", "tension ga undi", "chinte", "mon kharap", "dokyala tension"],
+ "usual_departments": ["psychology"],
+ "danger_checks": [
+  {"ask_about": "any thought of ending their life or harming themselves (use mental_health_response: Tele-MANAS 14416; 112 if in immediate danger)", "if_yes": "emergency"},
+  {"ask_about": "has already harmed themselves or taken an overdose or poison", "if_yes": "emergency"},
+  {"ask_about": "chest pain or pressure with sweating or breathlessness", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "what is causing it: work, exams, family, relationship, money, caring for someone", "why": "frames the counselling", "changes": "doctor"},
+  {"point": "since when; constant or in waves", "why": "long or worsening stress needs more help", "changes": "routing"},
+  {"point": "body effects: headaches, muscle pain, stomach trouble, chest pain or fast heartbeat, sexual problems", "why": "chest symptoms need checking first", "changes": "safety"},
+  {"point": "sleep, eating, more drinking or smoking", "why": "common stress behaviours", "changes": "doctor"},
+  {"point": "feeling overwhelmed, unable to cope, effect on work or relationships", "why": "severity", "changes": "routing"},
+  {"point": "low mood or panic attacks", "why": "may need a different path", "changes": "routing"},
+  {"point": "what help they want: talk, counselling, or medicines", "why": "decides psychology vs psychiatry", "changes": "routing"}],
+ "switches": [
+  {"if": "severe symptoms or wants medicines", "then": "psychiatry"}],
+ "saved_context_matters": ["heart disease: treat chest symptoms as possibly cardiac"],
+ "special_groups": {},
+ "india_context": "Tele-MANAS 14416 is the Government of India's free, 24x7 mental health line; callers choose their language and are routed to their state's cell.",
+ "sensitive_notes": "Let the person name stresses in their own words; do not push for family or relationship details. Many will say 'just tension' first; that is enough to start.",
+ "sources": [
+  {"title": "NHS: Stress", "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/"},
+  {"title": "PIB (MoHFW): Tele-MANAS launch, toll-free 14416", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1866498"}]
+}

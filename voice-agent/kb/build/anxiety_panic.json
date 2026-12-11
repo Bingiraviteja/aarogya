@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "anxiety_panic",
+ "complaint": "Anxiety, worry or panic attacks",
+ "people_say": ["ghabrahat", "bechaini", "dil ghabrata hai", "dil ki dhadkan tez", "dar lagta hai", "panic attack", "anxiety", "tension", "padapadappu", "kangaaru", "bhaya", "buk dhorphor", "ghabraat"],
+ "usual_departments": ["psychology", "psychiatry"],
+ "danger_checks": [
+  {"ask_about": "chest pain or pressure with sweating, breathlessness, or pain to arm or jaw, especially if this is the first time", "if_yes": "emergency"},
+  {"ask_about": "fainting", "if_yes": "emergency"},
+  {"ask_about": "any thought of ending their life or harming themselves (use mental_health_response: Tele-MANAS 14416; 112 if in immediate danger)", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "what happens: racing heart, breathlessness, chest pain, dizziness, fear of dying; how long it lasts", "why": "panic usually lasts 5-20 minutes but mimics heart problems", "changes": "safety"},
+  {"point": "first episode or repeated; any heart, lung or thyroid illness", "why": "a first episode with chest pain needs medical checks first", "changes": "safety"},
+  {"point": "pattern: constant worry about many things, sudden attacks, fear of specific places or people, repeated unwanted thoughts or checking", "why": "separates general anxiety, panic, phobia and OCD", "changes": "doctor"},
+  {"point": "how long and how much it stops daily life; avoiding places", "why": "severity and impairment decide the level of care", "changes": "routing"},
+  {"point": "low mood", "why": "often present alongside", "changes": "routing"},
+  {"point": "alcohol, caffeine, other substances; low sugar spells", "why": "can cause or worsen anxiety", "changes": "doctor"},
+  {"point": "stresses: work, family, health, money", "why": "doctor works on these", "changes": "doctor"},
+  {"point": "tests and doctors already seen", "why": "STW warns against repeated investigation and doctor shopping", "changes": "doctor"}],
+ "switches": [
+  {"if": "wants medicines or symptoms are severe", "then": "psychiatry"},
+  {"if": "first-time chest pain, or known heart disease with new symptoms", "then": "cardiology", "note": "check danger signs first"}],
+ "saved_context_matters": ["heart disease: treat chest symptoms as possibly cardiac", "thyroid disease or diabetes (low sugar): possible mimics"],
+ "special_groups": {},
+ "india_context": "Tele-MANAS 14416 is the Government of India's free, 24x7 mental health line; callers choose their language and are routed to their state's cell. ICMR STW notes that anxiety often presents as unexplained chest pain, abdominal pain, headache or nausea.",
+ "sensitive_notes": "Never say 'it is just anxiety' or 'all in your mind'; the symptoms are real. Accept body words like ghabrahat. Do not assume the cause; let them name stresses if they want to.",
+ "sources": [
+  {"title": "NHS: Panic disorder", "url": "https://www.nhs.uk/mental-health/conditions/panic-disorder/"},
+  {"title": "ICMR STW: Anxiety Disorders", "url": "https://stw.icmr.org.in/pdfs/1725952333_psychiatry_anxiety_disorder.pdf"},
+  {"title": "PIB (MoHFW): Tele-MANAS launch, toll-free 14416", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1866498"}]
+}

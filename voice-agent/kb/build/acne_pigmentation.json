@@ -1,0 +1,30 @@
+{
+ "kind": "complaint",
+ "id": "acne_pigmentation",
+ "complaint": "Pimples, acne or dark patches on the face",
+ "people_say": ["pimple", "muhase", "chehre pe daane", "kale dhabbe", "jhaiyan", "dark spots", "pigmentation", "paru", "motimalu", "mukhakuru", "bron", "murum", "mechta"],
+ "usual_departments": ["dermatology"],
+ "danger_checks": [],
+ "history_points": [
+  {"point": "pimples, dark patches or both; face or body", "why": "sets the track", "changes": "doctor"},
+  {"point": "age it started; started or persisted after 25", "why": "onset before 8 or after 25 needs a look for hormonal causes", "changes": "routing"},
+  {"point": "deep painful lumps or scars", "why": "early treatment limits scarring", "changes": "doctor"},
+  {"point": "creams used: fairness creams, steroid creams, cosmetics, oily hair products", "why": "steroid-cream acne is common here", "changes": "doctor"},
+  {"point": "irregular periods, weight gain, extra facial hair", "why": "points to PCOS", "changes": "routing"},
+  {"point": "medicines or supplements: steroids, anti-epileptics, TB medicines, protein or vitamin supplements", "why": "drug-induced acne", "changes": "doctor"},
+  {"point": "dark patches: pregnancy, pill or HRT, sun exposure", "why": "melasma triggers", "changes": "doctor"},
+  {"point": "flushing with hot or spicy food; dry, gritty eyes", "why": "rosacea; gritty eyes need an eye check", "changes": "routing"},
+  {"point": "effect on confidence or mood", "why": "acne can affect mental health", "changes": "routing"}],
+ "switches": [
+  {"if": "irregular periods with acne or excess hair", "then": "gynecology"},
+  {"if": "mood badly affected", "then": "psychology"},
+  {"if": "dry gritty eyes", "then": "ophthalmology"}],
+ "saved_context_matters": ["PCOS: likely contributor", "on steroids or anti-epileptics: possible drug cause (record only)"],
+ "special_groups": {"pregnant": "melasma is common in pregnancy"},
+ "india_context": "ICMR STW: consider topical steroid-induced acne, often from steroid-fairness combination creams.",
+ "sensitive_notes": "Do not comment on skin colour or treat darker skin as a problem; focus on what bothers them. Acne can hurt self-esteem; be matter-of-fact.",
+ "sources": [
+  {"title": "NHS: Acne", "url": "https://www.nhs.uk/conditions/acne/"},
+  {"title": "ICMR STW: Acne and Rosacea", "url": "https://stw.icmr.org.in/pdfs/1725967368_acne_roseacea.pdf"},
+  {"title": "MedlinePlus: Melasma", "url": "https://medlineplus.gov/ency/article/000836.htm"}]
+}

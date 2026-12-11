@@ -1,0 +1,34 @@
+{
+ "kind": "complaint",
+ "id": "sexual_problem_male",
+ "complaint": "Sexual concern in a man: erection, early ejaculation, night fall, low desire",
+ "people_say": ["kamzori", "mardana kamzori", "sexual weakness", "gupt rog", "sex problem", "timing problem", "jaldi discharge", "shighrapatan", "erection nahi hota", "tight nahi hota", "night fall", "swapndosh", "dhat", "sex power kam", "aanmai kuraivu", "dhatu dourbalyo", "private problem"],
+ "usual_departments": ["sexology"],
+ "danger_checks": [
+  {"ask_about": "new erection or sensation problems with back pain, numbness around the genitals or bottom, leg weakness, or bladder or bowel changes", "if_yes": "emergency"},
+  {"ask_about": "chest pain or pressure on exertion, with sweating or breathlessness", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "which concern: erection, early ejaculation, night emissions, low desire, worry about semen loss", "why": "sets the track", "changes": "routing"},
+  {"point": "since when; every time or only sometimes", "why": "frequent and persistent problems more often have a physical cause", "changes": "doctor"},
+  {"point": "diabetes, high BP, cholesterol, hormone problems", "why": "common physical causes of erection problems", "changes": "doctor"},
+  {"point": "medicines, alcohol, smoking, drugs", "why": "known causes", "changes": "doctor"},
+  {"point": "stress, tiredness, anxiety about performance, low mood, relationship issues", "why": "psychological causes are common and treatable", "changes": "routing"},
+  {"point": "for night fall: how often and what worries him about it", "why": "wet dreams are a normal part of growing up and not harmful; the worry is what to address", "changes": "doctor"},
+  {"point": "sores, discharge or burning urine", "why": "points to infection, not sexology", "changes": "routing"},
+  {"point": "trying to have a child", "why": "routes to infertility", "changes": "routing"}],
+ "switches": [
+  {"if": "genital sores, discharge or burning urine", "then": "urology"},
+  {"if": "couple unable to conceive", "then": "infertility"},
+  {"if": "mainly stress, anxiety or low mood", "then": "psychology"}],
+ "saved_context_matters": ["diabetes, BP or heart disease: likely physical contributors", "on BP medicines or antidepressants: can cause erection or ejaculation problems (record only)"],
+ "special_groups": {"diabetic": "diabetes can cause erection and ejaculation problems"},
+ "india_context": "Men often approach this indirectly as 'kamzori' or worry about losing semen (dhat). FPA calls wet dreams normal and harmless; acknowledge the worry and pass it to the doctor.",
+ "sensitive_notes": "Let him use his own words like 'kamzori' or 'timing'; do not make him name body parts. Do not assume he is married or that his partner is a woman. Ask about partners only if needed for routing. If family may be nearby, offer yes/no questions or a call back. Say answers stay private.",
+ "sources": [
+  {"title": "NHS: Erection problems", "url": "https://www.nhs.uk/conditions/erection-problems-erectile-dysfunction/"},
+  {"title": "NHS: Ejaculation problems", "url": "https://www.nhs.uk/conditions/ejaculation-problems/"},
+  {"title": "NHS: Loss of libido", "url": "https://www.nhs.uk/conditions/loss-of-libido/"},
+  {"title": "NHS: Back pain", "url": "https://www.nhs.uk/conditions/back-pain/"},
+  {"title": "FPA (Sexual Health Charity): Wet dreams", "url": "https://www.fpa.org.uk/wet-dreams/"},
+  {"title": "ICMR STW: Male Infertility", "url": "https://stw.icmr.org.in/pdfs/1725952326_urology_male_infertility.pdf"}]
+}

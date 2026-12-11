@@ -1,0 +1,30 @@
+{
+ "kind": "complaint",
+ "id": "hair_fall_dandruff",
+ "complaint": "Hair fall, bald patch or dandruff",
+ "people_say": ["baal jhadna", "baal girna", "ganjapan", "rusi", "khushki", "dandruff", "mudi kottudhal", "juttu raalipovadam", "kudalu uduru", "mudi kozhichil", "chul pora", "kes galti"],
+ "usual_departments": ["hair_and_scalp_care"],
+ "danger_checks": [],
+ "history_points": [
+  {"point": "hair fall, bald patch, dandruff or itchy scalp; since when", "why": "sets the track", "changes": "routing"},
+  {"point": "pattern: all over, front and crown, round patches, beard or eyebrow patches", "why": "pattern baldness vs alopecia areata vs shedding", "changes": "doctor"},
+  {"point": "recent high fever, illness, childbirth, surgery, stress, weight loss", "why": "temporary shedding after a body stress", "changes": "doctor"},
+  {"point": "irregular periods, acne, facial hair", "why": "hormonal cause", "changes": "routing"},
+  {"point": "tiredness, weight gain, feeling cold, muscle weakness", "why": "thyroid", "changes": "routing"},
+  {"point": "medicines started recently", "why": "several medicines cause hair loss", "changes": "doctor"},
+  {"point": "scalp red, scaly, swollen, painful or itchy; flaky patches on face or body", "why": "dermatitis, ringworm or psoriasis", "changes": "doctor"},
+  {"point": "tight hairstyles, dyes and products; family history", "why": "traction and pattern loss", "changes": "doctor"},
+  {"point": "dandruff: anti-dandruff shampoo used for 4 weeks without help", "why": "then a doctor should see it", "changes": "doctor"}],
+ "switches": [
+  {"if": "rash on body skin", "then": "dermatology"},
+  {"if": "irregular periods with hair loss", "then": "gynecology"},
+  {"if": "thyroid symptoms", "then": "endocrinology"}],
+ "saved_context_matters": ["thyroid disease or anaemia: likely contributors", "recent childbirth: can cause temporary shedding"],
+ "special_groups": {"child": "scalp ringworm can cause patchy hair loss with a scaly rash"},
+ "india_context": "",
+ "sensitive_notes": "Hair loss can be distressing; be matter-of-fact and do not make light of it.",
+ "sources": [
+  {"title": "NHS: Hair loss", "url": "https://www.nhs.uk/conditions/hair-loss/"},
+  {"title": "NHS: Dandruff", "url": "https://www.nhs.uk/conditions/dandruff/"},
+  {"title": "MedlinePlus: Hair loss", "url": "https://medlineplus.gov/ency/article/003246.htm"}]
+}

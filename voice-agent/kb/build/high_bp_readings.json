@@ -1,0 +1,98 @@
+{
+ "kind": "complaint",
+ "id": "high_bp_readings",
+ "complaint": "High blood pressure readings",
+ "people_say": [
+  "BP high",
+  "BP badh gaya",
+  "high BP",
+  "pressure badh gaya",
+  "BP adhigam",
+  "BP ekkuva",
+  "BP jasti",
+  "pressure koodi",
+  "pressure bere geche",
+  "BP vadhla"
+ ],
+ "usual_departments": [
+  "cardiology",
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "top number 180 or more, or bottom 120 or more, with headache, vision problems, dizziness or confusion",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "high reading with chest pain, breathlessness worse lying down, or sudden weakness or speech difficulty",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "the actual readings, where taken (home or clinic), and how many times",
+   "why": "high is 140/90 in clinic or 135/85 at home; 180 or more even without symptoms is hypertensive urgency needing prompt review (ICMR)",
+   "changes": "doctor"
+  },
+  {
+   "point": "headache, blurred vision, chest pain, breathlessness",
+   "why": "very high BP with these means organ strain",
+   "changes": "safety"
+  },
+  {
+   "point": "already diagnosed, and whether medicines are taken regularly or missed",
+   "why": "record only; the doctor adjusts",
+   "changes": "doctor"
+  },
+  {
+   "point": "diabetes, kidney disease, heart disease or earlier stroke",
+   "why": "changes targets and specialist",
+   "changes": "routing"
+  },
+  {
+   "point": "pregnancy",
+   "why": "high BP in pregnancy goes to pregnancy care",
+   "changes": "routing"
+  },
+  {
+   "point": "salt, alcohol, tobacco, weight, activity, stress",
+   "why": "doctor uses these for lifestyle advice",
+   "changes": "doctor"
+  },
+  {
+   "point": "family history of high BP",
+   "why": "adds to risk",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  },
+  {
+   "if": "swelling of feet or face, or abnormal kidney report",
+   "then": "nephrology"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes or kidney disease: note it, targets differ",
+  "on BP medicines: ask about missed doses (record only)"
+ ],
+ "special_groups": {
+  "pregnant": "route to pregnancy_issues",
+  "older_adult": "ask about dizziness on standing"
+ },
+ "india_context": "Most people with high BP have no symptoms, so a reading is often the only sign.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: High blood pressure",
+   "url": "https://www.nhs.uk/conditions/high-blood-pressure-hypertension/"
+  },
+  {
+   "title": "ICMR STW: Hypertension in adults",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1778941063_hypertensioninadults_final.pdf"
+  }
+ ]
+}

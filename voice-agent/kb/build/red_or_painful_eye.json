@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "red_or_painful_eye",
+ "complaint": "Red, painful or watery eye",
+ "people_say": ["aankh lal", "aankh aana", "aankh mein dard", "aankh se paani", "kichad aana", "Madras eye", "kan vali", "kallu errabaddayi", "kannu kempu", "chenkannu", "chokh lal", "chokh otha", "dole aale"],
+ "usual_departments": ["ophthalmology"],
+ "danger_checks": [
+  {"ask_about": "any change in sight: blurring, wavy lines, flashes, or loss of vision", "if_yes": "emergency"},
+  {"ask_about": "pain looking at light, or severe headache with nausea", "if_yes": "emergency"},
+  {"ask_about": "injury, something stuck in the eye, or chemical splash", "if_yes": "emergency"},
+  {"ask_about": "very dark red eye, or one pupil larger than the other", "if_yes": "emergency"},
+  {"ask_about": "very painful red eye, contact lens wearer, or baby under 28 days", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "one eye or both; since when", "why": "one painful eye is more worrying", "changes": "doctor"},
+  {"point": "pain vs gritty or itchy feeling", "why": "pain suggests serious causes; grit and itch suggest conjunctivitis or dry eye", "changes": "safety"},
+  {"point": "vision change, light sensitivity", "why": "emergency signs", "changes": "safety"},
+  {"point": "injury, foreign body, chemical", "why": "emergency", "changes": "safety"},
+  {"point": "sticky discharge, watering; others at home with the same", "why": "infectious conjunctivitis", "changes": "doctor"},
+  {"point": "contact lenses", "why": "infection risk", "changes": "safety"},
+  {"point": "headache, haloes around lights, blurring", "why": "angle-closure glaucoma", "changes": "safety"},
+  {"point": "eye drops used, especially steroid drops from a chemist", "why": "steroids can raise eye pressure", "changes": "doctor"}],
+ "switches": [],
+ "saved_context_matters": ["diabetes or glaucoma: note for the eye doctor", "recent eye surgery: note for the doctor"],
+ "special_groups": {"child": "eyes go to ophthalmology even in children; newborn red eye needs same-day care"},
+ "india_context": "ICMR glaucoma STW asks about OTC medicines, especially steroids for allergy.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Red eye", "url": "https://www.nhs.uk/conditions/red-eye/"},
+  {"title": "MedlinePlus: Vision problems", "url": "https://medlineplus.gov/ency/article/003029.htm"},
+  {"title": "ICMR STW: Ophthalmology (cataract, glaucoma, diabetic retinopathy)", "url": "https://stw.icmr.org.in/pdfs/1726569102_ophthalmology_all.pdf"}]
+}

@@ -1,0 +1,32 @@
+{
+ "kind": "complaint",
+ "id": "back_pain",
+ "complaint": "Back pain",
+ "people_say": ["kamar dard", "peeth dard", "kamar mein chilak", "nas dab gayi", "slip disc", "sciatica", "idupu vali", "nadumu noppi", "sonta novu", "naduvu vedana", "komor byatha", "kambar dukhi"],
+ "usual_departments": ["orthopedics"],
+ "danger_checks": [
+  {"ask_about": "numbness around the genitals or bottom, change in bladder or bowel control, or weakness, numbness or tingling in both legs", "if_yes": "emergency"},
+  {"ask_about": "after a serious accident or fall", "if_yes": "emergency"},
+  {"ask_about": "with chest pain", "if_yes": "emergency"},
+  {"ask_about": "fever or feeling unwell, or severe pain that started suddenly or is quickly getting worse", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "where: low back or between the shoulder blades; spreading down a leg; tingling or numbness", "why": "upper back pain and nerve symptoms need review", "changes": "routing"},
+  {"point": "how it started: lifting, injury, or on its own; how long (under or over 12 weeks)", "why": "acute and chronic pain are handled differently", "changes": "doctor"},
+  {"point": "worse at night or lying down; not eased by rest; worse with cough or sneeze", "why": "red flags for serious causes", "changes": "safety"},
+  {"point": "weight loss, history of cancer, long steroid use, fever", "why": "red flags", "changes": "safety"},
+  {"point": "first severe episode after age 50", "why": "red flag", "changes": "safety"},
+  {"point": "women: pelvic pain or unusual discharge", "why": "pelvic infection can cause back pain", "changes": "routing"},
+  {"point": "work, daily activities, stress", "why": "affect recovery", "changes": "doctor"},
+  {"point": "already diagnosed; treatment or physio so far", "why": "decides orthopedics vs physiotherapy", "changes": "routing"}],
+ "switches": [
+  {"if": "diagnosed and wants exercises or rehab", "then": "physiotherapy"},
+  {"if": "pelvic pain or discharge in a woman", "then": "gynecology"},
+  {"if": "side pain with burning urine", "then": "urology"}],
+ "saved_context_matters": ["cancer history or long steroid use: red flag", "on anticonvulsants or steroids: ICMR STW asks about these (record only)"],
+ "special_groups": {"older_adult": "first severe episode over 50 is a red flag"},
+ "india_context": "ICMR STW: assess red flags and psychosocial factors; most low back pain settles, with re-assessment at 2-6 weeks.",
+ "sensitive_notes": "Bladder, bowel and genital numbness questions matter for safety; explain briefly why you ask.",
+ "sources": [
+  {"title": "NHS: Back pain", "url": "https://www.nhs.uk/conditions/back-pain/"},
+  {"title": "ICMR STW: Lower Back Pain", "url": "https://stw.icmr.org.in/pdfs/1726645314_7_low_back_pain.pdf"}]
+}

@@ -60,6 +60,14 @@ export default function ScreensIndex() {
       <button type="button" onClick={switchDoctor} style={{ height: 44, padding: '0 14px', borderRadius: 12, border: '1px solid #D5EBDC', background: '#fff', marginBottom: 12 }}>
         Doctor: switch to {asAnitha ? 'Dr. Suresh Rao' : 'Dr. Anitha Reddy (hospital room)'}
       </button>
+      <button type="button" data-testid="reset-demo" onClick={async () => {
+        if (!window.confirm('Reset the demo? Every consult, order and sign-in goes back to the starting data.')) return;
+        await fetch('/api/demo/reset', { method: 'POST' });
+        try { Object.keys(localStorage).filter((k) => k.startsWith('aarogya.')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
+        window.location.href = '/';
+      }} style={{ height: 44, padding: '0 14px', borderRadius: 12, border: '1px solid #B42318', color: '#B42318', background: '#fff', marginBottom: 12, marginLeft: 8 }}>
+        Reset demo
+      </button>
       {err ? <div role="alert">Could not load fixtures: {err.message}</div> : null}
       {!fx && !err ? <div>Loading…</div> : null}
       {fx ? (

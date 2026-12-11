@@ -1,0 +1,53 @@
+{
+ "kind": "test",
+ "id": "thyroid_profile",
+ "test": "Thyroid profile (TSH, T3, T4)",
+ "people_say": [
+  "thyroid test",
+  "TSH",
+  "T3 T4",
+  "thyroid profile",
+  "TFT"
+ ],
+ "what_it_measures": "How much thyroid hormone the body has, and how hard the brain's control gland is pushing the thyroid (TSH).",
+ "how_to_read": "TSH about 0.4-4.8 µIU/mL (some labs allow up to 7 in older adults). Free T4 about 0.8-1.9 ng/dL; total T3 about 78-158 ng/dL. High TSH usually goes with an underactive thyroid, low TSH with an overactive one; the doctor reads TSH together with T4/T3. Pregnancy has its own ranges. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Pregnancy, serious illness, older age, biotin supplements, steroids and several other medicines; TSH varies through the day (morning testing preferred).",
+ "which_doctor": [
+  "endocrinology",
+  "general_medicine"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "already on thyroid tablets, and dose changes recently",
+   "why": "follow-up of treatment is read differently from a first test"
+  },
+  {
+   "point": "pregnant or planning pregnancy",
+   "why": "different ranges apply; may route to pregnancy_issues"
+  },
+  {
+   "point": "biotin or hair/skin supplements",
+   "why": "biotin can distort results"
+  }
+ ],
+ "never_say": "Never say 'you have thyroid' (hypo/hyper); never suggest changing the thyroid tablet dose.",
+ "sources": [
+  {
+   "title": "MedlinePlus: TSH test (encyclopedia)",
+   "url": "https://medlineplus.gov/ency/article/003684.htm"
+  },
+  {
+   "title": "MedlinePlus: TSH Test",
+   "url": "https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/"
+  },
+  {
+   "title": "MedlinePlus: Free T4 test",
+   "url": "https://medlineplus.gov/ency/article/003517.htm"
+  },
+  {
+   "title": "MedlinePlus: T3 test",
+   "url": "https://medlineplus.gov/ency/article/003687.htm"
+  }
+ ]
+}

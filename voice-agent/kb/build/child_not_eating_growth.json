@@ -1,0 +1,28 @@
+{
+ "kind": "complaint",
+ "id": "child_not_eating_growth",
+ "complaint": "Child not eating, or not gaining weight or height",
+ "people_say": ["bachcha khana nahi khata", "bhookh nahi lagti", "weight nahi badh raha", "kamzor hai", "dubla patla", "height nahi badh rahi", "saapida maattengiraan", "annam tinadam ledu", "oota maadalla", "khete chay na", "jevan karat nahi"],
+ "usual_departments": ["pediatrics"],
+ "danger_checks": [
+  {"ask_about": "very sleepy or not able to drink", "if_yes": "emergency"},
+  {"ask_about": "very thin with swelling of both feet, or very thin and not eating with another illness", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "age", "why": "growth cut-offs differ by age", "changes": "doctor"},
+  {"point": "since when; came with an illness or long-standing", "why": "sudden refusal often means illness", "changes": "doctor"},
+  {"point": "weight records, growth card, arm-band (MUAC) reading if done", "why": "MUAC under 11.5 cm at 6-59 months suggests severe malnutrition", "changes": "safety"},
+  {"point": "feeding history: breastfeeding to 6 months, bottle feeding, when solids started", "why": "faulty feeding is a common cause", "changes": "doctor"},
+  {"point": "loose motions, cough, fever, skin infection, TB contact", "why": "infections drive and complicate malnutrition", "changes": "doctor"},
+  {"point": "activity: lethargic, not interested, delayed development", "why": "signs of severe illness", "changes": "safety"},
+  {"point": "swelling of feet", "why": "bilateral swelling defines severe malnutrition", "changes": "safety"},
+  {"point": "who feeds the child, food at home", "why": "social challenges change the plan", "changes": "doctor"}],
+ "switches": [
+  {"if": "an adult wanting weight gain", "then": "weight_management"}],
+ "saved_context_matters": ["HIV or TB in family: doctor will check", "preterm or low birth weight: note for the doctor"],
+ "special_groups": {},
+ "india_context": "ICMR STW: severe malnutrition with good appetite and no complication can be treated at home; with complications or poor appetite, the child is admitted.",
+ "sensitive_notes": "Parents may feel blamed or ashamed about food at home or money; ask about feeding as routine, without judgement.",
+ "sources": [
+  {"title": "ICMR STW: Severe Acute Malnutrition", "url": "https://stw.icmr.org.in/pdfs/1725952337_paediatrics_severe_acute_malnutrition.pdf"},
+  {"title": "ICMR STW: Severe Pneumonia in Children", "url": "https://stw.icmr.org.in/pdfs/1725952336_paediatrics_severe_pneumonia.pdf"}]
+}

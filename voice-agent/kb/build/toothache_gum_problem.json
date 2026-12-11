@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "toothache_gum_problem",
+ "complaint": "Toothache or gum problem",
+ "people_say": ["daant dard", "daad dard", "daant mein keeda", "masude se khoon", "masude mein soojan", "thanda garam lagta hai", "pyorrhoea", "pal vali", "pannu noppi", "hallu novu", "pallu vedana", "daante byatha", "daat dukhi"],
+ "usual_departments": ["dentistry"],
+ "danger_checks": [
+  {"ask_about": "swelling around the eye or neck", "if_yes": "emergency"},
+  {"ask_about": "swelling in mouth or neck making it hard to breathe, swallow or speak", "if_yes": "emergency"},
+  {"ask_about": "fever with swollen cheek or jaw", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "which tooth or area; since when", "why": "locates the problem", "changes": "doctor"},
+  {"point": "pain type: constant, throbbing, on biting, with hot, cold or sweet", "why": "decay vs abscess vs sensitivity", "changes": "doctor"},
+  {"point": "swelling of cheek, jaw, eye or neck", "why": "spreading infection", "changes": "safety"},
+  {"point": "fever, bad taste, pus", "why": "abscess", "changes": "safety"},
+  {"point": "gums: bleeding, swelling, loose teeth, bad breath", "why": "gum disease", "changes": "doctor"},
+  {"point": "wisdom tooth, broken filling, braces, grinding", "why": "common causes", "changes": "doctor"},
+  {"point": "tobacco, gutka, areca nut, smoking", "why": "gum disease and oral cancer risk", "changes": "doctor"},
+  {"point": "diabetes or pregnancy", "why": "raise gum disease risk", "changes": "doctor"},
+  {"point": "mouth ulcer, red or white patch, lump", "why": "needs urgent dental review", "changes": "safety"}],
+ "switches": [
+  {"if": "ear pain only, teeth fine", "then": "ent"}],
+ "saved_context_matters": ["diabetes: gum disease risk", "pregnant: regular dental check-ups advised"],
+ "special_groups": {"child": "teeth go to dentistry even in children"},
+ "india_context": "ICMR STW lists tobacco, areca nut, sharp teeth and ill-fitting dentures as oral cancer risks.",
+ "sensitive_notes": "Ask about tobacco and gutka without judgement.",
+ "sources": [
+  {"title": "NHS: Toothache", "url": "https://www.nhs.uk/conditions/toothache/"},
+  {"title": "NHS: Gum disease", "url": "https://www.nhs.uk/conditions/gum-disease/"},
+  {"title": "ICMR STW: Lip and Oral Cancer", "url": "https://stw.icmr.org.in/pdfs/1726568903_lip_and_oral_cancer.pdf"}]
+}

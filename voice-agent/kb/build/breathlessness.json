@@ -1,0 +1,121 @@
+{
+ "kind": "complaint",
+ "id": "breathlessness",
+ "complaint": "Breathlessness",
+ "people_say": [
+  "saans phoolna",
+  "saans lene mein taklif",
+  "dum ghutna",
+  "moochu thinaral",
+  "aayasam",
+  "shwasam muttal",
+  "shwas kosto",
+  "dham lagne",
+  "breathing problem"
+ ],
+ "usual_departments": [
+  "pulmonology",
+  "cardiology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "gasping, choking or unable to get words out",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "chest feels tight or heavy, or pain spreading to arms, back, neck or jaw",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "lips or skin pale, blue or grey, or sudden confusion",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "coughing blood, a painful or swollen leg, or palpitations",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "sudden or gradual, and since when",
+   "why": "sudden onset raises clot, heart or severe asthma concerns",
+   "changes": "safety"
+  },
+  {
+   "point": "at rest or only on exertion; how far they can walk",
+   "why": "breathless at rest is urgent",
+   "changes": "safety"
+  },
+  {
+   "point": "worse lying down or waking at night breathless",
+   "why": "points to the heart (heart failure)",
+   "changes": "routing"
+  },
+  {
+   "point": "swollen ankles or recent weight gain",
+   "why": "heart failure signs; routes to cardiology",
+   "changes": "routing"
+  },
+  {
+   "point": "cough, phlegm, fever",
+   "why": "chest infection",
+   "changes": "routing"
+  },
+  {
+   "point": "wheeze, known asthma or COPD, smoking",
+   "why": "routes to pulmonology",
+   "changes": "routing"
+  },
+  {
+   "point": "one leg painful or swollen",
+   "why": "possible clot in the leg that can travel to the lung",
+   "changes": "safety"
+  },
+  {
+   "point": "palpitations, or episodes with fear and fast breathing",
+   "why": "heart rhythm or panic; changes route",
+   "changes": "routing"
+  }
+ ],
+ "switches": [
+  {
+   "if": "worse lying down, swollen ankles, or palpitations",
+   "then": "cardiology"
+  },
+  {
+   "if": "cough with fever under 3 weeks",
+   "then": "general_medicine"
+  },
+  {
+   "if": "oxygen below 94 with COVID",
+   "then": "EMERGENCY"
+  },
+  {
+   "if": "child",
+   "then": "pediatrics"
+  }
+ ],
+ "saved_context_matters": [
+  "known heart failure: ask about weight gain and swelling",
+  "known asthma/COPD: ask if usual inhaler is helping (record only)"
+ ],
+ "special_groups": {
+  "child": "grunting, sucking in under the ribs, or floppy is an emergency"
+ },
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Shortness of breath",
+   "url": "https://www.nhs.uk/conditions/shortness-of-breath/"
+  },
+  {
+   "title": "ICMR STW: Heart failure",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823345_cardiology_1-3.pdf"
+  },
+  {
+   "title": "ICMR STW: Acute respiratory infections",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725963734_pulmonology_acute_respiratory_infections.pdf"
+  }
+ ]
+}

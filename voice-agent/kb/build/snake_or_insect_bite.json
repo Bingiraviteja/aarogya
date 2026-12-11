@@ -1,0 +1,119 @@
+{
+ "kind": "complaint",
+ "id": "snake_or_insect_bite",
+ "complaint": "Snake bite, scorpion or insect sting",
+ "people_say": [
+  "saanp ne kaata",
+  "bichhu ne kaata",
+  "keede ne kaata",
+  "madhumakkhi ne kaata",
+  "paambu kadi",
+  "thel kottiduchu",
+  "paamu karichindi",
+  "thelu kuttindi",
+  "haavu kachchide",
+  "paambu kadichu",
+  "saap e kamreche",
+  "saap chavla",
+  "vinchu chavla"
+ ],
+ "usual_departments": [
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "any snake bite, even if no marks are seen",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "drooping eyelids, double vision, slurred speech, trouble swallowing or breathing",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "bleeding from gums or from the bite",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "after a sting: swollen lips, mouth or throat, wheezing, struggling to breathe, faint or confused",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "stung in the mouth or throat, many stings, or a past serious reaction",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "snake or insect, and when",
+   "why": "every snake bite needs hospital; symptoms can start hours later",
+   "changes": "safety"
+  },
+  {
+   "point": "for snakes: time and place, especially at night while sleeping on the floor",
+   "why": "kraits bite at night and may leave no marks",
+   "changes": "safety"
+  },
+  {
+   "point": "severe belly pain or vomiting after sleeping on the floor, with no bite seen",
+   "why": "can be a hidden krait bite",
+   "changes": "safety"
+  },
+  {
+   "point": "first aid done: tourniquet, cutting, sucking, herbs or a traditional healer",
+   "why": "these harm and delay treatment; do not wait for them",
+   "changes": "safety"
+  },
+  {
+   "point": "snake colour or pattern, if seen; photo only if safe",
+   "why": "helps the doctor; never try to catch it",
+   "changes": "doctor"
+  },
+  {
+   "point": "for insects: swelling spreading, pus, heat",
+   "why": "infection needs a pharmacist or doctor",
+   "changes": "doctor"
+  },
+  {
+   "point": "dizziness, vomiting, or belly pain after a sting",
+   "why": "needs same-day review",
+   "changes": "safety"
+  },
+  {
+   "point": "tick bite with flu-like illness or ring-shaped rash",
+   "why": "needs a doctor",
+   "changes": "routing"
+  }
+ ],
+ "switches": [
+  {
+   "if": "child stung or bitten",
+   "then": "pediatrics"
+  },
+  {
+   "if": "only local itchy swelling, no other symptoms",
+   "then": "dermatology"
+  }
+ ],
+ "saved_context_matters": [
+  "past severe allergic reaction to stings: treat any sting as urgent"
+ ],
+ "special_groups": {
+  "child": "under 1 year with any sting needs a doctor"
+ },
+ "india_context": "About 70% of snakebites are non-venomous, but venomous bites (cobra, krait, Russell's viper, saw-scaled viper) cause many deaths. Government guidelines stress going straight to hospital and not relying on traditional healers.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "MoHFW: Standard Treatment Guidelines, Snakebite (quick reference guide)",
+   "url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/standard-treatment-guidelines/5341.pdf"
+  },
+  {
+   "title": "NHS: Snake bites",
+   "url": "https://www.nhs.uk/conditions/snake-bites/"
+  },
+  {
+   "title": "NHS: Insect bites and stings",
+   "url": "https://www.nhs.uk/conditions/insect-bites-and-stings/"
+  }
+ ]
+}

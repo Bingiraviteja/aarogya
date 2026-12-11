@@ -1,0 +1,36 @@
+{
+ "kind": "complaint",
+ "id": "child_fever",
+ "complaint": "Fever in a child",
+ "people_say": ["bachche ko bukhar", "baby ko bukhar", "badan garam", "taap", "jwar", "jor", "kaichal", "jwaram", "jwara", "pani", "body hot", "fever aata jaata hai"],
+ "usual_departments": ["pediatrics"],
+ "danger_checks": [
+  {"ask_about": "baby under 3 months with temperature 38C or more", "if_yes": "emergency"},
+  {"ask_about": "rash that does not fade when a glass is pressed on it", "if_yes": "emergency"},
+  {"ask_about": "stiff neck, bothered by light, a fit, or very drowsy, floppy or hard to wake", "if_yes": "emergency"},
+  {"ask_about": "breathing hard: grunting, sucking in under the ribs, very fast breathing; blue, grey or blotchy skin or lips; cold hands and feet", "if_yes": "emergency"},
+  {"ask_about": "not able to drink, or vomiting everything", "if_yes": "emergency"},
+  {"ask_about": "3-6 months with 39C or more, fever for 5 days or more, or signs of dehydration", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "child's age", "why": "under 3 months any fever is an emergency; thresholds change with age", "changes": "safety"},
+  {"point": "how many days and how high, if measured", "why": "5+ days needs review; doctors test differently before 3 days, 3-7 days and after 7", "changes": "safety"},
+  {"point": "drinking, feeding, wet nappies or urine, activity", "why": "dehydration and a child who is not themselves are warning signs", "changes": "safety"},
+  {"point": "other symptoms: cough or fast breathing, ear pulling, loose motions, vomiting, burning urine, joint pain", "why": "localises the illness", "changes": "doctor"},
+  {"point": "rash: what it looks like and whether it fades on pressing", "why": "a non-fading rash is an emergency; others point to measles, dengue or chickenpox", "changes": "safety"},
+  {"point": "vaccinations up to date, any vaccine in the last 24 hours", "why": "fever after a vaccine is expected; missed vaccines widen the list", "changes": "doctor"},
+  {"point": "others at home or nearby with similar illness", "why": "points to dengue, malaria or other local outbreaks", "changes": "doctor"},
+  {"point": "medicines already given", "why": "record for the doctor only", "changes": "doctor"}],
+ "switches": [
+  {"if": "problem is only the teeth", "then": "dentistry"},
+  {"if": "problem is only the eyes", "then": "ophthalmology"}],
+ "saved_context_matters": ["severe malnutrition: ICMR STW considers admission", "newborn: use newborn_concern"],
+ "special_groups": {"child": "under 3 months: any fever is an emergency (routing KB)"},
+ "india_context": "ICMR STW asks about neighbourhood illness and considers malaria, dengue, typhoid and scrub typhus; tests are usually not needed if fever is under 72 hours and the child does not look sick.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Fever in children", "url": "https://www.nhs.uk/conditions/fever-in-children/"},
+  {"title": "NHS: Rashes in babies and children", "url": "https://www.nhs.uk/conditions/rashes-babies-and-children/"},
+  {"title": "NHS: Dehydration", "url": "https://www.nhs.uk/conditions/dehydration/"},
+  {"title": "ICMR STW: Fever in Children", "url": "https://stw.icmr.org.in/pdfs/1725952338_paediatrics_fever_in_children.pdf"},
+  {"title": "ICMR STW: Severe Pneumonia in Children", "url": "https://stw.icmr.org.in/pdfs/1725952336_paediatrics_severe_pneumonia.pdf"}]
+}

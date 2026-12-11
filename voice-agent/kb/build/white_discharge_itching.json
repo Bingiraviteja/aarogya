@@ -1,0 +1,33 @@
+{
+ "kind": "complaint",
+ "id": "white_discharge_itching",
+ "complaint": "White discharge or itching in the vaginal area",
+ "people_say": ["white discharge", "safed pani", "likoria", "leucorrhoea", "neeche khujli", "private part mein khujli", "ladies problem", "infection down there", "vellai paduthal", "tella batta", "vellapokku", "pandhra pani"],
+ "usual_departments": ["gynecology"],
+ "danger_checks": [
+  {"ask_about": "discharge with severe or sudden lower belly pain, high fever or shivering, or feeling very unwell or faint", "if_yes": "emergency"},
+  {"ask_about": "pregnant, or might be, and has pelvic pain or unusual discharge", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "what has changed: colour, smell (fishy?), texture (curd-like, frothy, green-yellow), amount", "why": "normal discharge is clear or white without a strong smell; changes point to thrush, BV or trichomonas", "changes": "doctor"},
+  {"point": "itching or soreness, and any sores, blisters or lumps", "why": "blisters or sores raise genital herpes or another STI", "changes": "routing"},
+  {"point": "lower belly pain, pain during sex, bleeding between periods or after sex, fever", "why": "suggests pelvic infection, which can need urgent care", "changes": "safety"},
+  {"point": "pregnancy or chance of it; breastfeeding", "why": "changes urgency and which doctor", "changes": "routing"},
+  {"point": "a new partner, or a partner with symptoms", "why": "decides STI testing and whether the partner needs treatment too", "changes": "doctor"},
+  {"point": "diabetes, recent antibiotics, HRT, low immunity; how often it comes back", "why": "known triggers for thrush; more than 4 times a year needs a doctor", "changes": "doctor"},
+  {"point": "perfumed soaps, douching, intimate washes, and anything already applied", "why": "irritants and self-treatment change the picture", "changes": "doctor"},
+  {"point": "age: under 16 or over 60", "why": "these ages should be seen by a doctor", "changes": "doctor"}],
+ "switches": [
+  {"if": "currently pregnant", "then": "pregnancy_issues"},
+  {"if": "mainly burning or frequent urine without discharge", "then": "urology"}],
+ "saved_context_matters": ["diabetes: thrush risk; ask about thirst and passing more urine", "pregnant: route to pregnancy_issues"],
+ "special_groups": {"pregnant": "any symptoms in pregnancy go to the doctor; herpes in pregnancy needs midwife or doctor"},
+ "india_context": "Many women use 'white discharge' for any discharge, normal or not. Ask what has changed rather than accept the label.",
+ "sensitive_notes": "Use her own words; she need not name body parts. Ask about partners only as 'anyone else who might need checking', never assume she is married, that the partner is male, or that she has only one partner. Say answers stay private. If others are nearby, offer yes/no questions or a call back. Do not imply blame or infidelity.",
+ "sources": [
+  {"title": "NHS: Vaginal discharge", "url": "https://www.nhs.uk/conditions/vaginal-discharge/"},
+  {"title": "NHS: Vaginal thrush", "url": "https://www.nhs.uk/conditions/vaginal-thrush/"},
+  {"title": "NHS: Pelvic inflammatory disease", "url": "https://www.nhs.uk/conditions/pelvic-inflammatory-disease-pid/"},
+  {"title": "NHS: Sexually transmitted infections", "url": "https://www.nhs.uk/conditions/sexually-transmitted-infections-stis/"},
+  {"title": "NHS: Genital herpes", "url": "https://www.nhs.uk/conditions/genital-herpes/"},
+  {"title": "NHS: Diabetes", "url": "https://www.nhs.uk/conditions/diabetes/"}]
+}

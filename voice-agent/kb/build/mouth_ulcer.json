@@ -1,0 +1,32 @@
+{
+ "kind": "complaint",
+ "id": "mouth_ulcer",
+ "complaint": "Mouth ulcer",
+ "people_say": ["munh mein chhale", "chhale", "munh pak gaya", "vaai pun", "noti pootalu", "bayi hunnu", "vaayil punnu", "mukhe gha", "tondat fod"],
+ "usual_departments": ["dentistry", "general_medicine"],
+ "danger_checks": [
+  {"ask_about": "sudden swelling of lips, mouth, tongue or throat, or trouble breathing", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "how long: more than 3 weeks", "why": "a non-healing ulcer must be seen, especially in tobacco users", "changes": "safety"},
+  {"point": "one or many; bigger than usual; near the back of the throat; keeps coming back", "why": "unusual ulcers need a doctor", "changes": "doctor"},
+  {"point": "tobacco, gutka, areca nut, smoking, alcohol", "why": "oral cancer risk", "changes": "safety"},
+  {"point": "white or red patches, lump, trouble opening mouth or moving tongue, ear pain, neck lump", "why": "warning signs of oral cancer", "changes": "safety"},
+  {"point": "sharp tooth, dentures, braces, biting", "why": "dental cause", "changes": "routing"},
+  {"point": "ulcers on genitals or skin, painful joints, gut problems", "why": "body-wide conditions", "changes": "routing"},
+  {"point": "child with blisters on hands and feet", "why": "hand, foot and mouth disease", "changes": "routing"},
+  {"point": "new medicines, stress, poor diet", "why": "common triggers", "changes": "doctor"}],
+ "switches": [
+  {"if": "dental cause", "then": "dentistry"},
+  {"if": "ulcers elsewhere or joint pain", "then": "general_medicine"},
+  {"if": "a child", "then": "pediatrics"},
+  {"if": "already diagnosed oral cancer", "then": "oncology"}],
+ "saved_context_matters": ["tobacco user: ulcer over 3 weeks is a priority", "low immunity: many ulcers possible"],
+ "special_groups": {},
+ "india_context": "ICMR STW: a non-healing ulcer in a tobacco chewer or smoker needs evaluation; leukoplakia, erythroplakia and submucous fibrosis are pre-cancerous.",
+ "sensitive_notes": "Ask about tobacco and gutka without judgement.",
+ "sources": [
+  {"title": "NHS: Mouth ulcers", "url": "https://www.nhs.uk/conditions/mouth-ulcers/"},
+  {"title": "NHS: Gum disease", "url": "https://www.nhs.uk/conditions/gum-disease/"},
+  {"title": "ICMR STW: Lip and Oral Cancer", "url": "https://stw.icmr.org.in/pdfs/1726568903_lip_and_oral_cancer.pdf"},
+  {"title": "NHS: Hives", "url": "https://www.nhs.uk/conditions/hives/"}]
+}

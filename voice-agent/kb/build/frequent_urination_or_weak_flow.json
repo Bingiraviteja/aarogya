@@ -1,0 +1,33 @@
+{
+ "kind": "complaint",
+ "id": "frequent_urination_or_weak_flow",
+ "complaint": "Passing urine often, urgently, weak flow or leaking",
+ "people_say": ["baar baar peshab", "bar bar bathroom jana", "peshab ruk ruk ke aana", "dhaar kamzor", "raat ko baar baar uthna", "peshab tapakna", "leak hona", "prostate", "adikkadi moothiram", "maatimaatiki mootram", "pade pade moothra", "idakkide moothram", "baar baar proshrab", "sarkha laghavi"],
+ "usual_departments": ["urology"],
+ "danger_checks": [
+  {"ask_about": "loss of bladder or bowel control with back pain, numbness around the genitals or bottom, or leg weakness", "if_yes": "emergency"},
+  {"ask_about": "very high sugar with vomiting, drowsiness or fast breathing", "if_yes": "emergency"},
+  {"ask_about": "cannot pass urine at all", "if_yes": "same_day"},
+  {"ask_about": "blood in urine (pink, red or brown)", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "which: going often, sudden urge, weak or stop-start flow, straining, leaking with cough or laugh", "why": "separates prostate, bladder and pelvic-floor causes", "changes": "doctor"},
+  {"point": "age and sex", "why": "prostate in older men; pregnancy and childbirth in women", "changes": "routing"},
+  {"point": "burning, fever, back or side pain", "why": "infection or stones", "changes": "routing"},
+  {"point": "thirst, tiredness, weight loss", "why": "diabetes", "changes": "routing"},
+  {"point": "how many times at night", "why": "measures severity", "changes": "doctor"},
+  {"point": "fluid intake through the day", "why": "doctors may ask for a bladder diary", "changes": "doctor"},
+  {"point": "pregnancies, childbirth, menopause", "why": "weaken pelvic floor", "changes": "doctor"}],
+ "switches": [
+  {"if": "known diabetic with thirst", "then": "diabetes_consultation"},
+  {"if": "pregnant", "then": "pregnancy_issues"},
+  {"if": "swelling of feet or face", "then": "nephrology"}],
+ "saved_context_matters": ["diabetes: ask about sugar readings", "known prostate enlargement: ask about inability to pass urine"],
+ "special_groups": {"older_adult": "prostate symptoms are commoner with age"},
+ "india_context": "",
+ "sensitive_notes": "Leaking urine is embarrassing; say it is common and treatable. Ask about it plainly, once.",
+ "sources": [
+  {"title": "NHS: Benign prostate enlargement", "url": "https://www.nhs.uk/conditions/prostate-enlargement/"},
+  {"title": "NHS: Urinary incontinence", "url": "https://www.nhs.uk/conditions/urinary-incontinence/"},
+  {"title": "NHS: Diabetes", "url": "https://www.nhs.uk/conditions/diabetes/"},
+  {"title": "NHS: Back pain", "url": "https://www.nhs.uk/conditions/back-pain/"}]
+}

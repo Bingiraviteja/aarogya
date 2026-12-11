@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "sexual_problem_female",
+ "complaint": "Sexual concern in a woman: pain during sex or low desire",
+ "people_say": ["ladies problem", "private problem", "sex mein dard", "relation mein dard", "intercourse mein jalan", "ichha nahi hoti", "mann nahi karta", "interest nahi hai", "dryness", "pain during sex"],
+ "usual_departments": ["gynecology", "sexology"],
+ "danger_checks": [
+  {"ask_about": "severe pelvic pain, fever or shivering, or feeling very unwell", "if_yes": "emergency"},
+  {"ask_about": "being hurt or forced: offer 112", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "which concern: pain, low desire, dryness", "why": "pain goes to gynecology first", "changes": "routing"},
+  {"point": "since when; always or new; after childbirth or around menopause", "why": "hormone changes after birth and at menopause are common causes", "changes": "doctor"},
+  {"point": "discharge, itching, sores, bleeding after sex or between periods", "why": "points to infection or another cause needing a gynaecologist", "changes": "routing"},
+  {"point": "pelvic pain, deep pain, painful periods", "why": "endometriosis or pelvic infection", "changes": "routing"},
+  {"point": "pregnancy, breastfeeding, hormonal contraception", "why": "can lower desire or cause dryness", "changes": "doctor"},
+  {"point": "stress, low mood, relationship problems", "why": "common causes of low desire", "changes": "routing"},
+  {"point": "medicines such as BP pills or antidepressants; alcohol", "why": "known causes of low desire", "changes": "doctor"}],
+ "switches": [
+  {"if": "discharge, sores or bleeding", "then": "gynecology"},
+  {"if": "mainly relationship or mood", "then": "psychology"}],
+ "saved_context_matters": ["menopause or recent delivery: likely factor", "on antidepressants or BP medicines: record only"],
+ "special_groups": {},
+ "india_context": "",
+ "sensitive_notes": "She may only say 'ladies problem'; that is enough. Do not assume she is married or that her partner is a man. Do not ask why or probe relationships. If she says she is hurt or forced, do not ask for details; offer 112 and help. If family may be nearby, offer yes/no questions or a call back. Say answers stay private.",
+ "sources": [
+  {"title": "NHS: Loss of libido", "url": "https://www.nhs.uk/conditions/loss-of-libido/"},
+  {"title": "NHS: Pelvic inflammatory disease", "url": "https://www.nhs.uk/conditions/pelvic-inflammatory-disease-pid/"},
+  {"title": "NHS: Vaginal discharge", "url": "https://www.nhs.uk/conditions/vaginal-discharge/"},
+  {"title": "NHS: Menopause symptoms", "url": "https://www.nhs.uk/conditions/menopause/symptoms/"},
+  {"title": "NHS: Period pain", "url": "https://www.nhs.uk/conditions/period-pain/"}]
+}

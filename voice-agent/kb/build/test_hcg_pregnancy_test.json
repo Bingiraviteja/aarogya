@@ -1,0 +1,46 @@
+{
+ "kind": "test",
+ "id": "hcg_pregnancy_test",
+ "test": "Pregnancy test (urine or blood beta-hCG)",
+ "people_say": [
+  "pregnancy test",
+  "UPT",
+  "beta hCG",
+  "kit test",
+  "do line aayi",
+  "good news test"
+ ],
+ "what_it_measures": "A hormone (hCG) that the body makes in pregnancy, in urine or blood.",
+ "how_to_read": "Urine kit: positive or negative; testing before a missed period often gives a false negative, first-morning urine is best. Blood beta-hCG in mIU/mL: below 5 is non-pregnant; in early pregnancy it roughly doubles every 48 hours, and a doctor compares values over days.",
+ "what_moves_it": "Testing too early; reading a kit outside its stated time.",
+ "which_doctor": [
+  "pregnancy_issues",
+  "gynecology"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "belly pain on one side, bleeding, or fainting with a positive test",
+   "why": "these need same-day care"
+  },
+  {
+   "point": "date of last period",
+   "why": "decides if a negative is too early and what hCG level fits"
+  },
+  {
+   "point": "repeat beta-hCG values and dates",
+   "why": "the rise over days matters more than one value"
+  }
+ ],
+ "never_say": "Never confirm or rule out a pregnancy or a miscarriage from a number; the doctor does that.",
+ "sources": [
+  {
+   "title": "MedlinePlus: HCG blood test - quantitative",
+   "url": "https://medlineplus.gov/ency/article/003510.htm"
+  },
+  {
+   "title": "MedlinePlus: Pregnancy test",
+   "url": "https://medlineplus.gov/ency/article/003432.htm"
+  }
+ ]
+}

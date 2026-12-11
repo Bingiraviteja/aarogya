@@ -1,0 +1,43 @@
+{
+ "kind": "test",
+ "id": "vitamin_b12",
+ "test": "Vitamin B12",
+ "people_say": [
+  "B12",
+  "vitamin B12",
+  "cobalamin"
+ ],
+ "what_it_measures": "How much vitamin B12 is in the blood; B12 keeps nerves and blood cells healthy.",
+ "how_to_read": "pg/mL. Usual 299-1054 pg/mL; below about 299 can be a sign of deficiency. Labs use different ranges; a doctor may order more tests to confirm. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Not eating animal foods (meat, eggs, dairy), gut absorption problems, and medicines such as metformin and acid-reducing tablets can affect it; liver disease can raise it.",
+ "which_doctor": [
+  "general_medicine",
+  "neurology"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "vegetarian or vegan diet",
+   "why": "not eating animal foods is a known reason for low B12"
+  },
+  {
+   "point": "on metformin or long-term acid tablets",
+   "why": "these affect B12 results; matters for the doctor's picture"
+  },
+  {
+   "point": "tingling or numbness in hands or feet, memory problems",
+   "why": "nerve symptoms may route to neurology"
+  }
+ ],
+ "never_say": "Never suggest B12 injections or tablets or a dose.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Vitamin B12 level",
+   "url": "https://medlineplus.gov/ency/article/003705.htm"
+  },
+  {
+   "title": "MedlinePlus: Vitamin B Test",
+   "url": "https://medlineplus.gov/lab-tests/vitamin-b-test/"
+  }
+ ]
+}

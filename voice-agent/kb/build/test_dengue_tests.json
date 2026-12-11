@@ -1,0 +1,51 @@
+{
+ "kind": "test",
+ "id": "dengue_tests",
+ "test": "Dengue tests (NS1 antigen, IgM, IgG)",
+ "people_say": [
+  "dengue test",
+  "NS1",
+  "dengue NS1",
+  "IgM",
+  "dengue card test",
+  "platelet count",
+  "platelets girna"
+ ],
+ "what_it_measures": "NS1 looks for a part of the dengue virus early in the fever; IgM looks for the body's fresh antibodies a few days later.",
+ "how_to_read": "Positive or negative. NCVBDC: NS1 for samples on fever days 1-5, IgM after day 5. A negative NS1 or early IgM does not rule out dengue. Quick card (rapid) tests are not recommended by the national programme because of false positives. Doctors follow platelets and haematocrit (on the CBC) repeatedly; in the critical phase platelets may be checked every 6-8 hours.",
+ "what_moves_it": "Day of fever when tested; IgM can cross-react with other similar viruses.",
+ "which_doctor": [
+  "general_medicine",
+  "pediatrics"
+ ],
+ "urgent_if": "Same day if any warning sign: belly pain, repeated vomiting, bleeding from gums or nose, drowsiness or restlessness, or a report showing haematocrit rising while platelets fall. Platelets alone do not predict bleeding well.",
+ "useful_questions": [
+  {
+   "point": "which day of fever the sample was taken",
+   "why": "decides whether a negative NS1 or IgM means anything"
+  },
+  {
+   "point": "warning signs now: belly pain, vomiting, bleeding, drowsiness, less urine",
+   "why": "any yes needs same-day care"
+  },
+  {
+   "point": "platelet and haematocrit values over the last days",
+   "why": "the trend matters more than one count"
+  },
+  {
+   "point": "a child, pregnant woman, older adult, or with diabetes or high BP",
+   "why": "higher-risk groups need closer watching"
+  }
+ ],
+ "never_say": "Never say 'you have dengue' or 'you don't'; never say platelets need transfusion, and never reassure on a platelet number alone.",
+ "sources": [
+  {
+   "title": "NCVBDC: National Guidelines for Clinical Management of Dengue Fever 2023",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/National Guidelines for Clinical Management of Dengue Fever 2023.pdf"
+  },
+  {
+   "title": "CDC: Dengue diagnosis and testing",
+   "url": "https://www.cdc.gov/dengue/hcp/diagnosis-testing/index.html"
+  }
+ ]
+}

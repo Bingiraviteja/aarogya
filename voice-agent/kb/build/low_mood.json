@@ -1,0 +1,32 @@
+{
+ "kind": "complaint",
+ "id": "low_mood",
+ "complaint": "Feeling low, sad or empty",
+ "people_say": ["mann nahi lagta", "udaas", "dil nahi lagta", "kuch accha nahi lagta", "depression", "mood off", "low feel ho raha", "mann bhari", "manasu sari illa", "manasu baagaledu", "manassu sariyilla", "mon kharap", "mann lagat nahi", "thak gaya hoon sab se"],
+ "usual_departments": ["psychology", "psychiatry"],
+ "danger_checks": [
+  {"ask_about": "any thought of ending their life or harming themselves (use mental_health_response: Tele-MANAS 14416; 112 if in immediate danger)", "if_yes": "emergency"},
+  {"ask_about": "has already harmed themselves or taken an overdose or poison", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "any thoughts of self-harm or that life is not worth living", "why": "suicide risk is assessed in every person with low mood", "changes": "safety"},
+  {"point": "how long, and most of the day nearly every day", "why": "2 weeks or more is the line doctors use", "changes": "routing"},
+  {"point": "loss of interest or enjoyment, energy, sleep, appetite, concentration", "why": "core and additional symptoms set severity", "changes": "doctor"},
+  {"point": "how much it affects work, home, studies", "why": "severe impairment points to psychiatry", "changes": "routing"},
+  {"point": "what is going on: loss, grief, stress, relationship, money", "why": "doctor separates grief and adjustment from depression", "changes": "doctor"},
+  {"point": "alcohol or other substances", "why": "common alongside low mood and changes care", "changes": "routing"},
+  {"point": "thyroid, diabetes, stroke, epilepsy, cancer, heart disease; medicines like steroids or some HIV and TB drugs", "why": "medical causes and medicines can cause low mood", "changes": "doctor"},
+  {"point": "past episodes, or spells of very high energy and little sleep", "why": "doctor rules out bipolar disorder", "changes": "routing"},
+  {"point": "who they can lean on: family, friends", "why": "support shapes the plan", "changes": "doctor"}],
+ "switches": [
+  {"if": "wants medicines, or cannot function, not sleeping for days, hearing voices", "then": "psychiatry"},
+  {"if": "wants someone to talk to or counselling", "then": "psychology"}],
+ "saved_context_matters": ["pregnant or recently delivered: a special group for the doctor", "thyroid disease or diabetes: possible contributor", "older adult: doctor considers medical causes more"],
+ "special_groups": {"pregnant": "pregnancy and lactation are special groups in ICMR STW; flag it", "older_adult": "flag for the doctor; medicine choices differ"},
+ "india_context": "Tele-MANAS 14416 is the Government of India's free, 24x7 mental health line; callers choose their language and are routed to their state's cell. ICMR STW asks the doctor to assess family and friend support and to rule out thyroid and other medical causes.",
+ "sensitive_notes": "Many people describe low mood as body aches, weakness or 'tension'; accept their words, do not label them 'depressed'. Fear of being called 'pagal' is real: say this is common and treatable. Ask about self-harm calmly and directly; it is a routine question. If family may be listening, offer short yes/no questions or a call back.",
+ "sources": [
+  {"title": "NHS: Depression in adults: symptoms", "url": "https://www.nhs.uk/mental-health/conditions/depression-in-adults/symptoms/"},
+  {"title": "ICMR STW: Depression", "url": "https://stw.icmr.org.in/pdfs/1725952332_psychiatry_depression.pdf"},
+  {"title": "PIB (MoHFW): Tele-MANAS launch, toll-free 14416", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1866498"},
+  {"title": "JIPMER: Tele MANAS public information (MoHFW/NHM)", "url": "https://jipmer.edu.in/Tele-MANAS"}]
+}

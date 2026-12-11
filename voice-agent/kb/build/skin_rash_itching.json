@@ -1,0 +1,34 @@
+{
+ "kind": "complaint",
+ "id": "skin_rash_itching",
+ "complaint": "Skin rash or itching",
+ "people_say": ["khujli", "kharish", "daad", "daane", "laal chakte", "skin allergy", "pitti", "fungal", "ringworm", "arippu", "dhurada", "turike", "chorichil", "chulkani", "khaaj"],
+ "usual_departments": ["dermatology"],
+ "danger_checks": [
+  {"ask_about": "swelling of lips, mouth, tongue or throat, tight throat, or trouble breathing or swallowing", "if_yes": "emergency"},
+  {"ask_about": "suddenly confused, drowsy or faint with a rash", "if_yes": "emergency"},
+  {"ask_about": "rash with high temperature and feeling unwell, or spreading fast", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "where on the body, since when, spreading", "why": "pattern and pace guide the doctor", "changes": "doctor"},
+  {"point": "what it looks like: ring with scaly edge, wheals that come and go within a day, small itchy bumps in finger webs, wrists, waist, blisters", "why": "separates ringworm, hives, scabies and others", "changes": "doctor"},
+  {"point": "itch worse at night; family members itching too", "why": "points to scabies", "changes": "doctor"},
+  {"point": "new medicine, food, soap, cosmetic, plant, insect bite, cold or heat", "why": "possible triggers", "changes": "doctor"},
+  {"point": "creams already used, especially steroid creams bought from a chemist", "why": "steroid creams make fungal infection harder to treat", "changes": "doctor"},
+  {"point": "pregnant", "why": "itching in pregnancy should be checked by a midwife or doctor", "changes": "routing"},
+  {"point": "itch all over without a rash; diabetes, thyroid, liver or kidney disease", "why": "body-wide causes", "changes": "routing"}],
+ "switches": [
+  {"if": "only the scalp or hair", "then": "hair_and_scalp_care"},
+  {"if": "pregnant", "then": "pregnancy_issues"},
+  {"if": "a child", "then": "pediatrics"},
+  {"if": "rash on the genitals", "then": "urology", "note": "women go to gynecology"}],
+ "saved_context_matters": ["diabetes: ICMR STW asks about it with nail fungus", "low immunity: crusted scabies risk"],
+ "special_groups": {"pregnant": "itching in pregnancy can be cholestasis of pregnancy"},
+ "india_context": "ICMR STW: never use OTC steroid creams for fungal rash; don't share towels; ask if family members are affected. Scabies spreads in families and hostels.",
+ "sensitive_notes": "If the rash is in the groin, breasts or buttocks, let the person say 'private area'; do not make them describe it in detail.",
+ "sources": [
+  {"title": "NHS: Itchy skin", "url": "https://www.nhs.uk/conditions/itchy-skin/"},
+  {"title": "NHS: Hives", "url": "https://www.nhs.uk/conditions/hives/"},
+  {"title": "ICMR STW: Dermatophytoses", "url": "https://stw.icmr.org.in/pdfs/1725967367_dermatophytoses.pdf"},
+  {"title": "ICMR STW: Scabies", "url": "https://stw.icmr.org.in/pdfs/1725967365_scabies.pdf"},
+  {"title": "ICMR STW: Urticaria and Angioedema", "url": "https://stw.icmr.org.in/pdfs/1725967365_urticaria_and_angioedema.pdf"}]
+}

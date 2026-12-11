@@ -1,0 +1,59 @@
+{
+ "kind": "test",
+ "id": "fasting_and_pp_sugar",
+ "test": "Fasting and post-meal (PP) blood sugar",
+ "people_say": [
+  "sugar fasting",
+  "fasting sugar",
+  "khali pet sugar",
+  "PP sugar",
+  "khana khane ke baad sugar",
+  "random sugar",
+  "RBS",
+  "FBS",
+  "PPBS",
+  "sugar test"
+ ],
+ "what_it_measures": "How much sugar is in the blood at that moment, either after an overnight fast or about two hours after eating or a sugar drink.",
+ "how_to_read": "mg/dL. Fasting (8+ hours, water only): 70-99 normal, 100-125 prediabetes range, 126 or more diabetes range (needs confirming on a repeat). 2 hours after 75 g glucose: below 140 normal, 140-199 prediabetes range, 200 or more diabetes range. Random: 200 or more is in the diabetes range. A post-meal value after an ordinary meal is not the same as the 75 g test. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Steroids and some other medicines, stress from serious illness, surgery or injury can raise it. In diabetics, skipped meals after medicine or extra exercise can lower it.",
+ "which_doctor": [
+  "diabetes_consultation",
+  "endocrinology",
+  "general_medicine"
+ ],
+ "urgent_if": "Below about 70 mg/dL (4 mmol/L) is a hypo by NHS definition; with confusion, fainting, fits or not responding normally it is an emergency.",
+ "useful_questions": [
+  {
+   "point": "whether it was truly fasting, and how long after which meal the PP sample was taken",
+   "why": "timing decides which cut-offs apply"
+  },
+  {
+   "point": "known diabetic, on tablets or insulin",
+   "why": "routes to diabetes_consultation; low values matter more on these medicines"
+  },
+  {
+   "point": "symptoms now: shakiness, sweating, confusion, or great thirst and passing urine often",
+   "why": "symptoms with a very low or very high value need care soon"
+  }
+ ],
+ "never_say": "Never call one high reading 'diabetes'; a doctor confirms with repeat testing. Never advise changing medicine doses.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Blood sugar test (encyclopedia)",
+   "url": "https://medlineplus.gov/ency/article/003482.htm"
+  },
+  {
+   "title": "MedlinePlus: Glucose tolerance test - non-pregnant",
+   "url": "https://medlineplus.gov/ency/article/003466.htm"
+  },
+  {
+   "title": "MedlinePlus: Blood Glucose Test",
+   "url": "https://medlineplus.gov/lab-tests/blood-glucose-test/"
+  },
+  {
+   "title": "NHS: Low blood sugar (hypoglycaemia)",
+   "url": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/"
+  }
+ ]
+}

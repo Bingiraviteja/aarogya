@@ -1,0 +1,96 @@
+{
+ "kind": "complaint",
+ "id": "numbness_tingling",
+ "complaint": "Numbness or tingling",
+ "people_say": [
+  "sunn hona",
+  "jhunjhuni",
+  "haath pair sunn",
+  "timmirlu",
+  "kai tharippu",
+  "jhinjhin kora",
+  "mungya yene",
+  "pins and needles"
+ ],
+ "usual_departments": [
+  "neurology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "sudden numbness or weakness on one side, face drooping, slurred speech, confusion, loss of balance or vision",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "sudden or gradual onset",
+   "why": "sudden onset may be a stroke",
+   "changes": "safety"
+  },
+  {
+   "point": "where: one side of the body, or both hands and feet",
+   "why": "both feet and hands suggests nerve damage such as from diabetes",
+   "changes": "routing"
+  },
+  {
+   "point": "constant or coming back, or only after sitting or sleeping on a limb",
+   "why": "brief pressure-related tingling is harmless",
+   "changes": "doctor"
+  },
+  {
+   "point": "weakness or loss of grip",
+   "why": "makes it more serious",
+   "changes": "safety"
+  },
+  {
+   "point": "diabetes and sugar control",
+   "why": "diabetic nerve damage is common",
+   "changes": "routing"
+  },
+  {
+   "point": "back or neck pain travelling down a limb",
+   "why": "trapped nerve or sciatica; orthopedics",
+   "changes": "routing"
+  },
+  {
+   "point": "fast breathing with anxiety, or fingers changing colour in cold",
+   "why": "hyperventilation or Raynaud's",
+   "changes": "doctor"
+  },
+  {
+   "point": "alcohol, diet, medicines (chemotherapy, seizure, HIV medicines)",
+   "why": "known causes of long-lasting tingling",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "pain from back or neck down the limb",
+   "then": "orthopedics"
+  },
+  {
+   "if": "diabetic with tingling feet",
+   "then": "diabetes_consultation"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: ask about foot wounds"
+ ],
+ "special_groups": {},
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Pins and needles",
+   "url": "https://www.nhs.uk/conditions/pins-and-needles/"
+  },
+  {
+   "title": "ICMR STW: Stroke",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952342_neurology_stroke.pdf"
+  },
+  {
+   "title": "ICMR STW: Diabetic foot",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567742_diabetic_foot.pdf"
+  }
+ ]
+}

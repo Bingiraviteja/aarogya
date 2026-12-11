@@ -1,0 +1,46 @@
+{
+ "kind": "test",
+ "id": "hba1c",
+ "test": "HbA1c",
+ "people_say": [
+  "three-month sugar",
+  "teen mahine wali sugar",
+  "HbA1c",
+  "A1c",
+  "glycated haemoglobin",
+  "average sugar"
+ ],
+ "what_it_measures": "The average blood sugar over the last two to three months.",
+ "how_to_read": "Shown in %. Usual: below 5.7% normal, 5.7-6.4% prediabetes range, 6.5% or more diabetes range. A high result is usually confirmed with another test. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Anaemia and other red-cell disorders, kidney failure, liver disease, pregnancy and some medicines can make it unreliable. Not used for gestational or type 1 diabetes.",
+ "which_doctor": [
+  "diabetes_consultation",
+  "endocrinology"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "already known diabetic and on treatment, or first time seeing a high value",
+   "why": "known diabetic goes to diabetes_consultation for follow-up; a first high value needs a doctor to confirm"
+  },
+  {
+   "point": "previous HbA1c value and date",
+   "why": "the trend over months matters more than one number"
+  },
+  {
+   "point": "anaemia, kidney or liver problems, or pregnancy",
+   "why": "these make HbA1c unreliable, so the doctor may rely on other sugar tests"
+  }
+ ],
+ "never_say": "Never say the person has or does not have diabetes from this number; only a doctor diagnoses, often after a repeat test.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Hemoglobin A1C (HbA1c) Test",
+   "url": "https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/"
+  },
+  {
+   "title": "MedlinePlus: Glucose tolerance test - non-pregnant",
+   "url": "https://medlineplus.gov/ency/article/003466.htm"
+  }
+ ]
+}

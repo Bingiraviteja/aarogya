@@ -1,0 +1,34 @@
+{
+ "kind": "complaint",
+ "id": "child_rash",
+ "complaint": "Rash in a child",
+ "people_say": ["daane nikal aaye", "lal daane", "khujli", "phunsi", "chhale", "chhoti mata", "khasra", "ammai", "ammavaru", "haam", "jol bosonto", "kanjanya", "govar"],
+ "usual_departments": ["pediatrics"],
+ "danger_checks": [
+  {"ask_about": "rash like small bruises or bleeding spots that does not fade when a glass is pressed on it", "if_yes": "emergency"},
+  {"ask_about": "rash with stiff neck, bothered by light, confusion, or not responding as usual", "if_yes": "emergency"},
+  {"ask_about": "swelling of lips, mouth, tongue or throat, or trouble breathing or swallowing", "if_yes": "emergency"},
+  {"ask_about": "pale, blue, grey or blotchy skin, or fast or difficult breathing", "if_yes": "emergency"},
+  {"ask_about": "cold-like illness, white spots inside the mouth, rash starting on the face (measles-like)", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "child's age and whether there is fever", "why": "rash with fever in a young child is triaged by fever rules", "changes": "safety"},
+  {"point": "how unwell: feeding, alertness", "why": "a sick-looking child needs urgent care", "changes": "safety"},
+  {"point": "what it looks like: spots, blisters, rings with scaly edge, raised wheals that come and go, bruise-like", "why": "separates chickenpox, ringworm, hives, scabies and serious rashes", "changes": "doctor"},
+  {"point": "itch worse at night; others at home itching", "why": "suggests scabies", "changes": "doctor"},
+  {"point": "new food, medicine, insect bite, soap", "why": "possible triggers for hives", "changes": "doctor"},
+  {"point": "since when; spreading", "why": "pace helps the doctor", "changes": "doctor"},
+  {"point": "measles vaccination", "why": "unvaccinated child with fever and rash raises measles", "changes": "doctor"},
+  {"point": "creams applied, especially steroid creams from a chemist", "why": "can mask or worsen fungal rash", "changes": "doctor"}],
+ "switches": [
+  {"if": "only the scalp or hair", "then": "hair_and_scalp_care"}],
+ "saved_context_matters": ["eczema or allergy history: note for the doctor", "low immunity or long steroid cream use: crusted scabies risk"],
+ "special_groups": {"child": "under 3 months with 38C or more is an emergency"},
+ "india_context": "ICMR STW: red rash with fever suggests measles, rubella or dengue; itchy blisters suggest chickenpox. Scabies clusters in schools and hostels and affects family members; OTC steroid creams are a common problem.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Rashes in babies and children", "url": "https://www.nhs.uk/conditions/rashes-babies-and-children/"},
+  {"title": "NHS: Hives", "url": "https://www.nhs.uk/conditions/hives/"},
+  {"title": "ICMR STW: Fever in Children", "url": "https://stw.icmr.org.in/pdfs/1725952338_paediatrics_fever_in_children.pdf"},
+  {"title": "ICMR STW: Scabies", "url": "https://stw.icmr.org.in/pdfs/1725967365_scabies.pdf"},
+  {"title": "ICMR STW: Dermatophytoses", "url": "https://stw.icmr.org.in/pdfs/1725967367_dermatophytoses.pdf"}]
+}

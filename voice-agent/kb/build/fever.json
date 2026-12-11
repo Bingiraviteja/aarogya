@@ -1,0 +1,140 @@
+{
+ "kind": "complaint",
+ "id": "fever",
+ "complaint": "Fever in an adult",
+ "people_say": [
+  "bukhar",
+  "jwar",
+  "temperature hai",
+  "kaichal",
+  "jwaram",
+  "jwara",
+  "pani",
+  "jor",
+  "taap",
+  "body hot"
+ ],
+ "usual_departments": [
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "very high temperature with a stiff neck, bright light hurting the eyes, or a rash that does not fade when pressed",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "confusion, drowsiness or not responding as usual",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "severe difficulty breathing or lips turning blue or grey",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "fever being treated at home that is not improving or is getting worse",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "since how many days, and whether it is continuous or comes with chills and shivering",
+   "why": "fever over 2 weeks raises TB under NTEP; chills daily or on alternate days are how malaria is suspected",
+   "changes": "routing"
+  },
+  {
+   "point": "highest measured temperature, if checked",
+   "why": "very high or not coming down is what makes fever more serious",
+   "changes": "safety"
+  },
+  {
+   "point": "other symptoms: cough or sore throat, burning urine, loose motions, rash, swollen glands",
+   "why": "points the doctor to a chest, urine or gut source and can change department",
+   "changes": "routing"
+  },
+  {
+   "point": "headache, pain behind the eyes, body and joint pain, or rash",
+   "why": "typical dengue picture; needs the tropical-fever questions",
+   "changes": "routing"
+  },
+  {
+   "point": "drinking enough and passing urine normally",
+   "why": "dehydration makes a fever urgent",
+   "changes": "safety"
+  },
+  {
+   "point": "long-term conditions or weak immunity (diabetes, chemotherapy)",
+   "why": "these lower the threshold to be seen soon",
+   "changes": "safety"
+  },
+  {
+   "point": "recent travel, or others at home or nearby with fever",
+   "why": "malaria is suspected after visiting an endemic area; clusters suggest an outbreak",
+   "changes": "doctor"
+  },
+  {
+   "point": "medicines already taken for the fever",
+   "why": "record only; the doctor needs it, especially if dengue is possible",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "fever with chills, or body ache with eye pain or rash, or local dengue/malaria cases",
+   "then": "general_medicine",
+   "note": "use the fever_india_tropical guide"
+  },
+  {
+   "if": "cough for more than 3 weeks",
+   "then": "pulmonology"
+  },
+  {
+   "if": "burning urine with fever or flank pain",
+   "then": "urology"
+  },
+  {
+   "if": "child under 14",
+   "then": "pediatrics"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes or on chemotherapy: ask early how unwell they feel and whether fluids are staying down",
+  "pregnancy: route to pregnancy_issues"
+ ],
+ "special_groups": {},
+ "india_context": "Dengue, malaria and typhoid occur widely in India; ask where they live and about mosquitoes, outside food and water. Many people take paracetamol or other tablets before calling; record what was taken.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: High temperature (fever) in adults",
+   "url": "https://www.nhs.uk/conditions/fever-in-adults/"
+  },
+  {
+   "title": "NHS: Headaches",
+   "url": "https://www.nhs.uk/conditions/headaches/"
+  },
+  {
+   "title": "NHS: Diarrhoea and vomiting",
+   "url": "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/"
+  },
+  {
+   "title": "NHS: Common cold",
+   "url": "https://www.nhs.uk/conditions/common-cold/"
+  },
+  {
+   "title": "NCVBDC/NIMR: Guidelines for diagnosis and treatment of malaria in India",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/Guidelines-Diagnosis-Treatment-Mal-2009.pdf"
+  },
+  {
+   "title": "NCVBDC: Malaria training module for MPHW 2025",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/Malaria-Training-Module-MPHW-2025.pdf"
+  },
+  {
+   "title": "ICMR STW Vol II: Pulmonary and extrapulmonary TB",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1733131854_icmr_stw_ptb_eptb.pdf"
+  }
+ ]
+}

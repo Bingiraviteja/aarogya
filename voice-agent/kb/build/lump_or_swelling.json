@@ -1,0 +1,113 @@
+{
+ "kind": "complaint",
+ "id": "lump_or_swelling",
+ "complaint": "Lump or swelling",
+ "people_say": [
+  "gaanth",
+  "gilti",
+  "sujan",
+  "katti",
+  "gadda",
+  "gaddhe",
+  "muzha",
+  "dela",
+  "gaath",
+  "lump"
+ ],
+ "usual_departments": [
+  "general_surgery"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "lump with difficulty swallowing or breathing",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "painful red lump with high temperature",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "where: neck, armpit, groin, breast, testicle, front of neck, around the anus, skin",
+   "why": "location decides department",
+   "changes": "routing"
+  },
+  {
+   "point": "since when, and is it growing",
+   "why": "over 2 weeks or growing needs a doctor",
+   "changes": "doctor"
+  },
+  {
+   "point": "painful, red or hot",
+   "why": "infection or abscess",
+   "changes": "safety"
+  },
+  {
+   "point": "hard and fixed or soft and moving",
+   "why": "hard fixed lumps need checking",
+   "changes": "doctor"
+  },
+  {
+   "point": "fever, night sweats, weight loss, cough",
+   "why": "lymph node TB or other serious causes",
+   "changes": "safety"
+  },
+  {
+   "point": "recent sore throat or infection",
+   "why": "glands swell with infection and settle in 1 to 2 weeks",
+   "changes": "doctor"
+  },
+  {
+   "point": "past TB or contact with TB",
+   "why": "ICMR reasons to suspect lymph node TB",
+   "changes": "doctor"
+  },
+  {
+   "point": "came back after removal",
+   "why": "needs review",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "breast lump",
+   "then": "gynecology"
+  },
+  {
+   "if": "front of the neck",
+   "then": "endocrinology"
+  },
+  {
+   "if": "testicle",
+   "then": "urology"
+  },
+  {
+   "if": "known cancer",
+   "then": "oncology"
+  },
+  {
+   "if": "around the anus",
+   "then": "general_surgery",
+   "note": "use piles guide"
+  }
+ ],
+ "saved_context_matters": [],
+ "special_groups": {},
+ "india_context": "ICMR lists neck, armpit or groin swelling, with or without fever, weight loss or night sweats, as a reason to suspect lymph node TB.",
+ "sensitive_notes": "Breast and testicle lumps: ask gently and matter-of-factly.",
+ "sources": [
+  {
+   "title": "NHS: Lumps",
+   "url": "https://www.nhs.uk/conditions/lumps/"
+  },
+  {
+   "title": "NHS: Swollen glands",
+   "url": "https://www.nhs.uk/conditions/swollen-glands/"
+  },
+  {
+   "title": "ICMR STW Vol II: Pulmonary and extrapulmonary TB",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1733131854_icmr_stw_ptb_eptb.pdf"
+  }
+ ]
+}

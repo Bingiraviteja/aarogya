@@ -1,0 +1,68 @@
+{
+ "kind": "test",
+ "id": "cbc",
+ "test": "Complete blood count (CBC / CBP / haemogram)",
+ "people_say": [
+  "CBC",
+  "CBP",
+  "haemogram",
+  "blood count",
+  "khoon ki jaanch",
+  "HB",
+  "haemoglobin",
+  "khoon ki kami",
+  "TLC",
+  "WBC count",
+  "platelet count",
+  "platelets"
+ ],
+ "what_it_measures": "Counts the cells in the blood: haemoglobin (carries oxygen), white cells (fight infection) and platelets (stop bleeding).",
+ "how_to_read": "Haemoglobin g/dL: men about 13.8-17.2, women about 12.1-15.1; low suggests anaemia. WBC/TLC: about 4,500-11,000 per µL. Platelets: 1.5-4 lakh per µL (150,000-400,000); below 1.5 lakh is low. Ranges differ by lab, age and sex. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Dehydration, menstruation, altitude, smoking and medicines shift haemoglobin. Smoking, stress, pregnancy and some medicines raise WBC; chemotherapy lowers it. Viral infections such as dengue lower platelets.",
+ "which_doctor": [
+  "general_medicine",
+  "lab_report_analysis"
+ ],
+ "urgent_if": "Platelets below 50,000/µL (0.5 lakh): bleeding risk high, see a doctor promptly. Below 20,000/µL (0.2 lakh): spontaneous bleeding can occur, contact a doctor right away; bleeding that will not stop is an emergency.",
+ "useful_questions": [
+  {
+   "point": "fever now, and for how many days",
+   "why": "low platelets or WBC with fever points to infection like dengue; day of fever changes urgency"
+  },
+  {
+   "point": "any bleeding: gums, nose, red spots on skin, black stools, very heavy periods",
+   "why": "bleeding with low platelets needs same-day care"
+  },
+  {
+   "point": "tiredness, breathlessness, heavy periods (for low haemoglobin)",
+   "why": "helps the doctor judge anaemia; heavy periods may route to gynecology"
+  },
+  {
+   "point": "previous CBC values",
+   "why": "a falling trend matters more than a single value"
+  }
+ ],
+ "never_say": "Never say 'you have dengue', 'leukaemia' or 'anaemia' from the count; never tell the person platelets need transfusion.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Complete Blood Count (CBC)",
+   "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+  },
+  {
+   "title": "MedlinePlus: Hemoglobin (encyclopedia)",
+   "url": "https://medlineplus.gov/ency/article/003645.htm"
+  },
+  {
+   "title": "MedlinePlus: WBC count",
+   "url": "https://medlineplus.gov/ency/article/003643.htm"
+  },
+  {
+   "title": "MedlinePlus: Platelet count",
+   "url": "https://medlineplus.gov/ency/article/003647.htm"
+  },
+  {
+   "title": "Testing.com: Platelet Count",
+   "url": "https://www.testing.com/tests/platelet-count/"
+  }
+ ]
+}

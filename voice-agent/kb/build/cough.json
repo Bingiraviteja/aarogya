@@ -1,0 +1,125 @@
+{
+ "kind": "complaint",
+ "id": "cough",
+ "complaint": "Cough",
+ "people_say": [
+  "khansi",
+  "sukhi khansi",
+  "balgam wali khansi",
+  "khokla",
+  "kashi",
+  "irumal",
+  "daggu",
+  "kemmu",
+  "chuma",
+  "dry cough",
+  "chest congestion"
+ ],
+ "usual_departments": [
+  "general_medicine",
+  "pulmonology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "severe difficulty breathing, gasping, or lips turning blue or grey",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "coughing up blood",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "chest pain, or cough that is very bad or getting worse quickly",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "how long the cough has lasted",
+   "why": "over 2 weeks means presumptive TB under NTEP; over 3 weeks moves it to pulmonology",
+   "changes": "routing"
+  },
+  {
+   "point": "dry or with phlegm, its colour, and any blood",
+   "why": "blood needs urgent review; coloured phlegm with fever points to chest infection",
+   "changes": "safety"
+  },
+  {
+   "point": "fever, breathlessness, or chest pain on breathing in",
+   "why": "signs of a lower chest infection that needs examination",
+   "changes": "safety"
+  },
+  {
+   "point": "wheeze, or known asthma or COPD",
+   "why": "routes to pulmonology",
+   "changes": "routing"
+  },
+  {
+   "point": "runny nose, sore throat, cold symptoms",
+   "why": "most coughs follow a cold and stay with general medicine",
+   "changes": "routing"
+  },
+  {
+   "point": "heartburn or sour taste, allergies, smoking",
+   "why": "common non-infective causes the doctor will consider",
+   "changes": "doctor"
+  },
+  {
+   "point": "weight loss, night sweats, or someone at home with TB",
+   "why": "TB features; use the long cough guide",
+   "changes": "routing"
+  },
+  {
+   "point": "weak immunity, e.g. diabetes or chemotherapy",
+   "why": "lower threshold to be seen",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "cough over 2 weeks, or weight loss, night sweats, TB contact",
+   "then": "pulmonology",
+   "note": "use long_cough_tb_screen"
+  },
+  {
+   "if": "wheezing or known asthma",
+   "then": "pulmonology"
+  },
+  {
+   "if": "child under 14",
+   "then": "pediatrics"
+  },
+  {
+   "if": "breathlessness is the main problem",
+   "then": "pulmonology",
+   "note": "use breathlessness guide"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes or weak immunity: ask about fever and breathlessness early",
+  "known asthma or COPD: ask if inhaler use has increased (record only)"
+ ],
+ "special_groups": {
+  "child": "use pediatrics; difficulty breathing in a child is an emergency"
+ },
+ "india_context": "TB is common in India; NTEP treats any cough over 2 weeks as presumptive TB needing a sputum test.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Cough",
+   "url": "https://www.nhs.uk/conditions/cough/"
+  },
+  {
+   "title": "ICMR STW: Acute respiratory infections",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725963734_pulmonology_acute_respiratory_infections.pdf"
+  },
+  {
+   "title": "NTEP: presumptive pulmonary TB and diagnostic algorithm",
+   "url": "https://ntep.in/node/1743"
+  },
+  {
+   "title": "NHS: Shortness of breath",
+   "url": "https://www.nhs.uk/conditions/shortness-of-breath/"
+  }
+ ]
+}

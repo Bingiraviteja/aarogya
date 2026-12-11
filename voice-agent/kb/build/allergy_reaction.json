@@ -1,0 +1,115 @@
+{
+ "kind": "complaint",
+ "id": "allergy_reaction",
+ "complaint": "Allergic reaction (rash, itching, swelling)",
+ "people_say": [
+  "allergy",
+  "khujli",
+  "pitti",
+  "chakatte",
+  "arippu",
+  "dadurlu",
+  "turike",
+  "chorichil",
+  "chulkani",
+  "khaj",
+  "rashes"
+ ],
+ "usual_departments": [
+  "dermatology",
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "swelling of lips, mouth, tongue or throat, or trouble swallowing",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "breathing very fast, wheezing, or struggling to breathe",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "pale, blue or grey skin or lips, sudden confusion, dizziness, or fainting",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "how fast it came on: minutes or hours",
+   "why": "rapid reactions can turn severe",
+   "changes": "safety"
+  },
+  {
+   "point": "trigger: food, new medicine, insect sting, plant, chemical, latex",
+   "why": "drug history matters most to the doctor",
+   "changes": "doctor"
+  },
+  {
+   "point": "skin only, or also breathing, stomach or swelling under the skin",
+   "why": "beyond the skin means more serious reaction",
+   "changes": "safety"
+  },
+  {
+   "point": "how long it lasts and if it keeps returning",
+   "why": "hives over 6 weeks is chronic; dermatology",
+   "changes": "routing"
+  },
+  {
+   "point": "past serious reaction, carries adrenaline",
+   "why": "higher risk",
+   "changes": "safety"
+  },
+  {
+   "point": "fever, joint pain, or painful marks lasting over a day",
+   "why": "needs a doctor; not simple hives",
+   "changes": "routing"
+  },
+  {
+   "point": "family history",
+   "why": "the doctor considers inherited swelling",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "hives returning for over 6 weeks",
+   "then": "dermatology"
+  },
+  {
+   "if": "sneezing, runny nose, watery eyes only",
+   "then": "ent"
+  },
+  {
+   "if": "wheeze or asthma",
+   "then": "pulmonology"
+  },
+  {
+   "if": "child",
+   "then": "pediatrics"
+  }
+ ],
+ "saved_context_matters": [
+  "known severe allergy: treat as urgent"
+ ],
+ "special_groups": {},
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Anaphylaxis",
+   "url": "https://www.nhs.uk/conditions/anaphylaxis/"
+  },
+  {
+   "title": "NHS: Allergies",
+   "url": "https://www.nhs.uk/conditions/allergies/"
+  },
+  {
+   "title": "NHS: Hives",
+   "url": "https://www.nhs.uk/conditions/hives/"
+  },
+  {
+   "title": "ICMR STW: Urticaria and angioedema",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725967365_urticaria_and_angioedema.pdf"
+  }
+ ]
+}

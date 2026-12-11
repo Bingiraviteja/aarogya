@@ -1,0 +1,115 @@
+{
+ "kind": "complaint",
+ "id": "cold_sore_throat",
+ "complaint": "Cold, runny nose or sore throat",
+ "people_say": [
+  "zukaam",
+  "sardi",
+  "sardi-khansi",
+  "gala kharab",
+  "gale mein dard",
+  "jaladosham",
+  "thondai vali",
+  "jalubu",
+  "gonthu noppi",
+  "negadi",
+  "gantalu novu",
+  "sordi",
+  "gola byatha",
+  "ghasa dukhtoy",
+  "throat infection",
+  "running nose"
+ ],
+ "usual_departments": [
+  "general_medicine",
+  "ent"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "difficulty breathing, unable to swallow, drooling, or a high-pitched noise when breathing in",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "very high temperature or shivering, or signs of dehydration like little or dark urine",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "mainly nose, mainly throat, or both, and since when",
+   "why": "colds settle in 1 to 2 weeks; a sore throat over a week needs a doctor",
+   "changes": "routing"
+  },
+  {
+   "point": "fever: how high and for how many days",
+   "why": "fever over 3 days or very high needs a doctor",
+   "changes": "safety"
+  },
+  {
+   "point": "swallowing and drinking",
+   "why": "unable to swallow or not drinking is a danger sign",
+   "changes": "safety"
+  },
+  {
+   "point": "sore throat followed by high fever, cough, drooling or breathing difficulty",
+   "why": "ICMR red flag for a serious throat infection",
+   "changes": "safety"
+  },
+  {
+   "point": "breathlessness or chest pain",
+   "why": "suggests more than a cold",
+   "changes": "safety"
+  },
+  {
+   "point": "a lump in the neck or mouth, or a mouth ulcer over 3 weeks",
+   "why": "needs ENT examination",
+   "changes": "routing"
+  },
+  {
+   "point": "how often they get sore throats",
+   "why": "frequent episodes route to ENT",
+   "changes": "routing"
+  },
+  {
+   "point": "long-term illness (diabetes, heart, lung, kidney) or weak immunity",
+   "why": "lower threshold to see a doctor",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "frequent sore throats, lump in neck, or ulcer over 3 weeks",
+   "then": "ent"
+  },
+  {
+   "if": "cough over 3 weeks",
+   "then": "pulmonology"
+  },
+  {
+   "if": "child under 14",
+   "then": "pediatrics"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes or chemotherapy: see a doctor sooner"
+ ],
+ "special_groups": {
+  "child": "under 5 with a sore throat should see a doctor; use pediatrics"
+ },
+ "india_context": "Sore throat may be the first sign in flu outbreaks. Many people try home remedies or tablets first; record what was taken.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Sore throat",
+   "url": "https://www.nhs.uk/conditions/sore-throat/"
+  },
+  {
+   "title": "NHS: Common cold",
+   "url": "https://www.nhs.uk/conditions/common-cold/"
+  },
+  {
+   "title": "ICMR STW: Pharyngitis and sore throat",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952349_ent_pharyngitis_and_sore_throat.pdf"
+  }
+ ]
+}

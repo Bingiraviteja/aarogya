@@ -1,0 +1,111 @@
+{
+ "kind": "complaint",
+ "id": "dog_or_animal_bite",
+ "complaint": "Dog or animal bite or scratch",
+ "people_say": [
+  "kutte ne kaata",
+  "kutta kaat liya",
+  "billi ne nakhun maara",
+  "naai kadi",
+  "kukka karichindi",
+  "naayi kachchide",
+  "patti kadichu",
+  "kukur kamreche",
+  "kutra chavla",
+  "rabies injection"
+ ],
+ "usual_departments": [
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "large or deep wound, or bleeding that will not stop",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "any bite or scratch that broke the skin, or a lick on broken skin, lips, eyes or mouth",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "which animal: dog, cat, monkey, wild animal",
+   "why": "in India every warm-blooded animal bite needs rabies assessment; wild animal bites count as the most severe category",
+   "changes": "safety"
+  },
+  {
+   "point": "type of contact: touch or lick on intact skin, nibble or scratch without blood, or bite or scratch with blood or lick on broken skin",
+   "why": "decides the rabies exposure category (I, II, III) and what the doctor gives",
+   "changes": "safety"
+  },
+  {
+   "point": "when it happened",
+   "why": "rabies prevention must start as early as possible, but is still given to people who come late",
+   "changes": "safety"
+  },
+  {
+   "point": "where on the body",
+   "why": "bites on hands, face or head need urgent care",
+   "changes": "safety"
+  },
+  {
+   "point": "whether the wound was washed with soap and running water, and anything applied (chilli, oil, turmeric)",
+   "why": "washing is the first step; irritants harm and must be washed off",
+   "changes": "doctor"
+  },
+  {
+   "point": "earlier rabies vaccination and when",
+   "why": "re-exposure is managed differently",
+   "changes": "doctor"
+  },
+  {
+   "point": "can the dog or cat be watched for 10 days, and is it vaccinated",
+   "why": "observation applies only to dogs and cats; treatment still starts at once",
+   "changes": "doctor"
+  },
+  {
+   "point": "tetanus vaccine in the last 10 years",
+   "why": "tetanus may be needed",
+   "changes": "doctor"
+  },
+  {
+   "point": "weak immunity (HIV, chemotherapy)",
+   "why": "immunoglobulin is given even for minor scratches",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "child",
+   "then": "pediatrics"
+  },
+  {
+   "if": "wound red, hot, swollen, smelly or with fever",
+   "then": "general_medicine",
+   "note": "infected bite: same day"
+  }
+ ],
+ "saved_context_matters": [
+  "immunocompromised: higher category treatment",
+  "earlier rabies vaccine: note dates"
+ ],
+ "special_groups": {
+  "child": "use pediatrics; children may hide bites, ask parents"
+ },
+ "india_context": "Dogs cause about 97% of human rabies in India. National guidelines call dog and cat bites a medical emergency: start treatment right away at an anti-rabies clinic or hospital, even if the bite was provoked. Bat exposure does not need rabies treatment in India.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NCDC/NRCP: National Guidelines on Rabies Prophylaxis",
+   "url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/standard-treatment-guidelines/238.pdf"
+  },
+  {
+   "title": "NHS: Animal and human bites",
+   "url": "https://www.nhs.uk/conditions/animal-and-human-bites/"
+  },
+  {
+   "title": "NHS: Cuts and grazes",
+   "url": "https://www.nhs.uk/conditions/cuts-and-grazes/"
+  }
+ ]
+}

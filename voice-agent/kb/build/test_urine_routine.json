@@ -1,0 +1,48 @@
+{
+ "kind": "test",
+ "id": "urine_routine",
+ "test": "Urine routine and microscopy",
+ "people_say": [
+  "urine test",
+  "peshab ki jaanch",
+  "urine R/M",
+  "urine routine",
+  "pus cells",
+  "urine sugar",
+  "albumin in urine"
+ ],
+ "what_it_measures": "Looks at a urine sample for colour, sugar, protein, blood, signs of infection and crystals.",
+ "how_to_read": "Normally sugar, ketones, protein and bilirubin are not detected; nitrite, blood and white cells are not normally found (a few may be reported as 'occasional' or per HPF). Red cells: 4 or fewer per high-power field is normal. Specific gravity normally 1.005-1.030. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Periods, a poorly collected (not mid-stream) sample, some foods (beetroot) and medicines (iron, vitamins) change colour or results.",
+ "which_doctor": [
+  "general_medicine",
+  "urology",
+  "nephrology"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "burning or frequent urination, fever, or back/side pain",
+   "why": "infection symptoms; back pain with fever needs care sooner"
+  },
+  {
+   "point": "whether the woman was on her period when the sample was given",
+   "why": "blood in urine may be from the period"
+  },
+  {
+   "point": "diabetes or high BP",
+   "why": "sugar or protein in urine then routes to diabetes_consultation or nephrology"
+  }
+ ],
+ "never_say": "Never say 'you have a UTI' or 'kidney disease' from pus cells or protein; a doctor reads it with symptoms and may repeat it.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Urinalysis (encyclopedia)",
+   "url": "https://medlineplus.gov/ency/article/003579.htm"
+  },
+  {
+   "title": "MedlinePlus: RBC urine test",
+   "url": "https://medlineplus.gov/ency/article/003582.htm"
+  }
+ ]
+}

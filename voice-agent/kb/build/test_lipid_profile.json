@@ -1,0 +1,48 @@
+{
+ "kind": "test",
+ "id": "lipid_profile",
+ "test": "Lipid profile",
+ "people_say": [
+  "cholesterol test",
+  "lipid profile",
+  "LDL",
+  "HDL",
+  "triglycerides",
+  "TG",
+  "fat test",
+  "charbi"
+ ],
+ "what_it_measures": "The fats in the blood: total cholesterol, LDL ('bad'), HDL ('good') and triglycerides.",
+ "how_to_read": "mg/dL, adults: total cholesterol below 200; LDL below 100; HDL 60 or more is best, below 40 (men) or 50 (women) is low; non-HDL below 130; triglycerides below 150 normal, 150-199 borderline, 200-499 high, 500+ very high. The right target depends on the person's heart risk. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Diet, weight, activity, smoking (lowers HDL, raises LDL), alcohol, and food before the test (fast 8-12 hours for triglycerides). Family history affects what level is healthy.",
+ "which_doctor": [
+  "cardiology",
+  "general_medicine"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "fasting or not before the test",
+   "why": "triglycerides need 8-12 hours of fasting to read correctly"
+  },
+  {
+   "point": "diabetes, high BP, heart disease or stroke in self or close family",
+   "why": "changes what target the doctor uses and may route to cardiology"
+  },
+  {
+   "point": "already on cholesterol medicine",
+   "why": "the doctor reads it as a follow-up of treatment"
+  }
+ ],
+ "never_say": "Never say the person will get a heart attack, and never suggest starting or stopping cholesterol medicine.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Cholesterol Levels",
+   "url": "https://medlineplus.gov/lab-tests/cholesterol-levels/"
+  },
+  {
+   "title": "MedlinePlus: Triglyceride level",
+   "url": "https://medlineplus.gov/ency/article/003493.htm"
+  }
+ ]
+}

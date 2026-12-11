@@ -1,0 +1,108 @@
+{
+ "kind": "complaint",
+ "id": "burning_urine",
+ "complaint": "Burning while passing urine",
+ "people_say": [
+  "peshab mein jalan",
+  "urine mein jalan",
+  "neer erichal",
+  "mootram lo manta",
+  "moothra uri",
+  "pukachil",
+  "proshrabe jwala",
+  "laghvila jaljal",
+  "urine infection"
+ ],
+ "usual_departments": [
+  "urology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "confused, drowsy, or difficulty speaking",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "fever, chills or shivering, or pain in the back under the ribs",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "blood in the urine",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "which symptoms: burning, going often, urgency, lower belly pain",
+   "why": "three of these suggests a simple bladder infection",
+   "changes": "doctor"
+  },
+  {
+   "point": "fever, chills, flank pain",
+   "why": "infection spreading to the kidney is more serious",
+   "changes": "safety"
+  },
+  {
+   "point": "blood in urine",
+   "why": "needs urgent review",
+   "changes": "safety"
+  },
+  {
+   "point": "man, pregnant, or aged 65+",
+   "why": "these always need a doctor rather than self-care",
+   "changes": "routing"
+  },
+  {
+   "point": "diabetes, weak immunity, kidney stones, kidney disease, catheter or recent procedure",
+   "why": "ICMR high-risk groups for complicated infection",
+   "changes": "safety"
+  },
+  {
+   "point": "how often it has happened",
+   "why": "2 in 6 months or 3 in a year needs further tests",
+   "changes": "routing"
+  },
+  {
+   "point": "vaginal discharge or itching",
+   "why": "routes to gynecology",
+   "changes": "routing"
+  }
+ ],
+ "switches": [
+  {
+   "if": "vaginal discharge or itching",
+   "then": "gynecology"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  },
+  {
+   "if": "child",
+   "then": "pediatrics"
+  },
+  {
+   "if": "swelling of feet or face, or abnormal kidney report",
+   "then": "nephrology"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: same-day doctor",
+  "kidney stones or catheter: complicated infection risk"
+ ],
+ "special_groups": {
+  "older_adult": "may show only new confusion or worse leaking; ask family",
+  "pregnant": "always needs a doctor"
+ },
+ "india_context": "",
+ "sensitive_notes": "Use plain words; ask about discharge in a matter-of-fact way.",
+ "sources": [
+  {
+   "title": "NHS: Urinary tract infections",
+   "url": "https://www.nhs.uk/conditions/urinary-tract-infections-utis/"
+  },
+  {
+   "title": "ICMR STW: Urinary tract infections",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1784807340_uti.pdf"
+  }
+ ]
+}

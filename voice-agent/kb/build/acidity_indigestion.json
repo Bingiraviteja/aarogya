@@ -1,0 +1,110 @@
+{
+ "kind": "complaint",
+ "id": "acidity_indigestion",
+ "complaint": "Acidity, gas or indigestion",
+ "people_say": [
+  "acidity",
+  "gas",
+  "khatte dakar",
+  "seene mein jalan",
+  "badhazmi",
+  "nenju erichal",
+  "gas trouble",
+  "nenjeriyal",
+  "ombol",
+  "chonya dhekur",
+  "pitta"
+ ],
+ "usual_departments": [
+  "gastroenterology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "burning or pressure in the chest with sweating, breathlessness, or pain spreading to arm or jaw",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "vomiting blood or black stools",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "what they feel: chest burning, sour taste, bloating, burping",
+   "why": "confirms reflux or indigestion",
+   "changes": "doctor"
+  },
+  {
+   "point": "brought on by walking or exertion rather than food",
+   "why": "upper-belly discomfort on exertion can be angina",
+   "changes": "safety"
+  },
+  {
+   "point": "link to meals, lying down, bending",
+   "why": "typical reflux pattern",
+   "changes": "doctor"
+  },
+  {
+   "point": "how often: most days, and for how long",
+   "why": "frequent symptoms need a doctor",
+   "changes": "routing"
+  },
+  {
+   "point": "food and habits: tea, coffee, spicy or fatty food, late meals, alcohol, smoking, stress",
+   "why": "common triggers",
+   "changes": "doctor"
+  },
+  {
+   "point": "painkillers like ibuprofen or aspirin",
+   "why": "record only; they worsen indigestion",
+   "changes": "doctor"
+  },
+  {
+   "point": "weight loss, difficulty swallowing, repeated vomiting, blood in vomit or stool, anaemia",
+   "why": "alarm features for a serious cause",
+   "changes": "safety"
+  },
+  {
+   "point": "pregnancy",
+   "why": "very common from 27 weeks; route accordingly",
+   "changes": "routing"
+  }
+ ],
+ "switches": [
+  {
+   "if": "discomfort on exertion",
+   "then": "cardiology"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  }
+ ],
+ "saved_context_matters": [
+  "heart disease or diabetes: ask about exertion link before accepting acidity",
+  "regular painkillers: record"
+ ],
+ "special_groups": {
+  "pregnant": "use pregnancy_issues"
+ },
+ "india_context": "Heart attack pain can feel like burning or indigestion; ask about exertion and sweating before treating it as acidity.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Indigestion",
+   "url": "https://www.nhs.uk/conditions/indigestion/"
+  },
+  {
+   "title": "NHS: Heartburn and acid reflux",
+   "url": "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/"
+  },
+  {
+   "title": "NHS: Chest pain",
+   "url": "https://www.nhs.uk/conditions/chest-pain/"
+  },
+  {
+   "title": "ICMR STW: Stable angina",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823342_cardiology_1-6.pdf"
+  }
+ ]
+}

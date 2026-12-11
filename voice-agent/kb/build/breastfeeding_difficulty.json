@@ -1,0 +1,34 @@
+{
+ "kind": "complaint",
+ "id": "breastfeeding_difficulty",
+ "complaint": "Difficulty breastfeeding",
+ "people_say": ["doodh kam aana", "doodh nahi aa raha", "baby doodh nahi pee raha", "feed nahi le raha", "nipple mein dard", "nipple phat gaye", "breast mein gaanth", "thaai paal kammi", "mulappal kuravu", "angavarcha dudh", "buker dudh kom"],
+ "usual_departments": ["lactation_consultation"],
+ "danger_checks": [
+  {"ask_about": "baby not feeding at all, very sleepy or hard to wake, floppy, or no wet nappies", "if_yes": "emergency"},
+  {"ask_about": "baby yellow in the first 24 hours of life", "if_yes": "emergency"},
+  {"ask_about": "breast hot, swollen and painful with fever or chills, feeling very unwell, or getting worse quickly", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "baby's age and the main difficulty: latching, pain, low milk, fussy baby", "why": "sets what the lactation doctor focuses on", "changes": "routing"},
+  {"point": "baby's wet nappies and poos per day, and weight since birth", "why": "from day 5, 6 or more heavy wet nappies; from day 4, at least 2 yellow poos; steady weight gain after day 3-4", "changes": "safety"},
+  {"point": "baby's alertness, feeding effort, yellow colour", "why": "an unwell baby needs a paediatrician, not only feeding help", "changes": "routing"},
+  {"point": "breast: a hard wedge-shaped lump, hot red area, fever or flu-like feeling", "why": "mastitis or abscess needs a doctor", "changes": "safety"},
+  {"point": "nipple soreness, cracks or bleeding", "why": "usually points to positioning and attachment", "changes": "doctor"},
+  {"point": "how feeds end: baby lets go by itself, calm after, breasts softer", "why": "signs feeding is working", "changes": "doctor"},
+  {"point": "formula or top-up feeds, pumping, return to work", "why": "affects supply and the plan", "changes": "doctor"},
+  {"point": "mother's own sleep, mood and medicines", "why": "ICMR STW treats depression in lactation as a special group", "changes": "routing"}],
+ "switches": [
+  {"if": "baby unwell, not feeding, or jaundiced", "then": "pediatrics"},
+  {"if": "mother low or anxious most of the time", "then": "psychology"},
+  {"if": "breast lump that is not linked to feeding", "then": "gynecology"}],
+ "saved_context_matters": ["diabetes or low immunity: mastitis risk is higher", "regular medicines: record for the doctor; do not advise on safety in breastfeeding"],
+ "special_groups": {"child": "baby under 3 months with fever is an emergency"},
+ "india_context": "ICMR newborn triage lists breastfeeding difficulty as non-urgent, needing counselling, unless the baby has emergency or priority signs.",
+ "sensitive_notes": "Mothers often feel judged about milk supply or formula; keep it neutral and never imply she is failing. Elders may be in the room and have strong views; direct questions to her and offer a call back if she wants privacy. Use 'chest' or her own word for breast if she prefers.",
+ "sources": [
+  {"title": "NHS: Is my baby getting enough milk?", "url": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/"},
+  {"title": "NHS: Mastitis", "url": "https://www.nhs.uk/conditions/mastitis/"},
+  {"title": "NHS: Newborn jaundice", "url": "https://www.nhs.uk/conditions/jaundice-newborn/"},
+  {"title": "ICMR STW: Neonatal Emergency Triage", "url": "https://stw.icmr.org.in/pdfs/1726568620_neonatal_emergency_triage.pdf"},
+  {"title": "ICMR STW: Depression", "url": "https://stw.icmr.org.in/pdfs/1725952332_psychiatry_depression.pdf"}]
+}

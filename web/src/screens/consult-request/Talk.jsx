@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Screen, BackButton, ChatLine, ListeningBars, Icon, ErrorBox, Spinner, C } from '../../ui/index.js';
 import { auth } from '../../api.js';
 import { useLang, learnLanguage } from '../../i18n/index.js';
-import { startIntake } from '../../voice/adapter.js';
+import { startIntake, voiceLive } from '../../voice/adapter.js';
 import { sampleIntake } from '../../voice/scripts.js';
 import { ChatColumn, LangChip, createConsultFromIntake } from './shared.jsx';
 
@@ -24,6 +24,7 @@ export default function Talk() {
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [voice, setVoice] = useState({}); // live voice state: connecting · speaking · finishing · note
   const session = useRef(null);
   const learned = useRef(false);
   const linesRef = useRef([]);
@@ -36,8 +37,9 @@ export default function Talk() {
     setBusy(true);
     setError(null);
     try {
-      const c = await createConsultFromIntake(intake);
-      navigate(`/c/${c.id}/doctor`, { replace: true });
+      const { mode, ...rest } = intake || {};
+      const c = await createConsultFromIntake(rest);
+      navigate(mode === 'visit' ? `/visit/location?cid=${c.id}` : `/c/${c.id}/doctor`, { replace: true });
     } catch (e) {
       setError(e);
       setBusy(false);
@@ -47,14 +49,22 @@ export default function Talk() {
   useEffect(() => {
     linesRef.current = [];
     setLines([]);
+    let cancelled = false;
+    voiceLive().then((live) => {
+    if (cancelled) return;
     const s = startIntake({
-      language: lang, script, name, speed,
+      language: lang, script, name, speed, live,
+      onStatus: (st) => setVoice((v) => ({ ...v, ...st, ...(st.ready ? { connecting: false } : {}) })),
+      onFallback: (reason) => setVoice({ note: reason === 'mic-blocked'
+        ? 'The microphone is blocked, so this is a sample conversation. Allow the microphone to talk for real.'
+        : 'Voice is not available right now, so this is a sample conversation.' }),
       onLine: (line) => {
-        if (line.who === 'patient' && !learned.current) {
+        if (line.who === 'patient' && !line.partial && !learned.current) {
           learned.current = true;
           learnLanguage(line.text);
         }
-        linesRef.current = [...linesRef.current.filter((l) => l.index !== line.index || line.index === undefined), line];
+        const at = line.index === undefined ? -1 : linesRef.current.findIndex((l) => l.index === line.index);
+        linesRef.current = at < 0 ? [...linesRef.current, line] : linesRef.current.map((l, i) => (i === at ? line : l));
         setLines(linesRef.current);
       },
       onListening: (on) => setListening(!!on),
@@ -62,7 +72,8 @@ export default function Talk() {
       onEmergency: () => navigate('/emergency', { state: { back: '/talk' } }),
     });
     session.current = s;
-    return () => s.stop();
+    });
+    return () => { cancelled = true; session.current?.stop(); };
     // Start once per visit; a language change mid-talk does not restart the conversation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -87,6 +98,8 @@ export default function Talk() {
       <ChatColumn testid="talk-messages">
         {lines.map((m, i) => <ChatLine key={`${m.index ?? i}-${m.who}`} who={m.who} text={m.text} />)}
       </ChatColumn>
+      {voice.note ? <div role="note" data-testid="talk-voice-note" style={{ fontSize: 14, color: C.muted, textAlign: 'center' }}>{voice.note}</div> : null}
+      {voice.error ? <div role="alert" style={{ fontSize: 14, color: C.dangerText, textAlign: 'center' }}>{voice.error}</div> : null}
       {error ? <ErrorBox error={error} onRetry={() => submit(intakeRef.current)} /> : null}
       <div role="status" aria-live="polite" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, height: 32 }}>
         {busy ? (
@@ -96,7 +109,9 @@ export default function Talk() {
             <span style={{ opacity: listening ? 1 : 0.45 }} data-testid={listening ? 'talk-listening' : 'talk-idle'}>
               {listening ? <ListeningBars /> : <StillBars />}
             </span>
-            <div style={{ fontSize: 16, fontWeight: 600, color: C.dark }}>Listening…</div>
+            <div style={{ fontSize: 16, fontWeight: 600, color: C.dark }} data-testid="talk-status">
+              {voice.connecting ? 'Connecting…' : voice.finishing ? 'Finishing…' : voice.speaking ? 'Aarogya is speaking' : 'Listening…'}
+            </div>
           </>
         )}
       </div>

@@ -1,0 +1,480 @@
+{
+  "kb_name": "online_consultation_department_routing",
+  "version": "1.0",
+  "created": "2026-11-30",
+  "source": "Department list from MediBuddy FAQ (Consultation > Online Consultation > 'Do you have specialists?'). Symptom triggers and triage questions are authored for this KB, not taken from MediBuddy, and have not been clinically reviewed.",
+  "purpose": "Map what a user says about their health problem to the correct online-consultation department, asking at most 3 short questions first.",
+
+  "assistant_rules": [
+    "Check emergency_red_flags FIRST on every user message. If any match, do not route and do not ask triage questions: give the emergency response.",
+    "Ask at most 3 questions in total per routing conversation. A disambiguation question counts toward the 3.",
+    "Ask one question at a time. Skip any question the user has already answered.",
+    "If the department is clear from the first message, go straight to that department's questions.",
+    "If two departments match, apply tie_break_rules. If still unclear, ask ONE disambiguation question, then route.",
+    "If nothing matches, or the user says they don't know, route to general_medicine. The doctor will redirect to the right department.",
+    "Never diagnose, name a disease as the cause, or suggest medicines or doses. The assistant only routes and collects answers for the doctor.",
+    "After the questions, confirm the department in one line and pass the user's answers to the consultation as the symptom summary.",
+    "If an answer to a question matches a department's reroute_if, switch department without asking extra questions beyond the 3."
+  ],
+
+  "emergency_red_flags": {
+    "response": "This sounds like it may need urgent in-person care. Online consultation is only for non-emergency problems. Please call an ambulance (108 or 112) or go to the nearest hospital now.",
+    "mental_health_response": "I'm really sorry you're feeling this way. Please reach out right now to Tele-MANAS on 14416 (free, 24x7) or go to the nearest hospital. If you are in immediate danger call 112.",
+    "flags": [
+      "chest pain or pressure, especially with sweating, breathlessness, or pain spreading to arm or jaw",
+      "severe difficulty breathing, gasping, or lips turning blue",
+      "sudden weakness or numbness on one side, face drooping, slurred speech, or sudden confusion",
+      "fainting, unconsciousness, or a seizure happening now",
+      "heavy bleeding that will not stop, or vomiting or coughing blood",
+      "severe allergic reaction: swelling of face, lips or throat, or trouble swallowing",
+      "poisoning, overdose, or snake bite",
+      "serious injury, head injury with vomiting or drowsiness, or a suspected fracture with deformity",
+      "sudden loss of vision, or chemical or sharp injury to the eye",
+      "pregnant with heavy bleeding, severe abdominal pain, fits, or baby not moving",
+      "baby under 3 months with fever, or a child who is very drowsy, not feeding, or struggling to breathe",
+      "severe abdominal pain with a hard belly or continuous vomiting",
+      "thoughts of suicide or self-harm (use mental_health_response)"
+    ]
+  },
+
+  "tie_break_rules": [
+    "Patient is pregnant and the problem could relate to pregnancy -> pregnancy_issues.",
+    "Patient is a child under 14 -> pediatrics, unless the problem is clearly teeth (dentistry) or eyes (ophthalmology).",
+    "User only wants a report or test result explained and has no new symptoms -> lab_report_analysis (cardiology if it is an ECG, echo or TMT report).",
+    "User wants to know which tests to get done -> diagnostic_consultation.",
+    "Hair fall, dandruff or scalp problems -> hair_and_scalp_care, not dermatology.",
+    "Known diabetic asking about sugar control -> diabetes_consultation, not endocrinology.",
+    "Mental health: wants medicines, or symptoms are severe (not sleeping for days, hearing voices, cannot function) -> psychiatry. Wants to talk, counselling or therapy -> psychology.",
+    "Joint, back or muscle pain: new pain, swelling or injury -> orthopedics. Wants exercises, rehab or posture help after a diagnosis -> physiotherapy.",
+    "Urine problems: burning or stones -> urology. Swelling of feet or face, or a kidney report abnormality -> nephrology.",
+    "Sexual performance or desire concerns -> sexology. Trying to conceive without success -> infertility.",
+    "Cough: under 3 weeks with cold or fever -> general_medicine. Over 3 weeks, wheezing, or known asthma -> pulmonology.",
+    "Still two candidates after these rules -> pick the one matching the complaint the user says bothers them most; otherwise general_medicine."
+  ],
+
+  "departments": [
+    {
+      "id": "general_medicine",
+      "name": "General Medicine",
+      "also_covers": ["Cold and Fever"],
+      "triggers": ["feeling sick", "unwell", "cold", "runny nose", "cough", "fever", "body ache", "weakness", "tiredness", "headache", "viral", "flu", "chills", "sardi", "khansi", "bukhar", "kamzori", "not sure what is wrong"],
+      "questions": [
+        "How many days have you had this, and do you have a fever? If you measured it, how high?",
+        "What else are you feeling: cough, sore throat, body ache, vomiting, loose motions, or anything else?",
+        "Do you have any long-term condition like diabetes, BP, asthma or heart problems, or are you taking regular medicines?"
+      ],
+      "reroute_if": {
+        "patient is a child under 14": "pediatrics",
+        "cough for more than 3 weeks or wheezing": "pulmonology",
+        "mainly stomach symptoms": "gastroenterology",
+        "mainly ear or throat pain": "ent"
+      }
+    },
+    {
+      "id": "dermatology",
+      "name": "Dermatology",
+      "triggers": ["itching", "skin rash", "rashes", "red patches", "pimples", "acne", "eczema", "fungal infection", "ringworm", "hives", "dry skin", "pigmentation", "dark spots", "boils", "warts", "skin allergy", "khujli", "daad", "muhase"],
+      "questions": [
+        "Where on the body is it, and how long have you had it?",
+        "What does it look like and feel like: red, raised, blisters, flaky, itchy, painful, or oozing?",
+        "Did it start after anything new, like a medicine, food, soap, cosmetic or insect bite, and have you applied or taken anything for it?"
+      ],
+      "reroute_if": {
+        "problem is hair fall, dandruff or scalp only": "hair_and_scalp_care",
+        "rash with swelling of lips or face or trouble breathing": "EMERGENCY"
+      }
+    },
+    {
+      "id": "pediatrics",
+      "name": "Pediatrics",
+      "triggers": ["my child", "my baby", "my son", "my daughter", "kid", "infant", "newborn", "toddler", "child fever", "child not eating", "vaccination", "baby crying", "bachcha", "growth of child"],
+      "questions": [
+        "How old is the child, and what is the main problem?",
+        "Since when, and is there fever, vomiting, loose motions, cough or a rash?",
+        "Is the child feeding, drinking and passing urine normally, and are they active or unusually sleepy?"
+      ],
+      "reroute_if": {
+        "question is about breastfeeding or milk supply": "lactation_consultation",
+        "baby under 3 months with fever, or child very drowsy or not feeding": "EMERGENCY"
+      }
+    },
+    {
+      "id": "gastroenterology",
+      "name": "Gastroenterology",
+      "triggers": ["stomach pain", "acidity", "gas", "bloating", "indigestion", "heartburn", "loose motions", "diarrhea", "constipation", "vomiting", "nausea", "piles", "blood in stool", "jaundice", "liver", "pet dard", "kabz", "dast", "ulti"],
+      "questions": [
+        "What is the main problem and how long have you had it: pain, acidity, vomiting, loose motions or constipation?",
+        "Where exactly is the pain or discomfort, and is it linked to eating or to passing stool?",
+        "Have you noticed blood in vomit or stool, black stools, yellow eyes, or weight loss?"
+      ],
+      "reroute_if": {
+        "piles, fissure, hernia or a lump needing a procedure": "general_surgery",
+        "severe pain with hard belly or continuous vomiting": "EMERGENCY"
+      }
+    },
+    {
+      "id": "ent",
+      "name": "Ear, Nose, and Throat (ENT)",
+      "triggers": ["ear pain", "ear discharge", "blocked ear", "hearing loss", "ringing in ear", "sore throat", "tonsils", "throat pain", "difficulty swallowing", "blocked nose", "sinus", "sinusitis", "nose bleed", "snoring", "hoarse voice", "vertigo", "kaan dard", "gala kharab"],
+      "questions": [
+        "Is the problem in the ear, nose or throat, and on one side or both?",
+        "How long have you had it, and is there fever, discharge, bleeding or reduced hearing?",
+        "Has this happened before, or is it your first time?"
+      ],
+      "reroute_if": {
+        "simple cold with runny nose for a few days": "general_medicine"
+      }
+    },
+    {
+      "id": "gynecology",
+      "name": "Gynecology",
+      "triggers": ["periods", "irregular periods", "missed period", "heavy bleeding", "period pain", "white discharge", "vaginal itching", "PCOS", "PCOD", "menopause", "contraception", "birth control", "breast lump", "breast pain", "mahwari", "safed pani"],
+      "questions": [
+        "What is the main concern: periods, discharge, pain, contraception or something else, and since when?",
+        "When was your last period, and are your cycles usually regular?",
+        "Is there any chance you are pregnant?"
+      ],
+      "reroute_if": {
+        "currently pregnant": "pregnancy_issues",
+        "trying to conceive for a long time": "infertility"
+      }
+    },
+    {
+      "id": "hair_and_scalp_care",
+      "name": "Hair and Scalp Care",
+      "triggers": ["hair fall", "hair loss", "baldness", "bald patch", "thinning hair", "dandruff", "itchy scalp", "premature greying", "receding hairline", "baal jhadna", "ganjapan", "rusi"],
+      "questions": [
+        "Is it hair fall, dandruff, a bald patch or an itchy scalp, and how long has it been going on?",
+        "Is the hair loss all over, at the front and crown, or in round patches?",
+        "Any recent illness, stress, weight change, childbirth or new medicine, and does hair loss run in your family?"
+      ],
+      "reroute_if": {
+        "rash or itching on body skin, not scalp": "dermatology"
+      }
+    },
+    {
+      "id": "lactation_consultation",
+      "name": "Lactation Consultation",
+      "triggers": ["breastfeeding", "breast feeding", "low milk supply", "baby not latching", "latching", "sore nipples", "cracked nipples", "breast engorgement", "pumping", "weaning", "doodh kam aana"],
+      "questions": [
+        "How old is your baby, and what is the main difficulty: latching, low milk, pain or something else?",
+        "Is the baby having enough wet nappies and gaining weight?",
+        "Do you have breast pain, redness, a hard lump or fever?"
+      ],
+      "reroute_if": {
+        "baby is unwell or not feeding at all": "pediatrics"
+      }
+    },
+    {
+      "id": "pregnancy_issues",
+      "name": "Pregnancy Issues",
+      "triggers": ["pregnant", "pregnancy", "morning sickness", "vomiting in pregnancy", "pregnancy test positive", "antenatal", "trimester", "baby movement", "pregnancy diet", "garbh", "pet se hoon"],
+      "questions": [
+        "How many weeks or months pregnant are you?",
+        "What is the concern right now: vomiting, pain, bleeding or spotting, swelling, or something else?",
+        "Is this your first pregnancy, and have you had any complications or conditions like high BP, sugar or thyroid?"
+      ],
+      "reroute_if": {
+        "heavy bleeding, severe pain, fits or baby not moving": "EMERGENCY",
+        "not pregnant, trying to conceive": "infertility"
+      }
+    },
+    {
+      "id": "infertility",
+      "name": "Infertility",
+      "triggers": ["not able to conceive", "trying for a baby", "trying to get pregnant", "infertility", "IVF", "IUI", "low sperm count", "repeated miscarriage", "ovulation", "bachcha nahi ho raha"],
+      "questions": [
+        "How long have you been trying to conceive, and what are both partners' ages?",
+        "Are periods regular, and have there been any earlier pregnancies or miscarriages?",
+        "Have either of you had any fertility tests or treatment so far?"
+      ],
+      "reroute_if": {
+        "concern is erection or ejaculation rather than conceiving": "sexology"
+      }
+    },
+    {
+      "id": "lab_report_analysis",
+      "name": "Lab Report Analysis",
+      "triggers": ["explain my report", "blood report", "lab report", "test results", "CBC", "report is abnormal", "values are high", "values are low", "understand my report", "report samajhna hai"],
+      "questions": [
+        "Which test report is it, and when was it done?",
+        "Why was the test done: a routine check-up, or for particular symptoms?",
+        "Do you have any symptoms now, or any known condition and regular medicines?"
+      ],
+      "reroute_if": {
+        "ECG, echo or TMT report": "cardiology",
+        "wants to know which tests to take": "diagnostic_consultation"
+      }
+    },
+    {
+      "id": "nephrology",
+      "name": "Nephrology",
+      "triggers": ["kidney", "kidney problem", "high creatinine", "protein in urine", "foamy urine", "swelling in feet", "swelling of face", "dialysis", "kidney failure", "gurda"],
+      "questions": [
+        "What is the concern: swelling, a change in urine, or an abnormal kidney report such as creatinine?",
+        "Do you have diabetes or high BP, and for how long?",
+        "Have you noticed less urine, foamy urine or blood in urine?"
+      ],
+      "reroute_if": {
+        "burning urine or kidney stone pain": "urology"
+      }
+    },
+    {
+      "id": "dentistry",
+      "name": "Dentistry",
+      "triggers": ["toothache", "tooth pain", "cavity", "bleeding gums", "swollen gums", "wisdom tooth", "sensitive teeth", "bad breath", "mouth ulcer", "broken tooth", "braces", "daant dard", "masude"],
+      "questions": [
+        "Which tooth or area is affected, and since when?",
+        "Is the pain constant, or triggered by hot, cold, sweet or chewing?",
+        "Is there swelling of the gum or face, bleeding, or fever?"
+      ],
+      "reroute_if": {}
+    },
+    {
+      "id": "endocrinology",
+      "name": "Endocrinology",
+      "triggers": ["thyroid", "hypothyroid", "hyperthyroid", "TSH", "hormone problem", "hormonal imbalance", "unexplained weight change", "excess facial hair", "growth problem", "delayed puberty"],
+      "questions": [
+        "Is this about thyroid, another hormone issue, or an unexplained change in weight or energy?",
+        "Have you been diagnosed before, and are you on any medicine for it?",
+        "What symptoms do you have now, and do you have any recent test reports?"
+      ],
+      "reroute_if": {
+        "about blood sugar or diabetes": "diabetes_consultation",
+        "PCOS with period problems": "gynecology",
+        "wants a diet or weight-loss plan": "weight_management"
+      }
+    },
+    {
+      "id": "neurology",
+      "name": "Neurology",
+      "triggers": ["migraine", "severe headache", "recurring headache", "seizure", "fits", "epilepsy", "numbness", "tingling", "tremor", "shaking hands", "dizziness", "memory loss", "nerve pain", "chakkar", "jhunjhuni", "mirgi"],
+      "questions": [
+        "What is the main problem: headache, dizziness, numbness or tingling, fits, tremor or memory issues?",
+        "How long has it been happening, and is it constant or in episodes?",
+        "Has there been any weakness, trouble speaking, change in vision or fainting with it?"
+      ],
+      "reroute_if": {
+        "sudden one-sided weakness, face droop or slurred speech": "EMERGENCY",
+        "back or neck pain without numbness": "orthopedics"
+      }
+    },
+    {
+      "id": "sexology",
+      "name": "Sexology",
+      "triggers": ["erection problem", "erectile dysfunction", "premature ejaculation", "low sex drive", "low libido", "pain during sex", "performance anxiety", "night fall", "masturbation concern", "sexual problem"],
+      "questions": [
+        "What is the main concern: erection, early ejaculation, low desire, pain or something else?",
+        "How long has this been happening, and is it every time or only sometimes?",
+        "Do you have diabetes, BP or high stress, or take any regular medicines, alcohol or tobacco?"
+      ],
+      "reroute_if": {
+        "genital sores, discharge or burning urine": "urology",
+        "couple unable to conceive": "infertility"
+      }
+    },
+    {
+      "id": "psychiatry",
+      "name": "Psychiatry",
+      "triggers": ["depression", "severe anxiety", "panic attacks", "cannot sleep for days", "insomnia", "hearing voices", "bipolar", "OCD", "addiction", "alcohol problem", "want psychiatric medicine", "mood swings"],
+      "questions": [
+        "What have you been experiencing, and for how long?",
+        "How much is it affecting your sleep, appetite, work or studies?",
+        "Have you taken any treatment or medicines for this before, and have you had any thoughts of harming yourself?"
+      ],
+      "reroute_if": {
+        "any thought of self-harm or suicide": "EMERGENCY",
+        "wants counselling or someone to talk to, no medicines": "psychology"
+      }
+    },
+    {
+      "id": "psychology",
+      "name": "Psychology",
+      "triggers": ["stress", "feeling low", "overthinking", "want counselling", "therapy", "relationship issues", "breakup", "grief", "work pressure", "exam stress", "loneliness", "anger issues", "low confidence", "tension"],
+      "questions": [
+        "What has been troubling you, and since when?",
+        "How is it affecting your sleep, work or relationships?",
+        "Are you looking for counselling or talk therapy, and have you had any thoughts of harming yourself?"
+      ],
+      "reroute_if": {
+        "any thought of self-harm or suicide": "EMERGENCY",
+        "severe symptoms or wants medicines": "psychiatry"
+      }
+    },
+    {
+      "id": "orthopedics",
+      "name": "Orthopedics",
+      "triggers": ["back pain", "neck pain", "knee pain", "joint pain", "shoulder pain", "sprain", "fracture", "swollen joint", "arthritis", "slip disc", "sciatica", "heel pain", "kamar dard", "ghutne ka dard", "moch"],
+      "questions": [
+        "Which joint or area hurts, and how long has it been hurting?",
+        "Did it start after an injury, fall or lifting something heavy?",
+        "Is there swelling, difficulty moving or bearing weight, or numbness or tingling going down the arm or leg?"
+      ],
+      "reroute_if": {
+        "wants exercises or rehab for an already diagnosed problem": "physiotherapy",
+        "visible deformity or cannot move the limb after injury": "EMERGENCY"
+      }
+    },
+    {
+      "id": "pulmonology",
+      "name": "Pulmonology",
+      "triggers": ["breathlessness", "shortness of breath", "wheezing", "asthma", "long cough", "cough for weeks", "chest congestion", "COPD", "TB", "coughing phlegm", "saans phoolna", "dama"],
+      "questions": [
+        "What is the main problem: cough, breathlessness or wheezing, and for how long?",
+        "Is there phlegm (what colour?), blood in it, fever, or weight loss?",
+        "Do you smoke, or have asthma, TB or any lung problem in the past?"
+      ],
+      "reroute_if": {
+        "severe breathlessness at rest or chest pain": "EMERGENCY",
+        "cough under 3 weeks with cold": "general_medicine"
+      }
+    },
+    {
+      "id": "urology",
+      "name": "Urology",
+      "triggers": ["burning urine", "pain while urinating", "frequent urination", "blood in urine", "kidney stone", "urine infection", "UTI", "prostate", "weak urine flow", "testicle pain", "peshab mein jalan", "pathri"],
+      "questions": [
+        "What is the problem: burning, frequent urination, blood in urine, weak flow, or pain in the side or groin?",
+        "Since when, and is there fever or pain in the back or side?",
+        "Have you had urine infections or kidney stones before?"
+      ],
+      "reroute_if": {
+        "swelling of feet or face, or high creatinine": "nephrology",
+        "woman with vaginal discharge or itching": "gynecology"
+      }
+    },
+    {
+      "id": "general_surgery",
+      "name": "General Surgery",
+      "triggers": ["hernia", "piles", "fissure", "fistula", "lump", "swelling under skin", "abscess", "gallstones", "appendix", "cyst", "surgery advice", "wound not healing", "bawaseer", "gaanth"],
+      "questions": [
+        "What is the problem and where is it: a lump or swelling, piles or fissure, hernia, gallstones or a wound?",
+        "How long have you had it, and is it painful or getting bigger?",
+        "Has a doctor already advised surgery, or do you have any scan or report?"
+      ],
+      "reroute_if": {
+        "sudden severe abdominal pain with vomiting": "EMERGENCY",
+        "breast lump": "gynecology"
+      }
+    },
+    {
+      "id": "coronavirus_care",
+      "name": "Coronavirus Care",
+      "triggers": ["covid", "corona", "coronavirus", "covid positive", "covid test", "loss of smell", "loss of taste", "contact with covid patient", "post covid", "long covid"],
+      "questions": [
+        "Have you tested positive, or been in contact with someone who has?",
+        "What symptoms do you have and since which day: fever, cough, breathlessness, loss of smell or taste?",
+        "If you have an oximeter, what is your oxygen level, and do you have diabetes, BP, or heart or lung disease?"
+      ],
+      "reroute_if": {
+        "oxygen level below 94 or struggling to breathe": "EMERGENCY",
+        "cold and fever with no covid test or exposure": "general_medicine"
+      }
+    },
+    {
+      "id": "cardiology",
+      "name": "Cardiology and Cardiac Lab Analysis",
+      "triggers": ["high BP", "blood pressure", "palpitations", "heart beating fast", "heart problem", "cholesterol", "ECG report", "echo report", "TMT report", "heart checkup", "dil ki dhadkan", "chest discomfort on exertion"],
+      "questions": [
+        "What is the concern: BP, palpitations, chest discomfort, cholesterol, or a heart report like ECG or echo?",
+        "When does it happen: at rest, on walking or climbing stairs, or all the time?",
+        "Do you have diabetes or BP, any heart problem in the past or in the family, and are you on any heart or BP medicines?"
+      ],
+      "reroute_if": {
+        "chest pain right now, with sweating or breathlessness": "EMERGENCY"
+      }
+    },
+    {
+      "id": "diabetes_consultation",
+      "name": "Diabetes Consultation",
+      "triggers": ["diabetes", "sugar", "high sugar", "low sugar", "blood sugar", "HbA1c", "insulin", "sugar control", "prediabetes", "excess thirst and urination", "madhumeh", "sugar ki bimari"],
+      "questions": [
+        "Have you been diagnosed with diabetes, and for how long?",
+        "What are your latest sugar readings (fasting, after food or HbA1c)?",
+        "Which medicines or insulin are you taking, and any problems like low sugar episodes, numb feet or wounds that heal slowly?"
+      ],
+      "reroute_if": {
+        "very high sugar with vomiting, drowsiness or fast breathing": "EMERGENCY",
+        "pregnant with high sugar": "pregnancy_issues"
+      }
+    },
+    {
+      "id": "oncology",
+      "name": "Oncology",
+      "triggers": ["cancer", "tumour", "tumor", "biopsy report", "chemotherapy", "chemo", "radiation", "second opinion on cancer", "malignant", "cancer treatment side effects"],
+      "questions": [
+        "Is there a diagnosed cancer, or a suspicion from a lump, scan or biopsy?",
+        "What reports do you have so far, such as biopsy or scan?",
+        "Are you on treatment now, and what would you like help with: a second opinion, side effects or next steps?"
+      ],
+      "reroute_if": {
+        "undiagnosed lump with no reports yet": "general_surgery"
+      }
+    },
+    {
+      "id": "physiotherapy",
+      "name": "Physiotherapy",
+      "triggers": ["physiotherapy", "physio", "exercises for pain", "rehab", "rehabilitation", "post surgery exercises", "stiff neck", "frozen shoulder", "posture problem", "sports injury recovery", "muscle stiffness"],
+      "questions": [
+        "Which body part needs help, and is it after an injury, surgery or a long-standing pain?",
+        "Has a doctor already diagnosed it or advised physiotherapy?",
+        "Which movements or activities are difficult or painful for you?"
+      ],
+      "reroute_if": {
+        "new undiagnosed pain or fresh injury with swelling": "orthopedics"
+      }
+    },
+    {
+      "id": "weight_management",
+      "name": "Weight Management",
+      "triggers": ["lose weight", "weight loss", "gain weight", "overweight", "obesity", "diet plan", "diet chart", "belly fat", "underweight", "nutrition advice", "motapa", "vajan kam karna"],
+      "questions": [
+        "Do you want to lose or gain weight, and what are your current height and weight?",
+        "What is a typical day of eating and physical activity for you?",
+        "Do you have thyroid, diabetes, PCOS or any other condition, or take regular medicines?"
+      ],
+      "reroute_if": {
+        "sudden unexplained weight loss or gain": "general_medicine"
+      }
+    },
+    {
+      "id": "ophthalmology",
+      "name": "Ophthalmology",
+      "triggers": ["eye pain", "red eye", "itchy eyes", "watery eyes", "blurred vision", "eye infection", "conjunctivitis", "stye", "dry eyes", "spectacle number", "cataract", "aankh lal", "aankh mein dard", "dhundhla dikhna"],
+      "questions": [
+        "What is the problem: redness, pain, itching, watering, discharge or blurred vision, and in one eye or both?",
+        "Since when, and did it start suddenly or slowly?",
+        "Was there any injury or something going into the eye, and do you wear contact lenses or have diabetes?"
+      ],
+      "reroute_if": {
+        "sudden loss of vision, or chemical or sharp injury": "EMERGENCY"
+      }
+    },
+    {
+      "id": "diagnostic_consultation",
+      "name": "Diagnostic Consultation",
+      "triggers": ["which test should I do", "what tests do I need", "full body checkup", "health checkup", "need a scan", "MRI or CT", "preventive checkup", "kaun sa test karwana hai"],
+      "questions": [
+        "Do you want advice on which tests to get, or help choosing a health check-up package?",
+        "What symptoms or health concern is prompting this, if any?",
+        "What is your age, and do you have any known conditions or family history like diabetes, heart disease or cancer?"
+      ],
+      "reroute_if": {
+        "already has a report and wants it explained": "lab_report_analysis"
+      }
+    }
+  ],
+
+  "examples": [
+    {"user": "I'm feeling sick and I have a cold", "route": "general_medicine"},
+    {"user": "I have itching and skin rashes on my arms", "route": "dermatology"},
+    {"user": "My 3 year old has had loose motions since yesterday", "route": "pediatrics"},
+    {"user": "I'm losing a lot of hair", "route": "hair_and_scalp_care"},
+    {"user": "My sugar was 240 this morning", "route": "diabetes_consultation"},
+    {"user": "Burning while passing urine", "route": "urology"},
+    {"user": "Can someone explain my blood report", "route": "lab_report_analysis"},
+    {"user": "I feel anxious all the time and want to talk to someone", "route": "psychology"},
+    {"user": "Chest pain and sweating since 20 minutes", "route": "EMERGENCY"},
+    {"user": "I don't know what's wrong, just not feeling right", "route": "general_medicine"}
+  ]
+}

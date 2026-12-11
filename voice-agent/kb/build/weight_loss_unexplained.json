@@ -1,0 +1,123 @@
+{
+ "kind": "complaint",
+ "id": "weight_loss_unexplained",
+ "complaint": "Weight loss without trying",
+ "people_say": [
+  "vajan kam ho raha",
+  "wazan ghat raha",
+  "dubla ho gaya",
+  "edai kuraiyudhu",
+  "baruvu taggindi",
+  "tooka kammi aagide",
+  "bhaaram kuranju",
+  "ojon kome jacche",
+  "vajan kami hotay",
+  "losing weight"
+ ],
+ "usual_departments": [
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "vomiting blood or black stools",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "fever with night sweats, coughing blood, or breathlessness",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "great thirst and passing urine very often",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "over 50 with new headache, jaw pain on chewing, or vision change",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "how much weight, over how long",
+   "why": "over 5% of body weight or 4 to 5 kg in a few months is a concern",
+   "changes": "doctor"
+  },
+  {
+   "point": "appetite up or down",
+   "why": "eating more suggests thyroid or diabetes; eating less suggests depression, cancer or medicine effects",
+   "changes": "routing"
+  },
+  {
+   "point": "difficulty swallowing, or change in bowel habits",
+   "why": "gut causes",
+   "changes": "routing"
+  },
+  {
+   "point": "fever, night sweats, cough over 2 weeks",
+   "why": "TB is one known cause",
+   "changes": "routing"
+  },
+  {
+   "point": "thirst and frequent urination",
+   "why": "diabetes",
+   "changes": "routing"
+  },
+  {
+   "point": "mood, life changes, bereavement",
+   "why": "depression and life changes cause weight loss",
+   "changes": "routing"
+  },
+  {
+   "point": "medicines, alcohol, drugs",
+   "why": "record only; known causes",
+   "changes": "doctor"
+  },
+  {
+   "point": "tiredness, bone pain",
+   "why": "warning features",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "thirst and frequent urination",
+   "then": "diabetes_consultation"
+  },
+  {
+   "if": "cough over 2 weeks",
+   "then": "pulmonology",
+   "note": "use long_cough_tb_screen"
+  },
+  {
+   "if": "known thyroid problem",
+   "then": "endocrinology"
+  },
+  {
+   "if": "low mood is main issue",
+   "then": "psychiatry"
+  },
+  {
+   "if": "actually trying to lose weight",
+   "then": "weight_management"
+  }
+ ],
+ "saved_context_matters": [],
+ "special_groups": {
+  "older_adult": "more common with age; ask who cooks and whether meals are shared"
+ },
+ "india_context": "TB and poorly controlled diabetes are among the listed causes.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "MSD Manual (home): Involuntary weight loss",
+   "url": "https://www.msdmanuals.com/home/special-subjects/nonspecific-symptoms/involuntary-weight-loss"
+  },
+  {
+   "title": "NHS: Tuberculosis (TB)",
+   "url": "https://www.nhs.uk/conditions/tuberculosis-tb/"
+  },
+  {
+   "title": "NHS: Tiredness and fatigue",
+   "url": "https://www.nhs.uk/conditions/tiredness-and-fatigue/"
+  }
+ ]
+}

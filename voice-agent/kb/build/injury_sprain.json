@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "injury_sprain",
+ "complaint": "Injury, sprain or twisted joint",
+ "people_say": ["moch", "moch aa gayi", "pair mud gaya", "chot lag gayi", "sujan", "haddi toot gayi kya", "sulukku", "kaalu benikindi", "ulukku", "mochke geche", "lachak"],
+ "usual_departments": ["orthopedics"],
+ "danger_checks": [
+  {"ask_about": "heard a crack, the part changed shape or points at an odd angle", "if_yes": "emergency"},
+  {"ask_about": "numb, tingling, blue or grey, or cold beyond the injury", "if_yes": "emergency"},
+  {"ask_about": "head injury with vomiting or drowsiness", "if_yes": "emergency"},
+  {"ask_about": "cannot bear weight or walk more than a few steps, severe or worsening pain, or large or growing swelling", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "what happened: fall, twist, road accident, sport; was the head hit", "why": "mechanism sets the risk", "changes": "safety"},
+  {"point": "which part; any change of shape", "why": "deformity suggests fracture", "changes": "safety"},
+  {"point": "can they bear weight or use it", "why": "inability needs same-day care", "changes": "safety"},
+  {"point": "swelling and bruising", "why": "size and growth matter", "changes": "doctor"},
+  {"point": "numbness, colour change, coldness", "why": "nerve or blood supply damage", "changes": "safety"},
+  {"point": "when it happened; better or worse since", "why": "worsening needs care", "changes": "routing"},
+  {"point": "fever or feeling hot and shivery", "why": "infection", "changes": "safety"}],
+ "switches": [
+  {"if": "old injury; wants rehab", "then": "physiotherapy"},
+  {"if": "eye injury", "then": "EMERGENCY"},
+  {"if": "broken tooth", "then": "dentistry"}],
+ "saved_context_matters": [],
+ "special_groups": {},
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Sprains and strains", "url": "https://www.nhs.uk/conditions/sprains-and-strains/"},
+  {"title": "NHS: Joint pain", "url": "https://www.nhs.uk/conditions/joint-pain/"}]
+}

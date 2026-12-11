@@ -1,0 +1,65 @@
+{
+ "kind": "test",
+ "id": "kidney_function",
+ "test": "Kidney function test (KFT / RFT)",
+ "people_say": [
+  "KFT",
+  "RFT",
+  "kidney test",
+  "creatinine",
+  "urea",
+  "BUN",
+  "eGFR",
+  "uric acid",
+  "gurde ki jaanch"
+ ],
+ "what_it_measures": "Waste products the kidneys should clear from the blood (creatinine, urea, uric acid) and an estimate of how well they filter (eGFR).",
+ "how_to_read": "Creatinine mg/dL: men about 0.7-1.3, women 0.5-0.95 (depends on muscle). BUN 6-20 mg/dL (labs here often print urea, which is a larger number than BUN). eGFR: above 90 usually fine, 60-90 may be early disease, 15-60 may be kidney disease, below 15 may mean kidney failure. Uric acid mg/dL: men 4.0-8.6, women 3.0-7.1. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Muscle mass, meat eaten before the test, heavy exercise, dehydration and some medicines move creatinine; high-protein diet, dehydration and gut bleeding raise urea; red meat, seafood and alcohol raise uric acid.",
+ "which_doctor": [
+  "nephrology",
+  "general_medicine"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "diabetes or high BP",
+   "why": "the doctor weighs these long-term conditions; supports routing to nephrology"
+  },
+  {
+   "point": "passing much less urine, swelling of face or feet, breathlessness",
+   "why": "with abnormal values these need care soon"
+  },
+  {
+   "point": "previous creatinine or eGFR",
+   "why": "a sudden change matters more than a stable mild value"
+  },
+  {
+   "point": "joint pain or kidney stones (for uric acid)",
+   "why": "may route to orthopedics or urology"
+  }
+ ],
+ "never_say": "Never say 'kidney failure' or 'your kidneys are damaged'; a single high value does not mean kidney disease.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Creatinine blood test",
+   "url": "https://medlineplus.gov/ency/article/003475.htm"
+  },
+  {
+   "title": "MedlinePlus: Creatinine Test",
+   "url": "https://medlineplus.gov/lab-tests/creatinine-test/"
+  },
+  {
+   "title": "MedlinePlus: GFR test",
+   "url": "https://medlineplus.gov/lab-tests/glomerular-filtration-rate-gfr-test/"
+  },
+  {
+   "title": "MedlinePlus: BUN blood test",
+   "url": "https://medlineplus.gov/ency/article/003474.htm"
+  },
+  {
+   "title": "MedlinePlus: Uric acid - blood",
+   "url": "https://medlineplus.gov/ency/article/003476.htm"
+  }
+ ]
+}

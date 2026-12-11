@@ -1,0 +1,45 @@
+{
+ "kind": "test",
+ "id": "iron_ferritin",
+ "test": "Iron studies / ferritin",
+ "people_say": [
+  "ferritin",
+  "iron test",
+  "serum iron",
+  "iron studies",
+  "khoon ki kami ka test"
+ ],
+ "what_it_measures": "Ferritin shows how much iron the body has stored.",
+ "how_to_read": "ng/mL. Usual: men about 30-400, women about 13-150. Low suggests low iron stores; high can mean iron overload but also inflammation, infection or liver disease. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Infection, inflammation, liver disease and alcohol raise ferritin even when iron is low; heavy periods, low-iron diet and gut bleeding lower it.",
+ "which_doctor": [
+  "general_medicine",
+  "gynecology"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "heavy or long periods",
+   "why": "heavy periods can cause low iron; may route to gynecology"
+  },
+  {
+   "point": "black stools or blood in stool",
+   "why": "hidden gut bleeding needs earlier care"
+  },
+  {
+   "point": "haemoglobin from the same time",
+   "why": "the doctor reads iron with haemoglobin"
+  }
+ ],
+ "never_say": "Never suggest iron tablets or injections; never say a cause of the low iron.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Ferritin blood test",
+   "url": "https://medlineplus.gov/ency/article/003490.htm"
+  },
+  {
+   "title": "MedlinePlus: Ferritin Blood Test",
+   "url": "https://medlineplus.gov/lab-tests/ferritin-blood-test/"
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "kind": "complaint",
+ "id": "loose_motions",
+ "complaint": "Loose motions (diarrhoea)",
+ "people_say": [
+  "dast",
+  "loose motion",
+  "pet kharab",
+  "patla paikhana",
+  "vayitru pokku",
+  "virechanalu",
+  "bedhi",
+  "vayarilakkam",
+  "pet kharap",
+  "julab"
+ ],
+ "usual_departments": [
+  "gastroenterology",
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "confused or not responding as usual, or blue, grey or blotchy skin",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "sudden severe tummy pain, or severe difficulty breathing",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "blood in the stool, or bleeding from the bottom",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "unable to keep fluids down, or still dehydrated after ORS",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "since when and how many times a day",
+   "why": "beyond 7 days needs a doctor",
+   "changes": "routing"
+  },
+  {
+   "point": "blood or slime in the stool",
+   "why": "bloody diarrhoea needs urgent care",
+   "changes": "safety"
+  },
+  {
+   "point": "drinking enough, urine colour and amount",
+   "why": "dehydration is the main risk",
+   "changes": "safety"
+  },
+  {
+   "point": "vomiting and fever",
+   "why": "infection; vomiting makes dehydration likelier",
+   "changes": "safety"
+  },
+  {
+   "point": "belly pain: where and how bad",
+   "why": "severe pain is a danger sign",
+   "changes": "safety"
+  },
+  {
+   "point": "outside food, unsafe water, others ill",
+   "why": "food poisoning and typhoid spread this way",
+   "changes": "doctor"
+  },
+  {
+   "point": "recent antibiotics or new medicines",
+   "why": "common cause",
+   "changes": "doctor"
+  },
+  {
+   "point": "comes and goes for months, or alternates with constipation",
+   "why": "points to bowel conditions such as IBS or IBD; gastroenterology",
+   "changes": "routing"
+  },
+  {
+   "point": "older age, weak immunity, long-term illness",
+   "why": "higher dehydration risk",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "child",
+   "then": "pediatrics"
+  },
+  {
+   "if": "lasting over 7 days or recurring",
+   "then": "gastroenterology"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes or kidney disease: dehydration is riskier; ask about urine"
+ ],
+ "special_groups": {
+  "older_adult": "ask about urine and confusion"
+ },
+ "india_context": "Unsafe water and outside food spread infections, including typhoid, where loose motions usually follow the fever.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Diarrhoea and vomiting",
+   "url": "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/"
+  },
+  {
+   "title": "NHS: Typhoid fever",
+   "url": "https://www.nhs.uk/conditions/typhoid-fever/"
+  }
+ ]
+}

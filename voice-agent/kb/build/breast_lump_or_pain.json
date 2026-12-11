@@ -1,0 +1,30 @@
+{
+ "kind": "complaint",
+ "id": "breast_lump_or_pain",
+ "complaint": "Breast lump, breast pain or nipple change",
+ "people_say": ["breast mein gaanth", "chhati mein gaanth", "breast pain", "doodh ki gaanth", "nipple se paani", "maarbu katti", "rommu lo gadda", "stanat gaath", "lump in breast"],
+ "usual_departments": ["gynecology", "general_surgery"],
+ "danger_checks": [
+  {"ask_about": "breast hot, swollen or changed colour with high temperature, or feeling hot, cold or shivery", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "lump, pain or both; which side; any lump in the armpit", "why": "any lump in breast or armpit should be checked by a doctor", "changes": "routing"},
+  {"point": "skin dimpling or puckering, redness, ulcer, nipple pulled in, bloody nipple discharge", "why": "these changes need prompt clinical assessment", "changes": "safety"},
+  {"point": "since when, growing or not, linked to the period cycle", "why": "pain that comes before periods and eases after is usually cyclical", "changes": "doctor"},
+  {"point": "breastfeeding or recently delivered", "why": "points to mastitis or abscess", "changes": "routing"},
+  {"point": "fever, hot or red area", "why": "infection needs care the same day", "changes": "safety"},
+  {"point": "age and family history of breast cancer", "why": "the doctor weighs imaging by age", "changes": "doctor"},
+  {"point": "pill, HRT or other medicines; injury; bra fit", "why": "known causes of breast pain", "changes": "doctor"}],
+ "switches": [
+  {"if": "breastfeeding with a hot, painful area", "then": "lactation_consultation"},
+  {"if": "already has a biopsy or cancer diagnosis", "then": "oncology"},
+  {"if": "a man with a breast lump", "then": "general_surgery"}],
+ "saved_context_matters": ["on HRT or the pill: can cause breast pain (record only)", "family history of breast cancer: note for the doctor"],
+ "special_groups": {"pregnant": "breast changes in pregnancy still need checking if there is a lump"},
+ "india_context": "ICMR STW says never ignore any lump or change in the breast or nipple; imaging includes mammogram for women over 30 and ultrasound.",
+ "sensitive_notes": "Fear of cancer is common; do not say the word unless she does, and do not reassure that it is nothing. She may prefer 'chest' or 'gaanth'; use her words. Offer privacy if family is near.",
+ "sources": [
+  {"title": "NHS: Breast lump", "url": "https://www.nhs.uk/conditions/breast-lump/"},
+  {"title": "NHS: Breast pain", "url": "https://www.nhs.uk/conditions/breast-pain/"},
+  {"title": "NHS: Mastitis", "url": "https://www.nhs.uk/conditions/mastitis/"},
+  {"title": "ICMR STW: Breast Cancer", "url": "https://stw.icmr.org.in/pdfs/1726568905_breast_cancer.pdf"}]
+}

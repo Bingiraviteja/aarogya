@@ -1,0 +1,42 @@
+{
+ "kind": "test",
+ "id": "psa",
+ "test": "PSA (prostate specific antigen)",
+ "people_say": [
+  "PSA",
+  "prostate test",
+  "prostate ki jaanch"
+ ],
+ "what_it_measures": "A protein made by the prostate gland, measured in the blood.",
+ "how_to_read": "ng/mL. Up to 4.0 is generally considered normal; men in their 50s or younger usually below 2.5; older men run a little higher. A high PSA does not mean cancer. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Enlarged prostate, prostate or urine infection, recent ejaculation, cycling or hard exercise, catheter, cystoscopy or biopsy raise it; some medicines lower it.",
+ "which_doctor": [
+  "urology"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "urinary trouble: weak stream, getting up at night, burning",
+   "why": "the urologist's picture; infection raises PSA"
+  },
+  {
+   "point": "ejaculation, cycling or a urine infection in the days before the test",
+   "why": "can falsely raise it"
+  },
+  {
+   "point": "previous PSA value",
+   "why": "the change over time matters"
+  }
+ ],
+ "never_say": "Never say 'cancer' or 'no cancer' from PSA.",
+ "sources": [
+  {
+   "title": "MedlinePlus: PSA blood test",
+   "url": "https://medlineplus.gov/ency/article/003346.htm"
+  },
+  {
+   "title": "NHS: PSA test",
+   "url": "https://www.nhs.uk/tests-and-treatments/psa-test/"
+  }
+ ]
+}

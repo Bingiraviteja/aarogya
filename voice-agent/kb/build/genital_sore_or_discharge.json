@@ -1,0 +1,32 @@
+{
+ "kind": "complaint",
+ "id": "genital_sore_or_discharge",
+ "complaint": "Genital sore, blister, lump or discharge",
+ "people_say": ["gupt rog", "private part mein ghav", "neeche chhale", "daane neeche", "ling par phunsi", "peshab ke raste se pus", "safed paani", "infection down there", "STD", "sex wali bimari", "secret problem"],
+ "usual_departments": ["urology", "gynecology"],
+ "danger_checks": [
+  {"ask_about": "woman with severe lower belly pain, fever or shivering, or feeling very unwell", "if_yes": "emergency"},
+  {"ask_about": "pregnant with sores, blisters or discharge", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "what: sore, blisters, warts or lumps, discharge (colour), itching, pain passing urine", "why": "points to herpes, other STIs or thrush", "changes": "doctor"},
+  {"point": "man or woman (by anatomy)", "why": "women go to gynecology, men to urology", "changes": "routing"},
+  {"point": "since when; painful or painless; has it happened before", "why": "recurring blisters suggest herpes", "changes": "doctor"},
+  {"point": "pregnant", "why": "herpes near birth risks the baby", "changes": "safety"},
+  {"point": "recent new partner, or a partner with symptoms", "why": "decides testing; STIs can take up to 7 weeks to show on a test; partners may need treatment", "changes": "doctor"},
+  {"point": "fever, pelvic pain, bleeding", "why": "pelvic infection can need urgent care", "changes": "safety"},
+  {"point": "diabetes, recent antibiotics", "why": "thrush risk", "changes": "doctor"},
+  {"point": "ulcers in the mouth, skin rash, painful joints", "why": "a body-wide cause is possible", "changes": "routing"}],
+ "switches": [
+  {"if": "woman", "then": "gynecology"},
+  {"if": "ulcers in mouth and genitals with joint pain", "then": "general_medicine"}],
+ "saved_context_matters": ["diabetes or low immunity: thrush and infections more likely"],
+ "special_groups": {"pregnant": "see a midwife or doctor urgently"},
+ "india_context": "Often called 'gupt rog'. Many STIs have no symptoms; testing is the only way to know.",
+ "sensitive_notes": "Never ask how many partners, and never assume marriage, partner gender or that the person was unfaithful. If needed, ask only whether anyone else might need checking. Clinics can tell partners without naming the person. If family may be nearby, offer yes/no questions or a call back. Say answers stay private.",
+ "sources": [
+  {"title": "NHS: Sexually transmitted infections", "url": "https://www.nhs.uk/conditions/sexually-transmitted-infections-stis/"},
+  {"title": "NHS: Genital herpes", "url": "https://www.nhs.uk/conditions/genital-herpes/"},
+  {"title": "NHS: Vaginal thrush", "url": "https://www.nhs.uk/conditions/vaginal-thrush/"},
+  {"title": "NHS: Pelvic inflammatory disease", "url": "https://www.nhs.uk/conditions/pelvic-inflammatory-disease-pid/"},
+  {"title": "NHS: Mouth ulcers", "url": "https://www.nhs.uk/conditions/mouth-ulcers/"}]
+}

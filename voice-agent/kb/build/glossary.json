@@ -1,0 +1,254 @@
+{
+ "kind": "glossary",
+ "terms": [
+  {
+   "say": "sugar",
+   "means": "diabetes, or a blood sugar reading; 'sugar low' means a hypo",
+   "languages": "all"
+  },
+  {
+   "say": "BP",
+   "means": "usually high blood pressure ('BP hai'); 'BP low' is said for dizziness or weakness too, so ask which",
+   "languages": "all"
+  },
+  {
+   "say": "pressure",
+   "means": "blood pressure, usually high",
+   "languages": "all"
+  },
+  {
+   "say": "gas",
+   "means": "bloating, burping, acidity or wind; may be said for chest or upper-belly pain or burning, which can be a heart problem, so check for chest pain, breathlessness or sweating",
+   "languages": "all"
+  },
+  {
+   "say": "acidity / chhati mein jalan",
+   "means": "heartburn or sour burps; a burning chest can also be a heart symptom, so check",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "weakness / kamzori",
+   "means": "tiredness or low energy; may also hide one-sided weakness (stroke), low sugar, anaemia, low mood, or a sexual problem in men ('mardana kamzori', 'gupt kamzori')",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "loose motions / dast / patla paikhana",
+   "means": "diarrhoea; ask about blood and how often",
+   "languages": "Indian English, Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "pet kharap",
+   "means": "upset stomach, often loose motions",
+   "languages": "Bengali"
+  },
+  {
+   "say": "chakkar / chakkar aana",
+   "means": "dizziness, spinning, light-headedness or feeling faint; can also mean a blackout",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "matha ghora",
+   "means": "dizziness, giddiness",
+   "languages": "Bengali"
+  },
+  {
+   "say": "thalai suthal",
+   "means": "giddiness",
+   "languages": "Tamil"
+  },
+  {
+   "say": "sardi-khansi / zukam",
+   "means": "common cold and cough",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "jalubu",
+   "means": "common cold",
+   "languages": "Telugu"
+  },
+  {
+   "say": "negadi",
+   "means": "common cold",
+   "languages": "Kannada"
+  },
+  {
+   "say": "jaladosham",
+   "means": "cold, runny nose",
+   "languages": "Tamil"
+  },
+  {
+   "say": "nazla",
+   "means": "runny or blocked nose, catarrh, post-nasal drip; sometimes sinus trouble",
+   "languages": "Hindi/Urdu"
+  },
+  {
+   "say": "garmi / body heat / sharir mein garmi",
+   "means": "a folk idea: burning urine, mouth ulcers, boils, burning feet, feeling hot inside; may hide a urine infection or fever",
+   "languages": "Hindi/Urdu, widely used across India, Indian English"
+  },
+  {
+   "say": "thanda lag gaya / sardi lag gayi",
+   "means": "caught a cold or a chill; for a baby, may mean cough, fever or fast breathing",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "bukhar",
+   "means": "fever",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "jwaram / jwara",
+   "means": "fever",
+   "languages": "Telugu / Kannada"
+  },
+  {
+   "say": "kaichal",
+   "means": "fever",
+   "languages": "Tamil"
+  },
+  {
+   "say": "pani",
+   "means": "fever",
+   "languages": "Malayalam"
+  },
+  {
+   "say": "jor / jwor",
+   "means": "fever",
+   "languages": "Bengali"
+  },
+  {
+   "say": "pathri",
+   "means": "stone, usually kidney stone; also gallstone",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "bawaseer / piles",
+   "means": "piles; bleeding from the back passage said as 'bawaseer' may have other causes, so note blood in stool",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "safed pani / white discharge",
+   "means": "vaginal white discharge; often comes with complaints of weakness, back pain and dizziness, and may be a way of voicing stress; infection is less common than people fear",
+   "languages": "Hindi/Urdu, widely used across India, Indian English"
+  },
+  {
+   "say": "mahwari / MC / periods / mahina",
+   "means": "menstrual period; 'MC nahi aayi' means a missed period (ask about pregnancy)",
+   "languages": "Hindi/Urdu, widely used across India, Indian English"
+  },
+  {
+   "say": "nas dabna",
+   "means": "a pinched or pressed nerve: pain or numbness running down an arm or leg, often with neck or back pain",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "nas chadhna",
+   "means": "a sudden muscle cramp, often in the calf",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "dhaat / dhat",
+   "means": "worry about losing semen in urine or at night, with weakness, tiredness, low mood or anxiety; often comes with sexual problems such as erection or early ejaculation",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "gupt rog",
+   "means": "a 'secret' disease: a sexual problem or a sexually transmitted infection",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "khoon ki kami",
+   "means": "anaemia, low haemoglobin",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "peeliya / kamla",
+   "means": "jaundice (yellow eyes or skin)",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "motijhara",
+   "means": "typhoid, in north Indian usage",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "lakwa / paralysis / laqwa",
+   "means": "paralysis, often a stroke; sudden onset is an emergency",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "mirgi / daura / fits",
+   "means": "fits or seizures; 'daura' can also mean a heart attack ('dil ka daura'), so check",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "saans phoolna",
+   "means": "breathlessness",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "haath-pair sunn hona / jhunjhuni",
+   "means": "numbness or tingling in hands or feet",
+   "languages": "Hindi/Urdu, widely used across India"
+  },
+  {
+   "say": "sakkarai / sakkarai noi",
+   "means": "sugar / diabetes",
+   "languages": "Tamil"
+  },
+  {
+   "say": "vayiru vali",
+   "means": "stomach pain",
+   "languages": "Tamil"
+  },
+  {
+   "say": "kadupu noppi",
+   "means": "stomach pain",
+   "languages": "Telugu"
+  },
+  {
+   "say": "hotte novu",
+   "means": "stomach pain",
+   "languages": "Kannada"
+  },
+  {
+   "say": "vayaru vedana",
+   "means": "stomach pain",
+   "languages": "Malayalam"
+  },
+  {
+   "say": "ombol / gas-ombol",
+   "means": "acidity, gas",
+   "languages": "Bengali"
+  },
+  {
+   "say": "tension",
+   "means": "stress, worry or anxiety; sometimes low mood",
+   "languages": "Indian English, all"
+  },
+  {
+   "say": "thyroid",
+   "means": "said as a disease name: 'mujhe thyroid hai' means a thyroid problem, usually underactive, on tablets",
+   "languages": "all"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Trollope-Kumar K. Cultural and biomedical meanings of the complaint of leukorrhea in South Asian women. Trop Med Int Health 2001",
+   "url": "https://experts.mcmaster.ca/scholarly-works/1813079"
+  },
+  {
+   "title": "Udina M et al. Dhat syndrome: a systematic review. Psychosomatics 2013 (abstract via Europe PMC)",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23352282%20AND%20SRC:MED&resultType=core&format=json"
+  },
+  {
+   "title": "NHS: Heart attack symptoms (indigestion-like burning in the chest)",
+   "url": "https://www.nhs.uk/conditions/heart-attack/symptoms/"
+  },
+  {
+   "title": "NHS: Low blood sugar (hypoglycaemia)",
+   "url": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/"
+  }
+ ],
+ "note": "Other entries are ordinary everyday usage, not sourced."
+}

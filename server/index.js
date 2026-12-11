@@ -10,6 +10,8 @@ import { attachWebSocket, setTokenResolver, closeAll } from './events.js';
 import { buildApi, ctx } from './api.js';
 import { ensureVapid } from './push.js';
 import { startReminderTicker } from './sim.js';
+import * as store from './store.js';
+import { attachVoice, voiceAvailable } from './voice-live.js';
 
 export async function createServer() {
   load();
@@ -33,6 +35,7 @@ export async function createServer() {
     }
   }
 
+  app.get('/api/voice/status', (req, res) => res.json({ live: voiceAvailable() }));
   app.use('/api', api);
   app.use('/api', (req, res) => res.status(404).json({ error: `no route ${req.method} ${req.originalUrl}` }));
   // eslint-disable-next-line no-unused-vars
@@ -57,6 +60,7 @@ export async function createServer() {
 
   const server = http.createServer(app);
   attachWebSocket(server);
+  attachVoice(server, { resolveToken: getSession, store });
   startReminderTicker();
   return server;
 }

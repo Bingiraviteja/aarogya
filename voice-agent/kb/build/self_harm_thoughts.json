@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "self_harm_thoughts",
+ "complaint": "Thoughts of suicide or self-harm (safety first)",
+ "people_say": ["marne ka mann karta hai", "jeene ka mann nahi", "sab khatam kar dena", "khud ko khatam karna", "suicide", "main nahi rahunga toh accha", "zindagi se tang", "haath kaatna", "saaganum pola irukku", "chachipovalani undi", "saayabeku anisuttide", "marikkanam ennu thonnunnu", "more jete ichhe korche", "jeev dyavasa vatto"],
+ "usual_departments": ["psychiatry", "psychology"],
+ "danger_checks": [
+  {"ask_about": "has already harmed themselves or taken pills or poison: call 112 or 108 now", "if_yes": "emergency"},
+  {"ask_about": "has a plan or means to act now, or feels they may act soon: 112, and Tele-MANAS 14416", "if_yes": "emergency"},
+  {"ask_about": "any thought of suicide or self-harm, even passing: give Tele-MANAS 14416 (free, 24x7)", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "whether they have hurt themselves or taken anything now", "why": "medical emergency comes first", "changes": "safety"},
+  {"point": "thoughts only, a plan, or intent, and how soon", "why": "doctors grade risk from thought to idea to intent to immediate risk", "changes": "safety"},
+  {"point": "whether they are in a safe place and someone can be with them", "why": "being with others and moving somewhere safe lowers risk", "changes": "safety"},
+  {"point": "alcohol or drugs right now", "why": "raises risk; avoiding them helps", "changes": "safety"},
+  {"point": "past self-harm or attempts", "why": "raises risk", "changes": "safety"},
+  {"point": "feeling hopeless, worthless or a burden", "why": "these thoughts are part of the risk picture", "changes": "doctor"},
+  {"point": "whether they already have a doctor or treatment", "why": "route back to existing care", "changes": "routing"}],
+ "switches": [
+  {"if": "any self-harm thought", "then": "EMERGENCY", "note": "use mental_health_response; do not continue routine triage"}],
+ "saved_context_matters": ["known depression, alcohol use, or past attempt: higher risk; keep safety the only focus"],
+ "special_groups": {},
+ "india_context": "Tele-MANAS 14416 is the Government of India's free, 24x7 mental health line; callers choose their language and are routed to their state's cell. It offers counselling and referral, and is confidential.",
+ "sensitive_notes": "Recognise indirect words: 'tired of living', 'everyone would be better without me', 'want to sleep and not wake'. Ask plainly and calmly; listening and taking them seriously helps more than having answers. Do not argue, judge, or hurry to end the call. Encourage them to tell someone they trust, or ask someone nearby to help. Give 14416 and 112 clearly.",
+ "sources": [
+  {"title": "NHS: Help for suicidal thoughts", "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/"},
+  {"title": "NHS: Stress", "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/"},
+  {"title": "ICMR STW: Depression", "url": "https://stw.icmr.org.in/pdfs/1725952332_psychiatry_depression.pdf"},
+  {"title": "PIB (MoHFW): Tele-MANAS launch, toll-free 14416", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1866498"},
+  {"title": "JIPMER: Tele MANAS public information (MoHFW/NHM)", "url": "https://jipmer.edu.in/Tele-MANAS"}]
+}

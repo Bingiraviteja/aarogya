@@ -1,0 +1,108 @@
+{
+ "kind": "complaint",
+ "id": "fainting",
+ "complaint": "Fainting or blackout",
+ "people_say": [
+  "behosh ho gaya",
+  "chakkar khake gir gaya",
+  "mayangi vizhundhaar",
+  "spruha tappindi",
+  "prajne tappitu",
+  "bodham poyi",
+  "ojnan hoye gechilo",
+  "shuddh harpali",
+  "blackout"
+ ],
+ "usual_departments": [
+  "general_medicine",
+  "cardiology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "not breathing normally, or not waking within a minute, or not fully recovered",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "chest pain or pounding or irregular heartbeat",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "shaking or jerking during the episode, or a serious injury",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "fainted while exercising or while lying down",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "what they were doing just before: standing up, heat, hunger, pain, upset",
+   "why": "common harmless triggers",
+   "changes": "doctor"
+  },
+  {
+   "point": "warning feelings before: sweating, warmth, nausea, blurry vision",
+   "why": "typical of a simple faint",
+   "changes": "doctor"
+  },
+  {
+   "point": "what a witness saw: how long, any jerking",
+   "why": "jerking points to a fit; neurology",
+   "changes": "routing"
+  },
+  {
+   "point": "how they were after: quick recovery or confused",
+   "why": "slow recovery is a danger sign",
+   "changes": "safety"
+  },
+  {
+   "point": "first time or repeated",
+   "why": "repeated fainting needs specialist review",
+   "changes": "routing"
+  },
+  {
+   "point": "heart problems or family history",
+   "why": "heart causes need cardiology",
+   "changes": "routing"
+  },
+  {
+   "point": "diabetes, pregnancy, alcohol, medicines",
+   "why": "low sugar, pregnancy and drugs cause fainting",
+   "changes": "routing"
+  }
+ ],
+ "switches": [
+  {
+   "if": "palpitations or fainting on exercise",
+   "then": "cardiology"
+  },
+  {
+   "if": "jerking or fits",
+   "then": "neurology"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  },
+  {
+   "if": "diabetic with low sugar",
+   "then": "diabetes_consultation"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: ask about low sugar readings",
+  "heart disease: treat as urgent"
+ ],
+ "special_groups": {
+  "pregnant": "use pregnancy_issues"
+ },
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Fainting",
+   "url": "https://www.nhs.uk/conditions/fainting/"
+  }
+ ]
+}

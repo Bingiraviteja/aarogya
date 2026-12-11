@@ -1,0 +1,32 @@
+{
+ "kind": "complaint",
+ "id": "hearing_loss_ringing",
+ "complaint": "Hearing loss or ringing in the ears",
+ "people_say": ["kam sunai deta", "ooncha sunna", "kaan bajna", "kaan mein seeti", "kaan mein awaaz", "kaadhu sariyaa kekkala", "chevulu vinapadatledu", "kivi kelisalla", "chevi kelkkunnilla", "kaane kom shuni", "kami aiku yete"],
+ "usual_departments": ["ent"],
+ "danger_checks": [
+  {"ask_about": "ringing after a head injury", "if_yes": "emergency"},
+  {"ask_about": "ringing with sudden hearing loss, face weakness, or spinning dizziness", "if_yes": "emergency"},
+  {"ask_about": "sudden hearing loss in one or both ears", "if_yes": "same_day"},
+  {"ask_about": "ringing that pulses with the heartbeat", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "sudden or gradual; one ear or both", "why": "sudden loss is urgent", "changes": "safety"},
+  {"point": "ringing: constant, getting worse, pulsing", "why": "pulsing needs an urgent check", "changes": "safety"},
+  {"point": "dizziness, face weakness", "why": "inner ear or nerve causes", "changes": "safety"},
+  {"point": "pain, discharge, blocked or itchy ear", "why": "infection or wax", "changes": "doctor"},
+  {"point": "loud noise at work or music", "why": "noise damage", "changes": "doctor"},
+  {"point": "medicines: some antibiotics, chemotherapy, NSAIDs, aspirin", "why": "can cause ringing", "changes": "doctor"},
+  {"point": "effect on sleep, mood, concentration", "why": "may need support", "changes": "routing"},
+  {"point": "child: speech milestones or lost speech", "why": "red flags for urgent hearing testing", "changes": "routing"}],
+ "switches": [
+  {"if": "a child, or speech delay", "then": "pediatrics"},
+  {"if": "sleep or mood badly affected", "then": "psychology"}],
+ "saved_context_matters": ["diabetes or thyroid disease: possible contributors to ringing"],
+ "special_groups": {"child": "urgent hearing check if: no head turn to voice at 6 months, no babbling at 1 year, no 'mama' at 18 months, under 10 words at 2 years, or any loss of speech"},
+ "india_context": "ICMR STW: disabling hearing loss in children harms language and learning; common causes are wax, middle-ear fluid and eardrum perforation.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Hearing loss", "url": "https://www.nhs.uk/conditions/hearing-loss/"},
+  {"title": "NHS: Tinnitus", "url": "https://www.nhs.uk/conditions/tinnitus/"},
+  {"title": "ICMR STW: Hearing Impairment in Children", "url": "https://stw.icmr.org.in/pdfs/1725952350_ent_hearing_impairment.pdf"}]
+}

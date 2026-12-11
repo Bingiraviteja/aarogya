@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "knee_or_joint_pain",
+ "complaint": "Knee or joint pain",
+ "people_say": ["ghutne mein dard", "joint pain", "jodon ka dard", "gathiya", "vaat ka dard", "moottu vali", "keellu noppulu", "mandi novu", "muttu vedana", "hatu byatha", "gudghe dukhi"],
+ "usual_departments": ["orthopedics"],
+ "danger_checks": [
+  {"ask_about": "after a fall or injury: very bad pain, cannot bear weight, joint out of place, or numbness", "if_yes": "emergency"},
+  {"ask_about": "joint hot, red and swollen with fever or feeling unwell", "if_yes": "same_day"},
+  {"ask_about": "knee locks or gives way, or cannot be moved", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "which joints; one or many; both sides alike", "why": "one hot joint suggests gout or infection; both sides alike suggests rheumatoid arthritis", "changes": "doctor"},
+  {"point": "injury: twist, pop, crack", "why": "ligament or cartilage tear, or fracture", "changes": "safety"},
+  {"point": "swelling, warmth, redness, fever", "why": "infection or gout", "changes": "safety"},
+  {"point": "morning stiffness over 30 minutes, or pain with use that eases with rest", "why": "inflammatory vs wear-and-tear", "changes": "doctor"},
+  {"point": "locking, giving way, cannot straighten", "why": "mechanical damage", "changes": "doctor"},
+  {"point": "age and weight", "why": "osteoarthritis is common after 45", "changes": "doctor"},
+  {"point": "difficulty with stairs, standing up, sitting cross-legged, squatting", "why": "function guides treatment", "changes": "doctor"},
+  {"point": "on blood thinners", "why": "bleeding into the joint", "changes": "safety"}],
+ "switches": [
+  {"if": "diagnosed and wants exercises", "then": "physiotherapy"},
+  {"if": "a child", "then": "pediatrics"}],
+ "saved_context_matters": ["on blood thinners: bleeding into joint", "gout history: likely flare"],
+ "special_groups": {"child": "joint problems in a child should see a doctor"},
+ "india_context": "ICMR STW for knee osteoarthritis advises the doctor on avoiding cross-legged sitting and squatting where possible.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Knee pain", "url": "https://www.nhs.uk/conditions/knee-pain/"},
+  {"title": "NHS: Joint pain", "url": "https://www.nhs.uk/conditions/joint-pain/"},
+  {"title": "ICMR STW: Osteoarthritis of Knee", "url": "https://stw.icmr.org.in/pdfs/1726645313_10_osteoarthritis.pdf"}]
+}

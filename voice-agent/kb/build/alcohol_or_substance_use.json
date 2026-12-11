@@ -1,0 +1,33 @@
+{
+ "kind": "complaint",
+ "id": "alcohol_or_substance_use",
+ "complaint": "Alcohol or drug use worries",
+ "people_say": ["daru", "sharab", "peena chhodna hai", "drinking problem", "nasha", "ganja", "addiction", "kudi", "thanni", "taagudu", "kudita", "mod khawa", "daru pine", "gutka"],
+ "usual_departments": ["psychiatry"],
+ "danger_checks": [
+  {"ask_about": "after stopping or cutting down: shaking, confusion, seeing or hearing things, or a fit", "if_yes": "emergency"},
+  {"ask_about": "overdose or poisoning", "if_yes": "emergency"},
+  {"ask_about": "vomiting blood", "if_yes": "emergency"},
+  {"ask_about": "head injury while intoxicated", "if_yes": "emergency"},
+  {"ask_about": "any thought of ending their life or harming themselves (use mental_health_response: Tele-MANAS 14416; 112 if in immediate danger)", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "what substance, how much, how often, since when; morning drinking", "why": "sets severity and the plan", "changes": "doctor"},
+  {"point": "time of last use and amount", "why": "withdrawal starts 6-12 hours after the last drink", "changes": "safety"},
+  {"point": "withdrawal when cutting down: shakes, sweating, poor sleep, anxiety; past fits or hallucinations", "why": "stopping suddenly can be dangerous if dependent; past fits need hospital care", "changes": "safety"},
+  {"point": "craving, cannot control amount, needing more for the same effect", "why": "signs of dependence", "changes": "doctor"},
+  {"point": "harms: stomach, liver or yellow eyes, numb feet, accidents, fights, work, money, legal", "why": "complications change urgency and care", "changes": "doctor"},
+  {"point": "mood, self-harm thoughts, other mental illness", "why": "common together", "changes": "safety"},
+  {"point": "past attempts to stop, treatment, reasons for relapse", "why": "guides the plan", "changes": "doctor"},
+  {"point": "other substances, including sleeping pills", "why": "poly-substance use needs a higher level of care", "changes": "routing"}],
+ "switches": [
+  {"if": "yellow eyes, belly swelling or black stools", "then": "gastroenterology", "note": "check emergency signs first"},
+  {"if": "wants counselling only", "then": "psychology"}],
+ "saved_context_matters": ["liver disease or diabetes: note for the doctor", "past withdrawal fits: hospital-level care"],
+ "special_groups": {},
+ "india_context": "Tele-MANAS 14416 is the Government of India's free, 24x7 mental health line; callers choose their language and are routed to their state's cell. ICMR STW recommends asking every patient about alcohol, in a non-judgemental way.",
+ "sensitive_notes": "Often a family member calls; ask whether the person knows and wants help, and keep it about health, not blame. Use their word (daru, peena). Do not lecture or moralise. Reassure them the answers are private; some fear police or job trouble.",
+ "sources": [
+  {"title": "NHS: Alcohol misuse", "url": "https://www.nhs.uk/conditions/alcohol-misuse/"},
+  {"title": "ICMR STW: Alcohol Use Disorders", "url": "https://stw.icmr.org.in/pdfs/1725952335_psychiatry_alcohol_use_disorders.pdf"},
+  {"title": "PIB (MoHFW): Tele-MANAS launch, toll-free 14416", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1866498"}]
+}

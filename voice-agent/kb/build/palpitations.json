@@ -1,0 +1,93 @@
+{
+ "kind": "complaint",
+ "id": "palpitations",
+ "complaint": "Palpitations",
+ "people_say": [
+  "dhadkan tez",
+  "dil ki dhadkan badh gayi",
+  "ghabrahat",
+  "nenju padapadappu",
+  "nenjidippu",
+  "buk dhorphor",
+  "chhatit dhadhad",
+  "heart racing"
+ ],
+ "usual_departments": [
+  "cardiology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "palpitations now that do not settle, or with chest pain, breathlessness, or fainting",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "these happened earlier but have now stopped",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "happening now, and how long episodes last",
+   "why": "over a few minutes or ongoing needs review",
+   "changes": "safety"
+  },
+  {
+   "point": "what it feels like: fast, irregular, skipped beats, pounding",
+   "why": "the doctor uses this to judge rhythm problems",
+   "changes": "doctor"
+  },
+  {
+   "point": "how often, and whether more frequent lately",
+   "why": "recurring or increasing episodes need cardiology",
+   "changes": "routing"
+  },
+  {
+   "point": "triggers: tea or coffee, alcohol, tobacco, stress, poor sleep, exercise, new medicines",
+   "why": "common harmless causes",
+   "changes": "doctor"
+  },
+  {
+   "point": "tiredness and pale skin, or weight loss, tremor and feeling anxious",
+   "why": "suggest anaemia or overactive thyroid",
+   "changes": "routing"
+  },
+  {
+   "point": "known heart condition, earlier stroke, or family heart problems",
+   "why": "raises concern; irregular rhythm carries stroke risk",
+   "changes": "safety"
+  },
+  {
+   "point": "pregnancy or menopause",
+   "why": "both can bring palpitations",
+   "changes": "routing"
+  }
+ ],
+ "switches": [
+  {
+   "if": "known overactive thyroid",
+   "then": "endocrinology"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  }
+ ],
+ "saved_context_matters": [
+  "known heart disease or earlier stroke: do not treat as minor"
+ ],
+ "special_groups": {
+  "pregnant": "use pregnancy_issues"
+ },
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Heart palpitations",
+   "url": "https://www.nhs.uk/conditions/heart-palpitations/"
+  },
+  {
+   "title": "ICMR STW: Atrial fibrillation",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823343_cardiology_1-1.pdf"
+  }
+ ]
+}

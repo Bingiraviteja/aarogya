@@ -1,0 +1,40 @@
+{
+ "kind": "test",
+ "id": "semen_analysis",
+ "test": "Semen analysis",
+ "people_say": [
+  "semen test",
+  "sperm count",
+  "semen analysis",
+  "virya ki jaanch"
+ ],
+ "what_it_measures": "The amount of semen and the number, movement and shape of sperm.",
+ "how_to_read": "Volume 1.5-5.0 mL; count 20-150 million per mL; at least about 60% with normal shape and forward movement (labs may use other cut-offs). The range printed on the person's own report wins over these. One abnormal result does not always mean a fertility problem; further testing may be needed.",
+ "what_moves_it": "Days since last ejaculation (2-3 days advised; more than 5 can lower quality), and how the sample was collected.",
+ "which_doctor": [
+  "infertility",
+  "urology"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "how long the couple has been trying, and if the partner has been checked",
+   "why": "the infertility doctor sees the couple together"
+  },
+  {
+   "point": "days of abstinence before the sample",
+   "why": "affects count and quality"
+  },
+  {
+   "point": "previous semen reports",
+   "why": "one report alone is not enough"
+  }
+ ],
+ "never_say": "Never say the man cannot have children, and never suggest supplements.",
+ "sources": [
+  {
+   "title": "MedlinePlus: Semen analysis",
+   "url": "https://medlineplus.gov/ency/article/003627.htm"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "kind": "test",
+ "id": "widal_typhoid",
+ "test": "Widal test (typhoid)",
+ "people_say": [
+  "Widal",
+  "typhoid test",
+  "motijhara test",
+  "TO TH titre",
+  "Typhidot"
+ ],
+ "what_it_measures": "Antibodies the body makes against typhoid germs; it does not find the germ itself.",
+ "how_to_read": "Reported as titres such as 1:80 or 1:160 for 'O' and 'H'. Cut-offs differ between labs and regions because many healthy people here already carry antibodies. A single test is unreliable; blood culture is the reference test.",
+ "what_moves_it": "Past typhoid, vaccination, other infections and the day of fever all change the titre; early in the illness it may be negative.",
+ "which_doctor": [
+  "general_medicine",
+  "pediatrics"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "how many days of fever, and if antibiotics were already taken",
+   "why": "both change what the result can mean"
+  },
+  {
+   "point": "whether a blood culture was also done",
+   "why": "culture is the test the doctor relies on"
+  },
+  {
+   "point": "severe belly pain, confusion, or blood in stool",
+   "why": "needs urgent care whatever the report says"
+  }
+ ],
+ "never_say": "A positive Widal alone does not mean typhoid, and a negative does not rule it out. Never call it typhoid or suggest antibiotics.",
+ "sources": [
+  {
+   "title": "CDC: Typhoid and paratyphoid fever clinical guidance",
+   "url": "https://www.cdc.gov/typhoid-fever/hcp/clinical-guidance/index.html"
+  },
+  {
+   "title": "Mukhopadhyay B et al. Typhoid fever: Control & challenges in India. IJMR 2019",
+   "url": "https://ijmr.org.in/typhoid-fever-control-challenges-in-india/"
+  },
+  {
+   "title": "Lalremruata R et al. Retrospective audit of the Widal test in an endemic region. JCDR 2014 (abstract via Europe PMC)",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC4079999&resultType=core&format=json"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "kind": "test",
+ "id": "ecg_report",
+ "test": "ECG",
+ "people_say": [
+  "ECG",
+  "EKG",
+  "heart graph",
+  "dil ki jaanch",
+  "TMT"
+ ],
+ "what_it_measures": "Records the electrical activity of the heart: its rate and rhythm.",
+ "how_to_read": "The machine prints heart rate and an automatic comment, but the reading needs a doctor. A stress ECG (TMT) records during exercise; a portable one records for 24-48 hours or longer.",
+ "what_moves_it": "",
+ "which_doctor": [
+  "cardiology"
+ ],
+ "urgent_if": "Any chest pain, pressure, or a burning feeling like indigestion, breathlessness, sweating or fainting now is an emergency, whatever the ECG printout says.",
+ "useful_questions": [
+  {
+   "point": "chest pain, breathlessness or palpitations now or recently",
+   "why": "symptoms decide urgency, not the printout"
+  },
+  {
+   "point": "why the ECG was done (check-up, before surgery, symptoms)",
+   "why": "shapes what the cardiologist needs"
+  },
+  {
+   "point": "diabetes, high BP, smoking, known heart disease",
+   "why": "the doctor's risk picture"
+  }
+ ],
+ "never_say": "Never read the machine's automatic comment as a diagnosis, and never say a normal ECG means the heart is fine.",
+ "sources": [
+  {
+   "title": "NHS: Electrocardiogram (ECG)",
+   "url": "https://www.nhs.uk/conditions/electrocardiogram/"
+  },
+  {
+   "title": "NHS: Heart attack symptoms",
+   "url": "https://www.nhs.uk/conditions/heart-attack/symptoms/"
+  }
+ ]
+}

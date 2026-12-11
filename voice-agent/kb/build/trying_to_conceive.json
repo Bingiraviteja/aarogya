@@ -1,0 +1,31 @@
+{
+ "kind": "complaint",
+ "id": "trying_to_conceive",
+ "complaint": "Trying to conceive without success",
+ "people_say": ["baby nahi ho raha", "bachcha nahi ho raha", "conceive nahi ho raha", "good news nahi aayi", "trying for baby", "no issues", "kuzhandhai illai", "pillalu kaledu", "makkalu aagilla", "mool hot nahi", "IVF", "IUI"],
+ "usual_departments": ["infertility"],
+ "danger_checks": [
+  {"ask_about": "missed period with sudden sharp one-sided lower belly pain, shoulder tip pain, or fainting", "if_yes": "emergency"}],
+ "history_points": [
+  {"point": "how long trying, and the woman's age", "why": "under 35: after 12 months; over 35: after 6 months; over 40: right away", "changes": "routing"},
+  {"point": "periods: regular or not, cycle length, heavy or painful, long gaps", "why": "irregular cycles suggest ovulation problems; painful periods suggest endometriosis", "changes": "doctor"},
+  {"point": "past pregnancies, miscarriages, MTP or ectopic", "why": "changes what is looked for", "changes": "doctor"},
+  {"point": "how often they have sex, timing, knowledge of fertile days, pain during sex", "why": "a common correctable factor", "changes": "doctor"},
+  {"point": "partner's side: erection or ejaculation problems, past illness, surgery, tests", "why": "both partners contribute in 30-40% of couples; both are evaluated", "changes": "routing"},
+  {"point": "past TB, pelvic infection, pelvic or belly surgery, chemotherapy", "why": "tubal damage and genital TB matter", "changes": "doctor"},
+  {"point": "tests or treatment done so far", "why": "avoids repeating and sets the next step", "changes": "doctor"},
+  {"point": "smoking, alcohol, weight, heat or chemical exposure at work, time living apart", "why": "affect fertility and timing", "changes": "doctor"}],
+ "switches": [
+  {"if": "main concern is erection or ejaculation", "then": "sexology"},
+  {"if": "pregnancy test positive", "then": "pregnancy_issues"},
+  {"if": "period problems without wish to conceive now", "then": "gynecology"}],
+ "saved_context_matters": ["diabetes, high BP or thyroid: relevant to fertility work-up", "past TB: doctor may check for genital TB"],
+ "special_groups": {"older_adult": "woman over 40: evaluation should start right away"},
+ "india_context": "ICMR STW asks about work patterns including separation from partner, consanguinity, and genital TB (endometrial sampling for TB). The male STW says both partners are examined together.",
+ "sensitive_notes": "Couples often face family pressure and blame, usually on the woman; say that both partners are usually checked. Do not assume a husband-wife couple or that the caller is the woman. Ask about sex frequency plainly and briefly. Offer privacy if relatives are near.",
+ "sources": [
+  {"title": "NHS: Infertility", "url": "https://www.nhs.uk/conditions/infertility/"},
+  {"title": "NHS: Ectopic pregnancy", "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/"},
+  {"title": "ICMR STW: Female Infertility", "url": "https://stw.icmr.org.in/pdfs/1726568410_female_infertility.pdf"},
+  {"title": "ICMR STW: Male Infertility", "url": "https://stw.icmr.org.in/pdfs/1725952326_urology_male_infertility.pdf"}]
+}

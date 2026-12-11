@@ -1,0 +1,113 @@
+{
+ "kind": "complaint",
+ "id": "chest_pain",
+ "complaint": "Chest pain",
+ "people_say": [
+  "seene mein dard",
+  "chhati mein dard",
+  "chhati mein bharipan",
+  "nenju vali",
+  "gunde noppi",
+  "ede novu",
+  "nenju vedana",
+  "buke byatha",
+  "chhatit dukhtay",
+  "chest heaviness",
+  "gas in chest"
+ ],
+ "usual_departments": [
+  "cardiology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "pain or pressure now that does not go away, or has lasted more than 20 minutes at rest",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "pain spreading to arm, neck, jaw, back or stomach",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "chest pain with sweating, feeling sick, light-headed or breathless",
+   "if_yes": "emergency"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "is it there now, and how long each episode lasts",
+   "why": "pain at rest or over 20 minutes counts as acute coronary syndrome",
+   "changes": "safety"
+  },
+  {
+   "point": "what it feels like and where: spread-out heaviness behind the breastbone vs a pinpoint, pricking pain",
+   "why": "pinpoint or stabbing pain, or pain changing with breathing or arm movement, makes angina less likely",
+   "changes": "routing"
+  },
+  {
+   "point": "brought on by walking or exertion (especially after meals) and eased by rest",
+   "why": "typical of angina; cardiology",
+   "changes": "routing"
+  },
+  {
+   "point": "new in the last month or getting worse",
+   "why": "new or worsening angina is treated as urgent",
+   "changes": "safety"
+  },
+  {
+   "point": "link to food, sour taste, bloating",
+   "why": "heartburn; may route to gastroenterology",
+   "changes": "routing"
+  },
+  {
+   "point": "worse breathing in with fever or coloured phlegm",
+   "why": "chest infection",
+   "changes": "routing"
+  },
+  {
+   "point": "recent injury or strain, or a blistering rash",
+   "why": "muscle strain or shingles",
+   "changes": "routing"
+  },
+  {
+   "point": "smoking, diabetes, high BP, cholesterol, heart disease, family heart attacks under 60",
+   "why": "raise the chance it is the heart",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "starts after eating with sour taste and no exertion link",
+   "then": "gastroenterology"
+  },
+  {
+   "if": "after chest injury or exercise strain",
+   "then": "orthopedics"
+  },
+  {
+   "if": "tingling then blistering rash",
+   "then": "dermatology"
+  },
+  {
+   "if": "fever and cough with pain on breathing",
+   "then": "general_medicine"
+  }
+ ],
+ "saved_context_matters": [
+  "known heart disease, diabetes, high BP: ask about exertion, breathlessness and sweating early"
+ ],
+ "special_groups": {
+  "older_adult": "angina can show as breathlessness or fatigue on exertion, sweating or upper-belly discomfort"
+ },
+ "india_context": "Heart pain can feel like burning or indigestion, so ask about exertion and sweating before treating it as acidity or gas.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Chest pain",
+   "url": "https://www.nhs.uk/conditions/chest-pain/"
+  },
+  {
+   "title": "ICMR STW: Stable angina",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823342_cardiology_1-6.pdf"
+  }
+ ]
+}

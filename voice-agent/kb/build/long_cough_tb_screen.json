@@ -1,0 +1,119 @@
+{
+ "kind": "complaint",
+ "id": "long_cough_tb_screen",
+ "complaint": "Cough over two weeks (TB screen)",
+ "people_say": [
+  "do hafte se khansi",
+  "TB",
+  "tapedik",
+  "kshay rog",
+  "balgam mein khoon",
+  "kasa noi",
+  "kshaya vyadhi",
+  "kshaya roga",
+  "kshayam",
+  "jokkha",
+  "kshayaroga"
+ ],
+ "usual_departments": [
+  "pulmonology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "stiff neck with severe headache, a fit, sudden confusion, or weakness",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "severe breathlessness",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "coughing up blood",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "how long the cough has lasted",
+   "why": "over 2 weeks makes them presumptive TB under NTEP and needs a sputum test",
+   "changes": "routing"
+  },
+  {
+   "point": "phlegm and any blood in it",
+   "why": "blood needs urgent review",
+   "changes": "safety"
+  },
+  {
+   "point": "fever over 2 weeks, night sweats, weight loss, poor appetite",
+   "why": "the TB symptom set",
+   "changes": "doctor"
+  },
+  {
+   "point": "anyone at home or close by with TB",
+   "why": "close contact raises risk",
+   "changes": "doctor"
+  },
+  {
+   "point": "TB before, and whether treatment was completed",
+   "why": "TB that was not treated properly raises the risk",
+   "changes": "doctor"
+  },
+  {
+   "point": "HIV, diabetes, or weak immunity",
+   "why": "higher risk; NTEP sends people with HIV straight to rapid molecular tests",
+   "changes": "safety"
+  },
+  {
+   "point": "smoking or alcohol",
+   "why": "add to risk",
+   "changes": "doctor"
+  },
+  {
+   "point": "swollen glands in the neck",
+   "why": "lymph node TB",
+   "changes": "routing"
+  },
+  {
+   "point": "tests done: sputum, X-ray, molecular test",
+   "why": "doctor needs results",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "child",
+   "then": "pediatrics"
+  },
+  {
+   "if": "neck lump without cough",
+   "then": "general_surgery",
+   "note": "use lump guide"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes or HIV: higher TB risk"
+ ],
+ "special_groups": {
+  "child": "fever or cough over 2 weeks or poor weight gain; use pediatrics"
+ },
+ "india_context": "Under NTEP, anyone with a cough over 2 weeks should get a sputum test at a designated microscopy centre. UK advice uses 3 weeks; follow India's 2 weeks.",
+ "sensitive_notes": "TB carries stigma; ask about contacts gently and without judgement.",
+ "sources": [
+  {
+   "title": "NTEP: presumptive pulmonary TB and diagnostic algorithm",
+   "url": "https://ntep.in/node/1743"
+  },
+  {
+   "title": "NHS: Tuberculosis (TB)",
+   "url": "https://www.nhs.uk/conditions/tuberculosis-tb/"
+  },
+  {
+   "title": "ICMR STW Vol II: Pulmonary and extrapulmonary TB",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1733131854_icmr_stw_ptb_eptb.pdf"
+  },
+  {
+   "title": "ICMR STW: Acute respiratory infections",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725963734_pulmonology_acute_respiratory_infections.pdf"
+  }
+ ]
+}

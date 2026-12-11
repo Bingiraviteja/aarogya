@@ -1,0 +1,137 @@
+{
+ "kind": "complaint",
+ "id": "vomiting",
+ "complaint": "Vomiting or nausea",
+ "people_say": [
+  "ulti",
+  "ji machalna",
+  "ubkai",
+  "vaanthi",
+  "vanthulu",
+  "chhardi",
+  "bomi",
+  "malmal",
+  "vomiting"
+ ],
+ "usual_departments": [
+  "gastroenterology",
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "vomiting blood, or vomit that looks like coffee grounds or is green",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "sudden severe headache, or stiff neck with pain on looking at light",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "sudden severe tummy pain",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "may have swallowed something poisonous",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "confused, very drowsy, or fast or difficult breathing",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "unable to keep any fluids down, or vomiting for more than 2 days",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "since when and how often",
+   "why": "vomiting beyond 2 days needs a doctor",
+   "changes": "safety"
+  },
+  {
+   "point": "keeping fluids down, and passing urine",
+   "why": "dehydration is the main risk",
+   "changes": "safety"
+  },
+  {
+   "point": "what the vomit looks like",
+   "why": "blood, coffee-ground or green vomit is an emergency",
+   "changes": "safety"
+  },
+  {
+   "point": "loose motions, fever, or others who ate the same food ill",
+   "why": "stomach bug or food poisoning",
+   "changes": "doctor"
+  },
+  {
+   "point": "belly pain and where",
+   "why": "pain pattern can point to surgery or gastro causes",
+   "changes": "routing"
+  },
+  {
+   "point": "headache, spinning, or motion sickness",
+   "why": "migraine or inner-ear causes",
+   "changes": "routing"
+  },
+  {
+   "point": "could she be pregnant",
+   "why": "pregnancy is a common cause; changes department",
+   "changes": "routing"
+  },
+  {
+   "point": "diabetes and recent sugar readings",
+   "why": "vomiting with belly pain and fast breathing can be a diabetic emergency",
+   "changes": "safety"
+  },
+  {
+   "point": "new medicines",
+   "why": "side effect",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  },
+  {
+   "if": "child",
+   "then": "pediatrics"
+  },
+  {
+   "if": "room spinning",
+   "then": "ent",
+   "note": "use dizziness guide"
+  },
+  {
+   "if": "diabetic with high sugar",
+   "then": "EMERGENCY",
+   "note": "if drowsy, fast breathing or belly pain"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: ask sugar readings and drowsiness early",
+  "pregnancy: route to pregnancy_issues"
+ ],
+ "special_groups": {
+  "older_adult": "dehydrates faster; ask about urine",
+  "pregnant": "use pregnancy_issues"
+ },
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Diarrhoea and vomiting",
+   "url": "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/"
+  },
+  {
+   "title": "ICMR STW: Diabetic ketoacidosis",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567244_diabetic_ketoacidosis.pdf"
+  },
+  {
+   "title": "NHS: High blood sugar (hyperglycaemia)",
+   "url": "https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/"
+  }
+ ]
+}

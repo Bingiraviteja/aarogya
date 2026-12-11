@@ -1,0 +1,136 @@
+{
+ "kind": "complaint",
+ "id": "abdominal_pain",
+ "complaint": "Stomach or abdominal pain",
+ "people_say": [
+  "pet dard",
+  "pet mein dard",
+  "vayiru vali",
+  "hotte novu",
+  "kadupu noppi",
+  "vayaru vedana",
+  "pet byatha",
+  "pot dukhtay",
+  "gas pain",
+  "stomach pain"
+ ],
+ "usual_departments": [
+  "gastroenterology",
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "sudden, severe pain, or a hard, tight belly",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "vomiting blood or coffee-ground or green vomit",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "a lot of blood from the bottom, or black sticky stools",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "cannot pass urine, or cannot pass stool or wind",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "pregnant, or pain that has suddenly got much worse",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "where exactly the pain is and whether it moves",
+   "why": "lower right suggests appendix; under right ribs gallstones; to the groin with burning urine kidney stone; upper with heartburn indigestion",
+   "changes": "routing"
+  },
+  {
+   "point": "sudden or gradual, and since when",
+   "why": "sudden severe pain is an emergency",
+   "changes": "safety"
+  },
+  {
+   "point": "how bad: constant and stopping sleep or movement, or comes and goes",
+   "why": "severity guides urgency",
+   "changes": "safety"
+  },
+  {
+   "point": "vomiting, loose motions or constipation",
+   "why": "stomach bug, food poisoning or bowel cause",
+   "changes": "routing"
+  },
+  {
+   "point": "blood in stool or black stools",
+   "why": "bleeding needs urgent care",
+   "changes": "safety"
+  },
+  {
+   "point": "fever, or burning urine",
+   "why": "infection; urine symptoms route to urology",
+   "changes": "routing"
+  },
+  {
+   "point": "periods, missed period or abnormal discharge",
+   "why": "gynecological or pregnancy cause",
+   "changes": "routing"
+  },
+  {
+   "point": "lump in the tummy, or weight loss",
+   "why": "needs examination",
+   "changes": "routing"
+  },
+  {
+   "point": "painkillers taken regularly",
+   "why": "record only; they irritate the stomach",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "pain in side or back with burning urine",
+   "then": "urology"
+  },
+  {
+   "if": "missed period",
+   "then": "gynecology",
+   "note": "ask about pregnancy before routing"
+  },
+  {
+   "if": "lump or hernia",
+   "then": "general_surgery"
+  },
+  {
+   "if": "child",
+   "then": "pediatrics"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: ask about vomiting and drowsiness (sugar emergencies can show as belly pain)",
+  "regular painkillers: record how often"
+ ],
+ "special_groups": {
+  "pregnant": "any belly pain in pregnancy needs same-day care"
+ },
+ "india_context": "Typhoid spreads through unclean food and water and can cause sudden worsening belly pain; ask about outside food and water.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Stomach ache",
+   "url": "https://www.nhs.uk/conditions/stomach-ache/"
+  },
+  {
+   "title": "NHS: Diarrhoea and vomiting",
+   "url": "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/"
+  },
+  {
+   "title": "ICMR STW: Diabetic ketoacidosis",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567244_diabetic_ketoacidosis.pdf"
+  },
+  {
+   "title": "NHS: Typhoid fever",
+   "url": "https://www.nhs.uk/conditions/typhoid-fever/"
+  }
+ ]
+}

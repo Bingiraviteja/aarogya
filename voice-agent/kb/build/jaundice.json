@@ -1,0 +1,117 @@
+{
+ "kind": "complaint",
+ "id": "jaundice",
+ "complaint": "Jaundice (yellow eyes or skin)",
+ "people_say": [
+  "piliya",
+  "peeliya",
+  "kamla",
+  "manjal kamalai",
+  "pachha kamerlu",
+  "kamale",
+  "manja pitham",
+  "jondis",
+  "kavil",
+  "yellow eyes"
+ ],
+ "usual_departments": [
+  "gastroenterology"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "vomiting blood or black stools",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "fever with chills along with yellow eyes, confusion or drowsiness",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "any new yellowing of eyes or skin",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "since when, and eyes only or skin too",
+   "why": "new jaundice needs a same-day doctor",
+   "changes": "safety"
+  },
+  {
+   "point": "urine colour, stool colour, itching",
+   "why": "dark urine with pale or clay stools and itching suggests blocked bile flow, which may need surgery",
+   "changes": "routing"
+  },
+  {
+   "point": "belly pain and where",
+   "why": "pain with jaundice points to stones or a blockage",
+   "changes": "routing"
+  },
+  {
+   "point": "fever, poor appetite, nausea before the yellowing",
+   "why": "a viral illness start suggests hepatitis",
+   "changes": "doctor"
+  },
+  {
+   "point": "fever with chills, or living in or visiting a malaria area",
+   "why": "jaundice is a danger sign in malaria",
+   "changes": "safety"
+  },
+  {
+   "point": "alcohol intake",
+   "why": "alcohol-related liver disease",
+   "changes": "doctor"
+  },
+  {
+   "point": "medicines, especially TB medicines",
+   "why": "drug-induced hepatitis; record only",
+   "changes": "safety"
+  },
+  {
+   "point": "known sickle cell or blood disorder",
+   "why": "can cause jaundice",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "itching, pale stools, belly pain suggesting blockage",
+   "then": "gastroenterology",
+   "note": "doctor may refer to general_surgery"
+  },
+  {
+   "if": "newborn or child",
+   "then": "pediatrics"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  }
+ ],
+ "saved_context_matters": [
+  "on TB treatment: yellowing needs same-day doctor; do not advise stopping"
+ ],
+ "special_groups": {
+  "child": "jaundice is common in newborns; use pediatrics"
+ },
+ "india_context": "Viral hepatitis, alcohol, medicines (such as TB drugs), gallstones and blood disorders are among the causes the doctor weighs.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Jaundice",
+   "url": "https://www.nhs.uk/conditions/jaundice/"
+  },
+  {
+   "title": "ICMR STW: Jaundice",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567564_jaundice.pdf"
+  },
+  {
+   "title": "NCVBDC: Malaria training module for MPHW 2025",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/Malaria-Training-Module-MPHW-2025.pdf"
+  },
+  {
+   "title": "ICMR STW: Acute GI bleed in adults (Part A)",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567564_gastrointestinal_bleed_part_a.pdf"
+  }
+ ]
+}

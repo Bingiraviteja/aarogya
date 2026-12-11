@@ -1,0 +1,125 @@
+{
+ "kind": "complaint",
+ "id": "dizziness",
+ "complaint": "Dizziness (chakkar): spinning, light-headed or off-balance",
+ "people_say": [
+  "chakkar aana",
+  "sar ghoomna",
+  "aankhon ke aage andhera",
+  "thalai suthal",
+  "mayakkam",
+  "kallu tirugutunnayi",
+  "tale suttu",
+  "thala karakkam",
+  "matha ghora",
+  "bhovaal",
+  "giddiness"
+ ],
+ "usual_departments": [
+  "general_medicine",
+  "neurology",
+  "ent"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "with double vision or loss of vision, hearing loss, trouble speaking, or arm or leg weakness or numbness",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "sudden giddiness with vomiting and loss of balance",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "with chest pain, palpitations, or fainting",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "with severe headache, repeated vomiting, or high fever",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "what it feels like: room spinning, about to faint, or unsteady",
+   "why": "spinning is usually inner ear (ENT); light-headed points to BP, heart or sugar",
+   "changes": "routing"
+  },
+  {
+   "point": "when it happens: on standing up, or with head turns",
+   "why": "standing points to BP drop; head turns to an inner-ear cause",
+   "changes": "routing"
+  },
+  {
+   "point": "hearing loss, ringing, or ear fullness",
+   "why": "inner-ear problem; routes to ENT",
+   "changes": "routing"
+  },
+  {
+   "point": "how long attacks last and how often",
+   "why": "the doctor uses this to tell inner-ear types apart",
+   "changes": "doctor"
+  },
+  {
+   "point": "recent cold or flu",
+   "why": "inner-ear infection often follows one",
+   "changes": "doctor"
+  },
+  {
+   "point": "diabetes and recent sugar readings",
+   "why": "low sugar causes dizziness",
+   "changes": "routing"
+  },
+  {
+   "point": "drinking enough, heat, tiredness, pale skin",
+   "why": "dehydration and anaemia are common causes",
+   "changes": "doctor"
+  },
+  {
+   "point": "new medicine started",
+   "why": "side effect",
+   "changes": "doctor"
+  },
+  {
+   "point": "falls or near-falls",
+   "why": "risk of injury, especially older adults",
+   "changes": "safety"
+  }
+ ],
+ "switches": [
+  {
+   "if": "spinning with hearing loss or ringing",
+   "then": "ent"
+  },
+  {
+   "if": "diabetic with low sugar episodes",
+   "then": "diabetes_consultation"
+  },
+  {
+   "if": "palpitations",
+   "then": "cardiology"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes on insulin or tablets: ask about low readings",
+  "on BP medicines: ask about dizziness on standing"
+ ],
+ "special_groups": {
+  "older_adult": "ask about falls"
+ },
+ "india_context": "'Chakkar' can mean spinning, light-headedness or fainting; ask which.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NHS: Dizziness",
+   "url": "https://www.nhs.uk/conditions/dizziness/"
+  },
+  {
+   "title": "NHS: Vertigo",
+   "url": "https://www.nhs.uk/conditions/vertigo/"
+  },
+  {
+   "title": "ICMR STW: Stroke",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952342_neurology_stroke.pdf"
+  }
+ ]
+}

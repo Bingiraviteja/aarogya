@@ -11,6 +11,7 @@ ENV NODE_ENV=production PORT=8080 DATA_DIR=/app/data
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY server ./server
+COPY voice-agent ./voice-agent
 COPY web/src/voice/scripts.js ./web/src/voice/scripts.js
 COPY web/src/links.js ./web/src/links.js
 COPY web/src/ui/format.js ./web/src/ui/format.js

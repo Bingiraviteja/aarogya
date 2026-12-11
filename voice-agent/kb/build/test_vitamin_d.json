@@ -1,0 +1,41 @@
+{
+ "kind": "test",
+ "id": "vitamin_d",
+ "test": "Vitamin D (25-OH vitamin D)",
+ "people_say": [
+  "vitamin D",
+  "vit D3",
+  "25 OH vitamin D",
+  "dhoop wala vitamin"
+ ],
+ "what_it_measures": "How much vitamin D the body has stored.",
+ "how_to_read": "Shown in ng/mL (sometimes nmol/L). Many experts recommend 30-80 ng/mL (75-200 nmol/L); lower can mean deficiency, much higher usually means too much supplement. The range printed on the person's own report wins over these.",
+ "what_moves_it": "Little sun exposure, diet, gut absorption problems, kidney or liver disease, some medicines; high doses of supplements push it up.",
+ "which_doctor": [
+  "general_medicine",
+  "endocrinology",
+  "orthopedics"
+ ],
+ "urgent_if": "",
+ "useful_questions": [
+  {
+   "point": "already taking vitamin D, and what strength",
+   "why": "a high value usually means supplement excess"
+  },
+  {
+   "point": "bone pain, fractures or muscle weakness",
+   "why": "may route to orthopedics"
+  }
+ ],
+ "never_say": "Never suggest a vitamin D dose or brand.",
+ "sources": [
+  {
+   "title": "MedlinePlus: 25-hydroxy vitamin D test",
+   "url": "https://medlineplus.gov/ency/article/003569.htm"
+  },
+  {
+   "title": "MedlinePlus: Vitamin D Test",
+   "url": "https://medlineplus.gov/lab-tests/vitamin-d-test/"
+  }
+ ]
+}

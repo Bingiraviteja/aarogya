@@ -41,7 +41,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/ws/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/voice/],
         importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'],
         // Only Vite's hashed build files skip the revision check (public/assets/dr-suresh-rao.jpg is not hashed).
@@ -59,6 +59,7 @@ export default defineConfig({
     proxy: {
       '/api': { target, changeOrigin: true },
       '/ws': { target: target.replace('http', 'ws'), ws: true },
+      '/voice': { target: target.replace('http', 'ws'), ws: true },
     },
   },
   preview: { port: Number(process.env.WEB_PORT || 4173) },

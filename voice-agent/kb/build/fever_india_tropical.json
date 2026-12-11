@@ -1,0 +1,144 @@
+{
+ "kind": "complaint",
+ "id": "fever_india_tropical",
+ "complaint": "Fever that may be dengue, malaria or typhoid",
+ "people_say": [
+  "dengue",
+  "malaria",
+  "typhoid",
+  "motijhara",
+  "thand lagke bukhar",
+  "platelets kam ho gaye",
+  "viral fever",
+  "kulir kaichal",
+  "chali jwaram",
+  "chali jwara",
+  "kanpuni diye jor"
+ ],
+ "usual_departments": [
+  "general_medicine"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "persistent vomiting, or belly pain and tenderness",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "bleeding from gums or nose, blood in vomit, black stools, or unusually heavy periods",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "drowsiness, restlessness, sudden change in behaviour, fits, or confusion",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "fainting or giddiness, or unable to sit or stand",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "breathing difficulty or fast breathing",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "yellow eyes or dark urine with the fever",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "which day of fever it is, and whether the fever has just come down",
+   "why": "dengue's critical phase usually starts after day 3 to 4 and warning signs often appear as fever falls; falling fever is not reassurance",
+   "changes": "safety"
+  },
+  {
+   "point": "chills and shivering, and whether fever comes daily or on alternate days",
+   "why": "malaria is suspected mainly on fever with chills; any such fever needs a blood test the same day",
+   "changes": "doctor"
+  },
+  {
+   "point": "headache, pain behind the eyes, muscle and joint pain, rash",
+   "why": "dengue case description is fever of 2 to 7 days with two or more of these",
+   "changes": "doctor"
+  },
+  {
+   "point": "fever rising slowly over days with constipation or loose motions, headache, poor appetite; outside food or unsafe water",
+   "why": "typical of typhoid, which spreads through unclean food and water",
+   "changes": "doctor"
+  },
+  {
+   "point": "where they live, recent travel, and fever cases at home or nearby",
+   "why": "malaria is suspected in endemic areas and after a recent visit to one",
+   "changes": "doctor"
+  },
+  {
+   "point": "tests already done: malaria rapid test or smear, dengue test, platelet count",
+   "why": "the doctor reads trends; a negative malaria test with ongoing fever needs re-evaluation",
+   "changes": "doctor"
+  },
+  {
+   "point": "pregnancy, diabetes, high BP, heart, kidney, liver or thyroid disease, very young or old; dengue before",
+   "why": "national guidelines treat these as risk factors for severe dengue; pregnancy makes malaria serious",
+   "changes": "safety"
+  },
+  {
+   "point": "medicines taken, especially painkillers",
+   "why": "record only; the doctor checks this because some painkillers are avoided in dengue",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "any warning sign",
+   "then": "EMERGENCY"
+  },
+  {
+   "if": "pregnant",
+   "then": "pregnancy_issues"
+  },
+  {
+   "if": "child under 14",
+   "then": "pediatrics"
+  },
+  {
+   "if": "cough with fever over 2 weeks",
+   "then": "pulmonology",
+   "note": "use long_cough_tb_screen"
+  }
+ ],
+ "saved_context_matters": [
+  "pregnancy, diabetes, high BP, heart or kidney disease: lower threshold for same-day in-person care",
+  "earlier dengue: second infections more often reach the critical phase"
+ ],
+ "special_groups": {
+  "pregnant": "dengue in pregnancy risks severe bleeding; malaria of any type can be serious; route same day",
+  "child": "children may get very sleepy; use pediatrics"
+ },
+ "india_context": "Per NCVBDC, every suspected malaria case should be tested at once by smear or rapid test, available at government health facilities. Dengue mosquitoes bite in the daytime. Typhoid travellers in UK data mostly come from India, Pakistan and Bangladesh.",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "NCVBDC: National Guidelines for Clinical Management of Dengue Fever 2023",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/National%20Guidelines%20for%20Clinical%20Management%20of%20Dengue%20Fever%202023.pdf"
+  },
+  {
+   "title": "NCVBDC/NIMR: Guidelines for diagnosis and treatment of malaria in India",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/Guidelines-Diagnosis-Treatment-Mal-2009.pdf"
+  },
+  {
+   "title": "NCVBDC: Malaria training module for MPHW 2025",
+   "url": "https://ncvbdc.mohfw.gov.in/Doc/Malaria-Training-Module-MPHW-2025.pdf"
+  },
+  {
+   "title": "NHS: Dengue",
+   "url": "https://www.nhs.uk/conditions/dengue/"
+  },
+  {
+   "title": "NHS: Malaria",
+   "url": "https://www.nhs.uk/conditions/malaria/"
+  },
+  {
+   "title": "NHS: Typhoid fever",
+   "url": "https://www.nhs.uk/conditions/typhoid-fever/"
+  }
+ ]
+}

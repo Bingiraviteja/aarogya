@@ -1,0 +1,108 @@
+{
+ "kind": "complaint",
+ "id": "wound_not_healing",
+ "complaint": "Wound or ulcer not healing",
+ "people_say": [
+  "zakhm bhar nahi raha",
+  "ghaav nahi bhar raha",
+  "pun aaravillai",
+  "gaayam maanatledu",
+  "gaaya vaasi aagilla",
+  "murivu unangunnilla",
+  "ghaa shukocche na",
+  "jakham bharat nahi",
+  "non-healing wound"
+ ],
+ "usual_departments": [
+  "general_surgery"
+ ],
+ "danger_checks": [
+  {
+   "ask_about": "feeling very sick, drowsy, breathing abnormally, or with fever",
+   "if_yes": "emergency"
+  },
+  {
+   "ask_about": "blackened skin around the wound, or severe pain at rest",
+   "if_yes": "same_day"
+  },
+  {
+   "ask_about": "wound hot, red, swollen, very smelly, with much pus, or growing fast",
+   "if_yes": "same_day"
+  }
+ ],
+ "history_points": [
+  {
+   "point": "where it is and how long it has been open",
+   "why": "a leg wound not healing in 2 weeks needs a doctor",
+   "changes": "doctor"
+  },
+  {
+   "point": "how it started: injury, bite, blister, or on its own",
+   "why": "guides the doctor to the cause",
+   "changes": "doctor"
+  },
+  {
+   "point": "diabetes, its duration and control",
+   "why": "diabetic foot ulcers can become serious fast",
+   "changes": "safety"
+  },
+  {
+   "point": "numbness or tingling in feet",
+   "why": "loss of feeling means unnoticed injury",
+   "changes": "safety"
+  },
+  {
+   "point": "leg pain on walking or at rest",
+   "why": "poor blood supply",
+   "changes": "safety"
+  },
+  {
+   "point": "leg swelling, varicose veins, earlier clot",
+   "why": "venous leg ulcer",
+   "changes": "routing"
+  },
+  {
+   "point": "earlier ulcer or amputation",
+   "why": "high-risk foot",
+   "changes": "safety"
+  },
+  {
+   "point": "tetanus vaccine status",
+   "why": "may be needed",
+   "changes": "doctor"
+  }
+ ],
+ "switches": [
+  {
+   "if": "diabetic with poor sugar control",
+   "then": "general_surgery",
+   "note": "doctor also needs diabetes_consultation"
+  },
+  {
+   "if": "skin rash or patch rather than a wound",
+   "then": "dermatology"
+  }
+ ],
+ "saved_context_matters": [
+  "diabetes: low threshold for urgent review"
+ ],
+ "special_groups": {
+  "diabetic": "check feet; ICMR advises a low threshold for referral"
+ },
+ "india_context": "",
+ "sensitive_notes": "",
+ "sources": [
+  {
+   "title": "ICMR STW: Diabetic foot",
+   "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567742_diabetic_foot.pdf"
+  },
+  {
+   "title": "NHS: Venous leg ulcer",
+   "url": "https://www.nhs.uk/conditions/venous-leg-ulcer/"
+  },
+  {
+   "title": "NHS: Cuts and grazes",
+   "url": "https://www.nhs.uk/conditions/cuts-and-grazes/"
+  }
+ ]
+}

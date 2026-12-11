@@ -1,0 +1,33 @@
+{
+ "kind": "complaint",
+ "id": "child_cough_breathing",
+ "complaint": "Cough or breathing difficulty in a child",
+ "people_say": ["bachche ko khansi", "saans tez chal rahi", "pasli chalna", "seene mein ghar-ghar", "balgam", "sardi khansi", "irumal", "daggu", "kemmu", "chuma", "kashi", "khokla", "wheezing"],
+ "usual_departments": ["pediatrics"],
+ "danger_checks": [
+  {"ask_about": "fast breathing or chest sucking in, with any of: unable to drink, vomiting everything, fits, very drowsy, or noisy breathing (stridor) while calm", "if_yes": "emergency"},
+  {"ask_about": "grunting, pauses in breathing, or blue or grey lips or tongue", "if_yes": "emergency"},
+  {"ask_about": "sudden choking and breathlessness, as if something was swallowed", "if_yes": "emergency"},
+  {"ask_about": "fast breathing (over 50 a minute at 2-12 months, over 40 at 1-5 years) or chest sucking in, without other danger signs", "if_yes": "same_day"},
+  {"ask_about": "feeding less or fewer wet nappies", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "child's age", "why": "fast-breathing cut-offs and danger depend on age", "changes": "safety"},
+  {"point": "breathing: fast, chest sucking in below the ribs, grunting, wheeze, stridor", "why": "core signs of pneumonia and severe illness", "changes": "safety"},
+  {"point": "since when: under 2 weeks or longer", "why": "longer cough widens the list", "changes": "doctor"},
+  {"point": "fever, drinking, vomiting, drowsiness", "why": "general danger signs", "changes": "safety"},
+  {"point": "cough type: barking, or bouts with vomiting", "why": "barking suggests croup, bouts suggest pertussis-like illness", "changes": "doctor"},
+  {"point": "similar past episodes eased by nebuliser; asthma or allergy in family", "why": "points to asthma", "changes": "doctor"},
+  {"point": "vaccinations; flu-like illness in the family", "why": "missed vaccines and contacts change risk", "changes": "doctor"},
+  {"point": "nutrition: thin or not growing", "why": "severe malnutrition is a danger sign", "changes": "safety"}],
+ "switches": [
+  {"if": "an adult", "then": "general_medicine"}],
+ "saved_context_matters": ["asthma: ask about nebuliser use and how this compares with usual attacks", "severe malnutrition: a danger sign in itself"],
+ "special_groups": {"child": "infants with bronchiolitis may feed less; fewer wet nappies needs urgent advice"},
+ "india_context": "ICMR STW follows IMCI general danger signs: not able to drink, persistent vomiting, convulsions, lethargy, stridor in a calm child, severe malnutrition.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "ICMR STW: Severe Pneumonia in Children", "url": "https://stw.icmr.org.in/pdfs/1725952336_paediatrics_severe_pneumonia.pdf"},
+  {"title": "NHS: Bronchiolitis", "url": "https://www.nhs.uk/conditions/bronchiolitis/"},
+  {"title": "ICMR STW: Fever in Children", "url": "https://stw.icmr.org.in/pdfs/1725952338_paediatrics_fever_in_children.pdf"},
+  {"title": "NHS: Fever in children", "url": "https://www.nhs.uk/conditions/fever-in-children/"}]
+}

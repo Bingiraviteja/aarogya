@@ -56,6 +56,7 @@ export function attachWebSocket(server) {
   const wss = new WebSocketServer({ noServer: true });
   server.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/voice') return; // server/voice-live.js
     if (url.pathname !== '/ws') return socket.destroy();
     wss.handleUpgrade(req, socket, head, (ws) => {
       const token = url.searchParams.get('token');

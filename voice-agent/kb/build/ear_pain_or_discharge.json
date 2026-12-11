@@ -1,0 +1,33 @@
+{
+ "kind": "complaint",
+ "id": "ear_pain_or_discharge",
+ "complaint": "Ear pain or ear discharge",
+ "people_say": ["kaan dard", "kaan behna", "kaan se paani", "kaan se peep", "kaan band", "kaan mein khujli", "kaadhu vali", "chevi noppi", "kivi novu", "chevi vedana", "kaane byatha", "kaan dukhi"],
+ "usual_departments": ["ent"],
+ "danger_checks": [
+  {"ask_about": "severe headache with stiff neck, vomiting or confusion", "if_yes": "emergency"},
+  {"ask_about": "face drooping or weakness", "if_yes": "emergency"},
+  {"ask_about": "watery or bloody discharge after a head injury", "if_yes": "emergency"},
+  {"ask_about": "swelling or redness around the ear, high fever, or looks very unwell", "if_yes": "same_day"},
+  {"ask_about": "diabetic with severe deep ear pain", "if_yes": "same_day"}],
+ "history_points": [
+  {"point": "pain, discharge or both; which ear; since when", "why": "sets the track", "changes": "doctor"},
+  {"point": "discharge: watery, pus, blood, smell; for over 12 weeks", "why": "long discharge means chronic middle ear infection", "changes": "doctor"},
+  {"point": "hearing change, ringing, dizziness", "why": "middle or inner ear involvement", "changes": "routing"},
+  {"point": "fever, feeling unwell", "why": "infection spreading", "changes": "safety"},
+  {"point": "injury, loud noise, flight, something in the ear, cotton buds", "why": "perforation or foreign body", "changes": "doctor"},
+  {"point": "sore throat, tooth pain", "why": "pain can come from throat or teeth", "changes": "routing"},
+  {"point": "water in ears, itch, hot humid weather", "why": "fungal ear infection", "changes": "doctor"},
+  {"point": "child: ear pulling, crying, both ears under age 2", "why": "needs earlier review", "changes": "safety"}],
+ "switches": [
+  {"if": "toothache with ear pain", "then": "dentistry"},
+  {"if": "a child under 14", "then": "pediatrics"}],
+ "saved_context_matters": ["diabetes: severe ear pain is a red flag", "past ear surgery or perforation: note"],
+ "special_groups": {"child": "under 2 with pain in both ears needs urgent advice"},
+ "india_context": "ICMR STW: chronic discharge is common; recurrent painless discharge not helped by antibiotics raises TB of the ear; teach dry mopping and keeping ears dry.",
+ "sensitive_notes": "",
+ "sources": [
+  {"title": "NHS: Earache", "url": "https://www.nhs.uk/conditions/earache/"},
+  {"title": "NHS: Hearing loss", "url": "https://www.nhs.uk/conditions/hearing-loss/"},
+  {"title": "ICMR STW: Otorrhoea", "url": "https://stw.icmr.org.in/pdfs/1725952350_ent_otorrhoea.pdf"}]
+}
