@@ -327,6 +327,18 @@ export async function afterSent(consult) {
 }
 
 // ---------------------------------------------------------------- appointments the app books itself
+/** A visit is over (signed) or cancelled, or moved elsewhere: memory no longer holds it as coming. */
+export async function closeVisit(consult, how) {
+  if (!ok() || consult.fixture || consult.type !== 'visit') return;
+  try {
+    const { vid, voice } = await ready(consult);
+    if (!voice.memory.closeAppointment) return;
+    if (voice.memory.closeAppointment(vid, consult.checkinCode || consult.id, how)) touchBackup();
+  } catch (e) {
+    console.error('[voice] appointment not closed:', e.message);
+  }
+}
+
 export async function noteVisit(consult) {
   if (!ok() || consult.fixture || !consult.slot) return;
   try {

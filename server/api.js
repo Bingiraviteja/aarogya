@@ -28,7 +28,7 @@ import { ONLINE_FEE, earliestSlot } from './seed.js';
 import { ensureVoiceUser } from './voice.js';
 import { doctorFor } from './doctors.js';
 import * as findDoctors from './find-doctors.js';
-import { draftFor, prewarm } from './voice-clinic.js';
+import { draftFor, prewarm, closeVisit } from './voice-clinic.js';
 import { interpretedDraft } from './voice-interpret.js';
 import { readReport } from './flows/voice.js';
 
@@ -565,6 +565,7 @@ export function buildApi() {
     c.status = 'cancelled';
     c.cancelledAt = nowIso();
     save();
+    closeVisit(c, 'cancelled at their request').catch(() => {});
     sim.callSettled(c);
     sim.cancel(`visit:${c.id}`);
     sim.cancel(`turn:${c.id}`);
@@ -769,7 +770,7 @@ export function buildApi() {
     // An open visit request (back button, "pick another hospital") is re-pointed, never booked a second time.
     const openVisit = c && c.type === 'visit' && ['pending', 'booked'].includes(c.status);
     if (openVisit && c.hospitalId === h.id && (!picked || c.doctorId === picked.doctorId)) return res.status(200).json(consultView(c));
-    if (openVisit) { sim.cancel(`visit:${c.id}`); c.checkinCode = null; c.bookedAt = null; c.arrivedAt = null; }
+    if (openVisit) { closeVisit({ ...c }, 'moved to another doctor').catch(() => {}); sim.cancel(`visit:${c.id}`); c.checkinCode = null; c.bookedAt = null; c.arrivedAt = null; }
     const reusable = c && (openVisit || (['intake', 'requested', 'suggested', 'missed', 'cancelled'].includes(c.status) && !c.call?.startedAt));
     if (c && !reusable) c = followUpConsult(c, 'visit');
     if (!c) {

@@ -268,11 +268,25 @@ export function noteIdentity(patientId, fields, now = new Date()) {
 export function noteAppointment(patientId, b, now = new Date()) {
   if (!b?.at || !b.doctor) return 0;
   const key = keyOf(`${b.doctor} ${b.at}`);
-  if (readStatements(patientId).some((s) => s.kind === 'appointment' && s.key === key)) return 0;
+  // Already held and still open: nothing to add. Closed before (done, cancelled): this is a new booking.
+  const same = readStatements(patientId).filter((s) => s.kind === 'appointment' && s.key === key);
+  if (same.length && same.at(-1).action !== 'stop') return 0;
   const at = now.toISOString();
   append(patientId, [{ id: randomUUID().slice(0, 8), at, date: at.slice(0, 10), record_id: `${at.slice(0, 10)}_app_booking`, source: 'app_booking', kind: 'appointment', key, action: 'assert', label: '', quote: '',
     said_by: 'aarogya', trust_label: 'booked', trust: TRUST.booked, replaces_keys: [], missing: '', unsure: '',
     text: `${b.doctor}, ${b.department || ''}, ${b.mode}`, value: { at: b.at, doctor: b.doctor, mode: b.mode, department: b.department || '', department_id: b.department_id || '', reason: b.reason || '', booking_id: b.booking_id || '' } }]);
+  return 1;
+}
+
+// A visit the app booked is over (the doctor signed) or was cancelled on the app's screens: it is no longer coming,
+// whatever its booked time says. Found by its booking id, so a doctor's name filled in later does not matter.
+export function closeAppointment(patientId, bookingId, how = 'the visit happened', now = new Date()) {
+  if (!bookingId) return 0;
+  const open = readStatements(patientId).filter((s) => s.kind === 'appointment' && s.value?.booking_id === bookingId);
+  if (!open.length || open.some((s) => s.action === 'stop')) return 0;
+  const at = now.toISOString(), first = open[0];
+  append(patientId, [{ id: randomUUID().slice(0, 8), at, date: at.slice(0, 10), record_id: `${at.slice(0, 10)}_app_booking`, source: 'app_booking', kind: 'appointment', key: first.key, action: 'stop', label: '', quote: '',
+    said_by: 'aarogya', trust_label: 'booked', trust: TRUST.booked, replaces_keys: [], missing: '', unsure: '', text: first.text, value: { settled_how: how } }]);
   return 1;
 }
 

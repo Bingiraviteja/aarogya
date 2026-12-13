@@ -8,7 +8,7 @@ import { buildPrescriptionPdf } from './pdf.js';
 import { saveFile } from './files.js';
 import { formatTime, slotLabel, medName } from '../web/src/ui/format.js';
 import { MEDICINE_PRICES, DELIVERY_FEE, earliestSlot } from './seed.js';
-import { afterSent, noteVisit } from './voice-clinic.js';
+import { afterSent, noteVisit, closeVisit } from './voice-clinic.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -179,6 +179,7 @@ export async function sendConsult(c, { followUp = null } = {}) {
   });
   // Memory learns the signed prescription (with the doctor's edits); reminders start from it. Not waited for.
   afterSent(c).catch(() => {});
+  closeVisit(c, 'the visit happened').catch(() => {}); // a visit signed before its booked time is not still coming
   return c;
 }
 

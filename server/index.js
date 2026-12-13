@@ -14,6 +14,7 @@ import * as store from './store.js';
 import { attachVoice, voiceAvailable } from './voice-live.js';
 import { restore, flush } from './backup.js';
 import { attachInterpreter } from './voice-interpret.js';
+import { closeVisit } from './voice-clinic.js';
 import { ensureDemoPatient } from './demo-patient.js';
 
 export async function createServer() {
@@ -73,6 +74,8 @@ export async function createServer() {
   attachInterpreter(server, { resolveToken: getSession });
   startReminderTicker();
   resumeSim();
+  // Visits already signed or cancelled are not coming any more in memory (an older build never told it).
+  for (const c of store.db.consults) if (c.type === 'visit' && ['sent', 'cancelled'].includes(c.status) && !c.fixture) closeVisit(c, c.status === 'sent' ? 'the visit happened' : 'cancelled').catch(() => {});
   ensureDemoPatient().catch((e) => console.error('[demo patient]', e.message)); // Vibha, 9000000009 (server/demo-patient.js)
   return server;
 }
