@@ -29,49 +29,41 @@ export const clean = (t) => String(t || '').replace(/<[^>]{0,40}>|\{[^}]{0,40}\}
 
 export const voiceAvailable = voiceOn;
 
-// The app's real next steps, said in a way the agent can offer.
+// The app's real next step. Aarogya names only the kind of doctor; it never names a doctor or a time (the ones the
+// voice code's own tools offer are invented). When the person wants to see a doctor, find_slots (or book_visit)
+// ends the talk and the app opens the next screen: the best rated doctor of that kind near them, where they choose
+// a call back or a visit in person.
 function appTools(session, state) {
   const original = session.tools.run.bind(session.tools);
-  // The doctor follows the department Aarogya worked out in this conversation (known by the time it looks for a time).
-  let doc = { name: 'the doctor', specialty: 'General Medicine', languages: ['English'], callbackMins: 15 };
-  let mins = 15;
-  const pickDoctor = () => {
-    const id = doctorFor(session.tools.state.department?.name);
-    doc = db.doctors.find((d) => d.id === id) || doc;
-    mins = doc.callbackMins || 15;
-  };
   session.tools.run = (name, args = {}) => {
-    if (name === 'find_slots') {
-      pickDoctor();
-      const slots = [];
-      if (args.mode !== 'in_clinic') slots.push({ slot_id: 'online_now', doctor: `${doc.name}, ${doc.specialty}`, doctor_speaks: (doc.languages || []).join(', '), when: `today, a call back in about ${mins} minutes`, mode: 'online consult on the phone' });
-      if (args.mode !== 'online') slots.push({ slot_id: 'hospital_visit', doctor: 'a doctor at a hospital near them', doctor_speaks: 'Telugu, Hindi, English', when: 'they pick the hospital and time on the next screen', mode: 'in person at a hospital' });
-      for (const s of slots) state.offered.set(s.slot_id, s);
-      return { status: 'ok', message: 'Offer these in speech. The online doctor is the quickest.', slots };
-    }
-    if (name === 'book_visit') {
-      const s = state.offered.get(args.slot_id);
-      if (!s) return { status: 'error', retryable: false, message: 'Call find_slots first and book only a slot it returned.' };
-      state.mode = args.slot_id === 'hospital_visit' ? 'visit' : 'call';
-      state.reason = args.reason;
-      if (state.mode === 'call') {
-        // The same shape the voice code's own book_visit keeps: it goes into the record and from there into memory.
-        const dep = session.tools.state.department;
-        session.tools.state.booking = {
-          booking_id: `B${Date.now().toString().slice(-6)}`, doctor: doc.name, when: s.when, at: new Date(Date.now() + mins * 60000).toISOString(),
-          mode: 'online', department: dep?.name || doc.specialty, department_id: dep?.id || '', for_whom: args.for_whom || 'self', reason: args.reason || '',
-        };
-      }
-      session.emit('booking', { mode: state.mode, doctor: s.doctor, when: s.when });
+    if (name === 'find_slots' || name === 'book_visit') {
+      const dep = session.tools.state.department?.name || 'General Medicine';
+      state.mode = 'call'; // the next screen offers both
+      state.reason = args.reason || state.reason;
+      state.goNext = true;
+      session.emit('booking', { mode: 'next', department: dep });
       return {
         status: 'ok',
-        message: state.mode === 'call'
-          ? `Requested. Tell them ${doc.name} will call them back in about ${mins} minutes and the next screen shows the doctor. Then say a short goodbye and call end_conversation.`
-          : 'Noted. Tell them the next screen lets them pick a hospital near them and a time. Then say a short goodbye and call end_conversation.',
+        message: 'Say only these few words, nothing else, no goodbye: "Opening the best doctors for you now." The screen opens by itself; do not call any other tool.',
       };
     }
     return original(name, args);
   };
+}
+
+// Keep the talk short, in code: the voice model often kept asking past the instructions. After MAX_QUESTIONS of
+// Aarogya's questions about the problem, or as soon as the person asks for a doctor, a quiet note (never shown,
+// never a turn of its own) tells it to wrap up on its next reply.
+const MAX_QUESTIONS = Number(process.env.TALK_MAX_QUESTIONS || 4);
+const WRAP_NOTE = '(A note from the app, not from the person. Do not read it out or mention it.) Stop asking questions now, apart from an urgent danger sign they have just raised. In your next reply: say back what you understood in two short sentences, tell them the kind of doctor and why in one line, and ask if they would like to see the best doctors for this. When they agree, call find_slots.';
+function quietNote(s, text) {
+  s.sendRaw({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: false } });
+  s.log.events.push({ kind: 'app_note', at: new Date().toISOString(), text: text.slice(0, 120) });
+}
+function wrapUp(s, state, why) {
+  if (state.wrapSent || state.goNext || s.closing) return;
+  state.wrapSent = why;
+  quietNote(s, WRAP_NOTE);
 }
 
 const INDIC = /[ऀ-෿]/;
@@ -82,13 +74,15 @@ const INDIC = /[ऀ-෿]/;
  * in, e.g. answering English in Telugu). A sentence in an Indian script is left to the agent; Latin text may be a
  * romanised Indian language, so a quick Flash check names it.
  */
-async function followLanguage(s, text) {
-  if (!s?.languageSwitch || ['en-IN', 'hi-IN'].includes(s.languageCode) || INDIC.test(text) || text.trim().split(/\s+/).length < 3) return;
+async function followLanguage(s, text, state) {
+  if (text.trim().split(/\s+/).length < 2) return;
   try {
     const out = await gemini({
-      system: 'Name the main language of what this person said to a health assistant in India. Indian languages are often written in English letters ("naaku jwaram undi" is Telugu, "mujhe bukhar hai" is Hindi). English medical words inside an Indian-language sentence do not make it English. Return JSON {language} with one of: English, Hindi, Other.',
+      system: 'You read one thing a person said to a health assistant in India. Return JSON {language, wants_doctor}. language: the main language, one of English, Hindi, Other. Indian languages are often written in English letters ("naaku jwaram undi" is Telugu, "mujhe bukhar hai" is Hindi); English medical words inside an Indian-language sentence do not make it English. wants_doctor: true only if they ask to see, meet, be connected to or book a doctor, or say they are done answering and want the doctor now ("connect me to a doctor", "doctor ni chudali", "mujhe doctor se milna hai", "book it").',
       parts: [{ text }], temperature: 0, timeoutMs: 8000,
     });
+    if (out?.wants_doctor === true && state) wrapUp(s, state, 'asked for a doctor');
+    if (!s?.languageSwitch || ['en-IN', 'hi-IN'].includes(s.languageCode) || INDIC.test(text) || text.trim().split(/\s+/).length < 3) return;
     const code = out?.language === 'English' ? 'en-IN' : out?.language === 'Hindi' ? 'hi-IN' : null;
     if (!code || code === s.languageCode || s.closing) return;
     s.pendingLanguage = code;
@@ -256,13 +250,26 @@ export function attachVoice(server, { resolveToken, store }) {
       if (!d.final) return;
       openLine[d.role] = null;
       if (latin && INDIC.test(text)) romanize(text).then((r) => { if (r) send({ type: 'caption', role: d.role, text: r, final: true, line }); });
-      if (d.role === 'user') followLanguage(s, text);
+      if (d.role === 'user') followLanguage(s, text, state);
     });
     for (const k of ['emergency', 'booking', 'report', 'cancelled', ...voice.plugins.voiceEvents]) s.on(k, (d) => send({ type: k, ...d }));
     s.on('error', (d) => send({ type: 'error', ...d }));
     s.on('interrupted', () => send({ type: 'interrupted' }));
     s.on('cut', (d) => send({ type: 'cut', ...d }));
-    s.on('turn_complete', () => send({ type: 'turn_complete' }));
+    s.on('turn_complete', () => {
+      send({ type: 'turn_complete' });
+      // It said the next screen is coming: open it, without waiting for a goodbye.
+      if (state.goNext && !state.closingForNext) { state.closingForNext = true; setTimeout(() => s.close('next_screen'), 400); return; }
+      // Count Aarogya's questions once the problem is known (its first consult card); wrap up after MAX_QUESTIONS.
+      const last = [...s.log.transcript].reverse().find((t) => t.role === 'agent');
+      if (s.tools.state.cardCalls > 0 && last && last !== state.lastCounted && /\?\s*$/.test(clean(last.text))) {
+        state.lastCounted = last;
+        state.questions = (state.questions || 0) + 1;
+        if (state.questions >= MAX_QUESTIONS) wrapUp(s, state, `${state.questions} questions`);
+      }
+    });
+    // Fallback: it called find_slots but the turn never closed cleanly.
+    s.on('booking', () => setTimeout(() => { if (!state.closingForNext && !s.closing) { state.closingForNext = true; s.close('next_screen'); } }, 3000));
     s.on('ended', () => {
       setFiling(vid, s.record); // the next conversation waits for this one to be remembered
       if (!gone) finish();

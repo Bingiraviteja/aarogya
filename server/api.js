@@ -496,6 +496,26 @@ export function buildApi() {
 
   r.get('/consults/:id', auth(['patient', 'doctor']), (req, res) => res.json(consultView(loadConsult(req))));
 
+  // Right after the talk: the best rated doctor of the department Aarogya named, near the patient, becomes this
+  // consultation's doctor (server/find-doctors.js). Handoff shows them; the patient picks a call back or a visit.
+  r.post('/consults/:id/suggest', auth('patient'), wrap(async (req, res) => {
+    const c = loadConsult(req);
+    if (c.suggested || c.status !== 'intake' || !findDoctors.findDoctorsOn()) return res.json(consultView(c));
+    try {
+      const out = await findDoctors.suggest({ department: c.intake?.department || 'General Medicine', departmentId: c.intake?.departmentId,
+        lat: Number(req.body?.lat), lng: Number(req.body?.lng), area: String(req.body?.area || '') });
+      if (out) {
+        const prev = c.doctorId;
+        c.doctorId = out.doctorId;
+        c.suggested = { at: nowIso(), searchId: out.searchId };
+        save();
+        if (prev && prev !== c.doctorId) emit([prev], { type: 'doctor.queue', consultId: c.id, data: { status: 'moved' } });
+        emitConsult(c, 'consult.updated');
+      }
+    } catch (e) { console.error('[find-doctors] suggest failed:', e.message); }
+    res.json(consultView(c));
+  }));
+
   r.patch('/consults/:id/intake', auth('patient'), (req, res) => {
     const c = loadConsult(req);
     const sentBrief = req.body?.briefText;

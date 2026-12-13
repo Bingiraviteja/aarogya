@@ -1,8 +1,8 @@
 // Handoff (/c/:cid/doctor): the doctor the nurse picked, after the intake. Wireframe: wireframes/Handoff.dc.html
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Screen, TopBar, NurseSays, PrimaryButton, Icon, Avatar, C, SHADOW } from '../../ui/index.js';
-import { auth } from '../../api.js';
+import { api, auth } from '../../api.js';
 import { consultLink } from '../../links.js';
 import { useConsult, Pending, summaryLine, andList } from './shared.jsx';
 
@@ -23,11 +23,36 @@ function Stat({ value, label }) {
   );
 }
 
+/** Where the patient is, for the doctor search: the saved place, else the phone's position (5 s), else unknown. */
+async function whereAmI() {
+  try {
+    const me = await api.get('/api/me');
+    const l = me?.user?.location;
+    if (l && Number.isFinite(l.lat)) return { lat: l.lat, lng: l.lng };
+  } catch { /* fall through */ }
+  if (!navigator.geolocation) return {};
+  return new Promise((done) => {
+    const t = setTimeout(() => done({}), 5000);
+    navigator.geolocation.getCurrentPosition((p) => { clearTimeout(t); done({ lat: p.coords.latitude, lng: p.coords.longitude }); },
+      () => { clearTimeout(t); done({}); }, { enableHighAccuracy: false, timeout: 5000, maximumAge: 600000 });
+  });
+}
+
 export default function Handoff() {
   const { cid } = useParams();
   const res = useConsult(cid);
+  // The best rated doctor of the kind Aarogya named, near them, becomes this consultation's doctor (once).
+  const [finding, setFinding] = useState(false);
+  const asked = useRef(false);
+  const c0 = res.data;
+  useEffect(() => {
+    if (!c0 || asked.current || c0.suggested || c0.status !== 'intake') return;
+    asked.current = true;
+    setFinding(true);
+    whereAmI().then((pos) => api.post(`/api/consults/${cid}/suggest`, pos)).then(() => res.refetch()).catch(() => {}).finally(() => setFinding(false));
+  }, [c0, cid]); // eslint-disable-line react-hooks/exhaustive-deps
   // Back goes Home: going back into Talk would start a second talk and a second consultation.
-  if (!res.data) return <Pending res={res} title="Your doctor" back="/" />;
+  if (!res.data || finding) return <Pending res={res} title="Your doctor" back="/" />;
   const c = res.data;
   const d = c.doctor || {};
   const name = (c.patient?.name || auth.user('patient')?.name || '').split(' ')[0];
@@ -55,20 +80,21 @@ export default function Handoff() {
             </div>
             <div style={{ fontSize: 15, fontWeight: 600, color: C.dark }}>{d.specialty}</div>
             <div style={{ fontSize: 14, color: C.muted }}>{d.quals}</div>
+            {d.clinic ? <div style={{ fontSize: 14, color: C.muted }} data-testid="handoff-clinic">{d.clinic}{Number.isFinite(d.distanceKm) ? ` · ${d.distanceKm < 1 ? `${Math.max(100, Math.round(d.distanceKm * 10) * 100)} m` : `${d.distanceKm.toFixed(1)} km`} away` : ''}</div> : null}
             {d.rating ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
                 <div role="img" aria-label={`Rated ${d.rating} out of 5`} style={{ display: 'flex', gap: 2 }}>
                   {[1, 2, 3, 4, 5].map((i) => <Star key={i} on={i <= Math.round(d.rating)} />)}
                 </div>
-                <div style={{ fontSize: 14, color: C.text }}><span style={{ fontWeight: 600 }}>{d.rating}</span> ({Number(d.ratings || 0).toLocaleString('en-IN')} ratings)</div>
+                <div style={{ fontSize: 14, color: C.text }}><span style={{ fontWeight: 600 }}>{d.rating}</span> ({Number(d.ratings || 0).toLocaleString('en-IN')} ratings{d.source === 'google' ? ' on Google' : ''})</div>
               </div>
             ) : null}
           </div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-          <Stat value={`${d.years} years`} label="Experience" />
-          <Stat value={d.patientsSeen} label="Patients seen" />
-          <Stat value={`${d.callbackMins} min`} label="Calls back in" />
+          {d.years ? <Stat value={`${d.years} years`} label="Experience" /> : d.experience ? <Stat value={d.experience} label="Experience" /> : null}
+          {d.patientsSeen ? <Stat value={d.patientsSeen} label="Patients seen" /> : d.ratings ? <Stat value={Number(d.ratings).toLocaleString('en-IN')} label="Google ratings" /> : null}
+          {d.callbackMins ? <Stat value={`${d.callbackMins} min`} label="Calls back in" /> : null}
         </div>
         {d.languages?.length ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: C.text }}>

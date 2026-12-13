@@ -28,6 +28,14 @@ const voiceNearbyOn = () => (process.env.VOICE_PLUGINS || '').split(',').map((s)
 
 let ctxRef = null;
 
+/**
+ * A spoken brief or summary to a phone: with its length and byte ranges (206), as phone browsers ask for audio
+ * in pieces. A plain stream with neither made Safari and Chrome on phones ask again and again and never play.
+ */
+function sendAudio(res, file) {
+  res.sendFile(path.resolve(file), { headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'private, max-age=600' }, acceptRanges: true });
+}
+
 // ---------------------------------------------------------------- nudges
 const nudgeMeta = (db) => { if (!db.nudges) db.nudges = {}; return db.nudges; };
 const OUTCOMES = ['done', 'later', 'not_today'];
@@ -218,9 +226,7 @@ export default function voiceRoutes(r, ctx) {
     try { out = c.fixture ? null : await briefAudioFor(c, d, { lang: req.query.lang ? String(req.query.lang) : '', speed: Number(req.query.speed) || 1 }); }
     catch (e) { console.error('[voice] brief audio:', e.message); }
     if (!out?.file || !fs.existsSync(out.file)) throw new HttpError(404, 'no spoken brief for this patient yet');
-    res.setHeader('Content-Type', 'audio/wav');
-    res.setHeader('Cache-Control', 'private, max-age=600');
-    fs.createReadStream(out.file).pipe(res);
+    sendAudio(res, out.file);
   }));
 
   // What the PATIENT hears: their own summary ("this is what I will tell the doctor"), or the doctor's result,
@@ -234,9 +240,7 @@ export default function voiceRoutes(r, ctx) {
     try { out = c.fixture ? null : await sayFor(c, { text, language: languageName(req.query.lang || p.language), listener: 'a patient' }); }
     catch (e) { console.error('[voice] summary audio:', e.message); }
     if (!out?.file || !fs.existsSync(out.file)) throw new HttpError(404, 'nothing to play yet');
-    res.setHeader('Content-Type', 'audio/wav');
-    res.setHeader('Cache-Control', 'private, max-age=600');
-    fs.createReadStream(out.file).pipe(res);
+    sendAudio(res, out.file);
   }));
 
   r.put('/doctor/brief-language', auth('doctor'), (req, res) => {

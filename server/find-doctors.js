@@ -158,7 +158,7 @@ export function book({ searchId, placeId, doctorName }, { department }) {
   if (!existing) {
     insert('doctors', {
       id: did, name: dname, specialty: department || 'General Medicine', quals: doc?.qualification || '', regNo: '', council: '',
-      rating: c.rating, ratings: c.ratings, years, patientsSeen: '', callbackMins: null, languages: ['Telugu', 'Hindi', 'English'], photo: null,
+      rating: c.rating, ratings: c.ratings, years, patientsSeen: '', callbackMins: 15, languages: [], photo: null, clinic: c.name, distanceKm: c.km ?? null,
       mode: 'hospital', hospitalId: hid, room: null, phone: '', online: false, verified: false, source: 'google', experience: doc?.experience || '', fee: doc?.fee || '',
     });
   }
@@ -177,4 +177,19 @@ export function book({ searchId, placeId, doctorName }, { department }) {
     }).catch(() => {});
   }
   return { hospitalId: hid, doctorId: did };
+}
+
+/**
+ * The best doctor of the department near the patient, for the screen right after the talk (Handoff): the top
+ * clinic whose doctor is named (waits up to 10 s for the clinics' pages when none is named yet). The patient then
+ * chooses a call back from this doctor or a visit in person. Returns { doctorId } or null when the search is off.
+ */
+export async function suggest({ department, departmentId, lat, lng, area }) {
+  const found = await search({ department, departmentId, lat, lng, area });
+  if (!found.available || !found.clinics?.length) return null;
+  const named = () => found.clinics.find((k) => k.doctors?.length);
+  if (!named()) await Promise.race([searches.get(found.searchId)?.details, new Promise((r) => setTimeout(r, 10000))]);
+  const c = named() || found.clinics[0];
+  const out = book({ searchId: found.searchId, placeId: c.placeId, doctorName: c.doctors?.[0]?.name || null }, { department });
+  return out ? { ...out, searchId: found.searchId } : null;
 }

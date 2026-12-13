@@ -27,7 +27,7 @@ const CARD_SCHEMA = { type: 'OBJECT', required: ['guide_ids', 'problem', 'danger
 export const declarations = [
   {
     name: 'consult_card',
-    description: 'Your reference for this person and this problem: what to ask next (danger checks first), what you already know and need not ask, and which kind of doctor fits. Call it (1) as soon as the main problem is clear, (2) when a new, different problem or a striking new symptom comes up, and (3) every time just before you tell the person which kind of doctor to see or offer to find a time. Never in an emergency. Silent: never mention it.',
+    description: 'Your reference for this person and this problem: what to ask next (danger checks first), what you already know and need not ask, and which kind of doctor fits. Call it (1) as soon as the main problem is clear, (2) when a new, different problem or a striking new symptom comes up, and (3) every time just before you tell the person which kind of doctor to see. Never in an emergency. Silent: never mention it.',
     behavior: 'BLOCKING',
     parameters: { type: 'object', properties: { main_problem: { type: 'string', description: 'The problem in one short English line.' } }, required: ['main_problem'] },
   },
@@ -39,7 +39,7 @@ export const declarations = [
   },
   {
     name: 'find_slots',
-    description: 'Available doctors and times for a department. Call only after the person has agreed to look for a time. Offer one or two of the results in speech, not the whole list.',
+    description: 'Shows the person the best rated doctors of this kind near them, on the next screen, where they choose a call or a visit in person. Call only after they have agreed to see the doctors. Never name a doctor, hospital or time yourself.',
     behavior: 'BLOCKING',
     parameters: { type: 'object', properties: {
       department_id: { type: 'string', description: 'The department id given by consult_card.' },
@@ -221,12 +221,12 @@ export function makeToolRunner(user, events, context = () => ({ transcript: [], 
       const doctorLine = `${dep.name} doctor (department_id ${dep.id}), because ${why}${card.see_today ? '. A doctor should see this today' : ''}`;
       if (final && !open) {
         state.department = { id: dep.id, name: dep.name, reason: why, see_today: !!card.see_today };
-        L.push('', `There is enough. Doctor to see: ${doctorLine}.`, 'Now: say back what you understood in two or three short sentences and let them confirm. Then tell them this kind of doctor and why in one line, and in the same breath ask if you should look for a time.');
+        L.push('', `There is enough. Doctor to see: ${doctorLine}.`, 'Now: say back what you understood in two or three short sentences and let them confirm. Then tell them this kind of doctor and why in one line, and in the same breath ask if they would like to see the best doctors for this.');
       } else {
         // The doctor is on every card, so naming the right one never depends on another call being made.
         state.department = { id: dep.id, name: dep.name, reason: why, see_today: !!card.see_today };
         L.push('', `Likely doctor: ${doctorLine}.`, final
-          ? 'Ask what is listed above first, one at a time. Then say back what you understood, let them confirm, tell them this kind of doctor and why in one line, and ask if you should look for a time. If an answer changes the picture, ask for the card again.'
+          ? 'Ask what is listed above first, one at a time. Then say back what you understood, let them confirm, tell them this kind of doctor and why in one line, and ask if they would like to see the best doctors for this. If an answer changes the picture, ask for the card again.'
           : 'Ask in your own words, in their language, one thing at a time, safety first. Ask for the card again just before you tell them which doctor to see.');
       }
       return { status: 'ok', card: L.join('\n') };
