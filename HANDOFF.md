@@ -4,11 +4,12 @@ A phone app (installable PWA) for getting care: talk to Aarogya (voice agent), g
 book a hospital visit, buy medicines. Patient, doctor and reception desk use the same app on different phones
 and see each other live. Built 10–11 Dec 2026 from the "Aarogya Wireframes V2" canvas (67 screens).
 
-Secrets and logins are in `CREDENTIALS.md` (keep that file private).
+Secrets and logins are in `CREDENTIALS.md` (keep that file private). Secrets and the names of the cloud resources
+live only in `.env` (never committed; `.env.example` lists the names). Load them in a shell with `set -a; . ./.env; set +a`.
 
 ## 1. Hit the live app
 
-**URL:** https://aarogya-772065055264.asia-south1.run.app  (same service: https://aarogya-ghwmeoxrpa-el.a.run.app)
+**URL:** `$INFRA_APP_URL` (in `.env`; the Cloud Run service `aarogya` in asia-south1 also has a second `*.a.run.app` address)
 
 Open it on a phone in Chrome (Android) or Safari (iOS) → Share/menu → "Add to Home Screen" to install it.
 
@@ -26,9 +27,9 @@ the PDF. If no doctor is Online, a stand-in doctor plays the doctor's part, and 
 
 **Checks from a terminal:**
 ```
-curl https://aarogya-772065055264.asia-south1.run.app/api/health        # {"ok":true,"ai":true,...}
-curl https://aarogya-772065055264.asia-south1.run.app/api/voice/status  # {"live":true} = Gemini Live voice on
-curl -X POST https://aarogya-772065055264.asia-south1.run.app/api/demo/reset   # wipe demo data back to seed
+curl $INFRA_APP_URL/api/health        # {"ok":true,"ai":true,...}
+curl $INFRA_APP_URL/api/voice/status  # {"live":true} = Gemini Live voice on
+curl -X POST $INFRA_APP_URL/api/demo/reset   # wipe demo data back to seed
 ```
 All screens are listed in `web/src/routes.js`.
 
@@ -69,8 +70,8 @@ step falls back to sample content if it fails.
 | Resource | Details | Approx. cost |
 |---|---|---|
 | Cloud Run service `aarogya` | asia-south1, 1 instance always on (min=max=1, CPU always allocated), 1 CPU / 1 GiB, default compute service account | ~$40–45 / month |
-| VM `aarogya-turn` | e2-micro running coturn (call relay), static IP 8.234.109.170, firewall rule `aarogya-turn` | ~$7 / month |
-| Bucket `gs://aarogya-demo-data-b97aa652` | demo data backup, so redeploys keep sign-ins | ~$0 |
+| VM `$INFRA_TURN_VM` | e2-micro running coturn (call relay), static IP `$TURN_HOST`, firewall rule `$INFRA_TURN_VM` | ~$7 / month |
+| Bucket `gs://$INFRA_BUCKET` | demo data backup, so redeploys keep sign-ins | ~$0 |
 
 Total is about **$50/month**, around ₹4,200–4,800 depending on the exchange rate.
 
@@ -85,16 +86,16 @@ Environment variables already set on the service are kept: GCP_PROJECT, AI=on, T
 
 **Cut cost without deleting:** `gcloud run services update aarogya --region asia-south1 --min-instances 0 --cpu-throttling`
 makes the service cost almost nothing when idle. The first open then takes a few seconds, and live calls only
-work while both phones keep it awake. `gcloud compute instances stop aarogya-turn --zone asia-south1-a` stops the VM,
+work while both phones keep it awake. `gcloud compute instances stop $INFRA_TURN_VM --zone asia-south1-a` stops the VM,
 but its static IP still costs a little.
 
 **Delete everything after the demo:**
 ```
 gcloud run services delete aarogya --region asia-south1
-gcloud compute instances delete aarogya-turn --zone asia-south1-a
-gcloud compute addresses delete aarogya-turn --region asia-south1
-gcloud compute firewall-rules delete aarogya-turn
-gcloud storage rm -r gs://aarogya-demo-data-b97aa652
+gcloud compute instances delete $INFRA_TURN_VM --zone asia-south1-a
+gcloud compute addresses delete $INFRA_TURN_VM --region asia-south1
+gcloud compute firewall-rules delete $INFRA_TURN_VM
+gcloud storage rm -r gs://$INFRA_BUCKET
 ```
 (The other Cloud Run service, `aarogya-live`, is the old build. It isn't part of this app.)
 

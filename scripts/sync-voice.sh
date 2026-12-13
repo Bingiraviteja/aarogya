@@ -13,5 +13,5 @@ for d in server prompt kb plugins; do mkdir -p "$DST/$d"; rsync -a --delete "$SR
 cp "$SRC/web/worklets.js" "$APP/web/public/audio-worklets.js"
 cp "$SRC/web/mic-cleaner.js" "$APP/web/public/mic-cleaner.js"
 rm -f "$APP/web/src/voice/worklets.js"
-echo "synced $(date -u +%FT%TZ) from $SRC ($(cd "$SRC" && git rev-parse --short HEAD 2>/dev/null || echo 'no git')$(cd "$SRC" && git diff --quiet 2>/dev/null || echo ', with uncommitted changes'))" > "$DST/SYNCED.txt"
+echo "synced $(date -u +%FT%TZ) from $(echo "$SRC" | sed "s|^$HOME|~|") ($(cd "$SRC" && git rev-parse --short HEAD 2>/dev/null || echo 'no git')$(cd "$SRC" && git diff --quiet 2>/dev/null || echo ', with uncommitted changes'))" > "$DST/SYNCED.txt"
 cat "$DST/SYNCED.txt"

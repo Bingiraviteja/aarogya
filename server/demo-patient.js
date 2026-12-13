@@ -1,4 +1,4 @@
-// The demo patient: Vibha, 52, living with type 2 diabetes and high blood pressure. Sign in with phone 9000000009
+// The demo patient: Meera, 52, living with type 2 diabetes and high blood pressure. Sign in with phone 9000000009
 // and the demo code. She is made once, when missing, on both sides:
 //   the app      her profile, and one finished consultation with a signed prescription (history, PDF, medicines)
 //   memory       the same story as Aarogya's memory would hold it after a talk and a doctor's consultation four
@@ -15,7 +15,7 @@ import { sendConsult } from './domain.js';
 import { voiceOn, ensureVoiceHome, ensureVoiceUser, voiceUserId } from './voice.js';
 import { ONLINE_FEE } from './seed.js';
 
-export const DEMO = { id: 'p_vibha', phone: '9000000009', name: 'Vibha' };
+export const DEMO = { id: 'p_vibha', phone: '9000000009', name: 'Meera' };
 const DOCTOR = 'd_suresh';
 const day = (d) => d.toISOString().slice(0, 10);
 const rid = () => crypto.randomBytes(4).toString('hex');
@@ -31,7 +31,7 @@ const ADVICE = [
   { text: 'Check both feet every night for cuts or sores', activity: 'Check your feet', anchor: 'night', remind: false },
   { text: 'No sugar in tea; avoid sweets and sweet drinks', activity: '', anchor: '', remind: false },
 ];
-const BRIEF = 'Vibha is a 52 year old woman with type 2 diabetes for about five years and high blood pressure, on Metformin 500 twice a day and Telmisartan 40. For two weeks she has felt "tired all the time" and is passing urine more often, including twice at night. Her home sugar reading this week was 212 fasting. She has not missed tablets but takes tea with sugar twice a day. No fever, no burning while passing urine, no weight loss. She is worried her sugar is going out of control. Her eyes and feet were not asked about.';
+const BRIEF = 'Meera is a 52 year old woman with type 2 diabetes for about five years and high blood pressure, on Metformin 500 twice a day and Telmisartan 40. For two weeks she has felt "tired all the time" and is passing urine more often, including twice at night. Her home sugar reading this week was 212 fasting. She has not missed tablets but takes tea with sugar twice a day. No fever, no burning while passing urine, no weight loss. She is worried her sugar is going out of control. Her eyes and feet were not asked about.';
 const DOCTOR_SUMMARY = 'Type 2 diabetes with sugar running high: fasting 212 at home, tired and passing urine often for two weeks. BP 138/86. Added Glimepiride 1 mg before breakfast; Metformin and Telmisartan continue. HbA1c and kidney function tests in 10 days. Walk 30 minutes after dinner, no sugar in tea, check feet every night. Review in two weeks with the reports.';
 const PATIENT_SUMMARY = 'Your sugar is running high, which is why you feel tired and pass urine often. The doctor added one new tablet, Glimepiride, before breakfast. Keep taking Metformin and Telmisartan as before. Get the HbA1c and kidney tests done in 10 days, walk for 30 minutes after dinner, and stop sugar in your tea. See the doctor again in two weeks with the reports.';
 
@@ -84,7 +84,7 @@ function seedMemory(home, vid, when) {
   const write = (r) => fs.writeFileSync(path.join(rec, `${r.record_id}.json`), JSON.stringify(r, null, 2));
   write({
     record_id: A, kind: 'aarogya_consultation', user_id: vid, created_at: talkAt.toISOString(), date: day(talkAt), consultation_id: A, language: 'English', for_whom: 'self',
-    summary: 'Vibha said she has been tired all the time for two weeks and is passing urine more often, twice at night. Her fasting sugar at home was 212. Aarogya suggested a diabetes doctor and she asked for a call back.',
+    summary: 'Meera said she has been tired all the time for two weeks and is passing urine more often, twice at night. Her fasting sugar at home was 212. Aarogya suggested a diabetes doctor and she asked for a call back.',
     open_thread: '', stated_facts: [], settled: [], no_longer: [], cancelled_visits: [], nudge_feedback: [],
     consultation: { main_concern_in_their_words: 'I feel tired all the time and I keep going to the bathroom', main_concern_english: 'Tired all the time and passing urine often for two weeks',
       history_points: ['Tired for two weeks', 'Passing urine more often, twice at night', 'Fasting sugar at home 212 this week', 'No fever, no burning while passing urine', 'Takes her tablets every day', 'Tea with sugar twice a day'],
@@ -112,7 +112,7 @@ function seedMemory(home, vid, when) {
   });
   const p = (...a) => st(talkAt, A, 'aarogya_consultation', ...a);
   const d = (...a) => st(when, B, 'doctor_consultation', ...a);
-  p('identity', 'name', 'Vibha', 'patient'); p('identity', 'called', 'Vibha', 'patient'); p('identity', 'age', '52', 'patient'); p('identity', 'sex', 'Female', 'patient');
+  p('identity', 'name', 'Meera', 'patient'); p('identity', 'called', 'Meera', 'patient'); p('identity', 'age', '52', 'patient'); p('identity', 'sex', 'Female', 'patient');
   p('identity', 'city', 'Hyderabad', 'patient'); p('identity', 'language', 'English, Hindi', 'patient');
   p('allergy', 'sulfa drugs', 'Sulfa drugs: got a rash years ago', 'patient', { quote: 'I got a rash with a sulfa tablet long back' });
   p('habit', 'tea with sugar', 'Tea with sugar twice a day', 'patient');
