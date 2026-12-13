@@ -52,7 +52,7 @@ export default function Hospital() {
         consultId = src?.consultId || undefined;
       }
       const c = await api.post('/api/visits', { consultId, hospitalId: value });
-      navigate(`/v/${c.id}/pending`);
+      navigate(`/v/${c.id}/pending`, { replace: true }); // the visit is one history entry
     } catch (e) {
       setError(e.message);
       setBusy(false);

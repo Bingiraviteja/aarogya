@@ -12,6 +12,11 @@ export function markLangChosen() { set(sessionStorage, CHOSEN, '1'); }
 export function langChosen() { return get(sessionStorage, CHOSEN) === '1'; }
 export function clearLangChosen() { set(sessionStorage, CHOSEN, null); }
 
+/** About-you fields typed but not saved yet (survive a reload). */
+const ABOUT = 'aarogya.login.about';
+export function loadAboutDraft() { try { return JSON.parse(get(sessionStorage, ABOUT) || 'null'); } catch { return null; } }
+export function saveAboutDraft(d) { set(sessionStorage, ABOUT, d ? JSON.stringify(d) : null); }
+
 export function rememberPhone(p) { set(sessionStorage, PHONE, p || null); }
 export function rememberedPhone() { return get(sessionStorage, PHONE) || ''; }
 

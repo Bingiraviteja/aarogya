@@ -3,8 +3,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spokenPastDay } from './time.js';
+import { DATA } from './paths.js';
 
-const DIR = fileURLToPath(new URL('../data/users/', import.meta.url));
+const DIR = `${DATA}users/`;
 
 export function listUsers() {
   return readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => {

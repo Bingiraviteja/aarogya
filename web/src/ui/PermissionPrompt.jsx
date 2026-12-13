@@ -3,13 +3,14 @@ import React, { useState, useCallback } from 'react';
 import { C, SHADOW } from './tokens.js';
 import { api } from '../api.js';
 
-/** Ask the browser for the position. Resolves {lat, lng, accuracy}; rejects with a readable message. */
+/** Ask the browser for the position. Resolves {lat, lng, accuracy}; rejects with a readable message and `code`
+ * (1 = permission refused, 2 = position unavailable, 3 = timed out, 0 = this phone has no GPS). */
 export function getPosition({ timeout = 12000 } = {}) {
   return new Promise((resolve, reject) => {
-    if (!('geolocation' in navigator)) return reject(new Error('This phone cannot share its location.'));
+    if (!('geolocation' in navigator)) return reject(Object.assign(new Error('This phone cannot share its location.'), { code: 0 }));
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
-      (e) => reject(new Error(e.code === 1 ? 'Location was not allowed.' : 'Could not find your location.')),
+      (e) => reject(Object.assign(new Error(e.code === 1 ? 'Location was not allowed.' : 'Could not find your location.'), { code: e.code })),
       { enableHighAccuracy: true, timeout, maximumAge: 60000 },
     );
   });
@@ -23,38 +24,44 @@ export async function locate() {
   return { ...pos, label: place?.label || 'Your location', area: place?.area || '', pincode: place?.pincode || '' };
 }
 
-/** Hook: const { request, busy, error } = useLocation(); const loc = await request(); */
+/** Hook: const { request, busy, error, errorCode } = useLocation(); const loc = await request(); */
 export function useLocation() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [errorCode, setErrorCode] = useState(null);
   const request = useCallback(async () => {
     setBusy(true);
     setError(null);
+    setErrorCode(null);
     try {
       return await locate();
     } catch (e) {
       setError(e.message);
+      setErrorCode(e.code ?? null);
       throw e;
     } finally {
       setBusy(false);
     }
   }, []);
-  return { request, busy, error };
+  return { request, busy, error, errorCode };
 }
 
 /**
  * <PermissionPrompt onLocated={(loc) => …} onDenied={() => navigate('/buy/address')} testid="location" />
  * "While using the app" / "Only this time" → real navigator.geolocation; "Don't allow" → onDenied.
- * If the browser refuses, onDenied is called too (with the error message).
+ * If the browser refuses the permission, onDenied is called too (message, code 1). When the phone could not find
+ * the position (timed out, no signal) the card stays, says so and offers "Try again"; the screen's own
+ * "type my area" link is the other way out.
  */
 export function PermissionPrompt({ onLocated, onDenied, title = "Allow Aarogya to access this device's location?", testid = 'location', style }) {
-  const { request, busy, error } = useLocation();
+  const { request, busy, error, errorCode } = useLocation();
   const allow = async (mode) => {
     try {
       const loc = await request();
       onLocated?.({ ...loc, mode });
     } catch (e) {
-      onDenied?.(e.message);
+      // Refused (1) or no GPS on this phone (0): the screen's other way in. Timed out / no signal: stay and retry.
+      if (e.code === 1 || e.code === 0) onDenied?.(e.message, e.code);
     }
   };
   const opt = { height: 52, borderRadius: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 600,
@@ -66,7 +73,10 @@ export function PermissionPrompt({ onLocated, onDenied, title = "Allow Aarogya t
       <button type="button" data-testid={`${testid}-allow`} disabled={busy} onClick={() => allow('while-using')} style={{ ...opt, background: C.tint }}>While using the app</button>
       <button type="button" data-testid={`${testid}-once`} disabled={busy} onClick={() => allow('once')} style={{ ...opt, background: 'transparent' }}>Only this time</button>
       <button type="button" data-testid={`${testid}-deny`} disabled={busy} onClick={() => onDenied?.()} style={{ ...opt, background: 'transparent', color: C.muted }}>Don't allow</button>
-      {error ? <div role="alert" style={{ fontSize: 13, color: C.dangerText, textAlign: 'center' }}>{error}</div> : null}
+      {error ? <div role="alert" data-testid={`${testid}-error`} style={{ fontSize: 13, color: C.dangerText, textAlign: 'center' }}>{error}</div> : null}
+      {error && (errorCode === 2 || errorCode === 3) ? (
+        <button type="button" data-testid={`${testid}-retry`} disabled={busy} onClick={() => allow('while-using')} style={{ ...opt, background: C.tint, marginTop: 4 }}>Try again</button>
+      ) : null}
     </div>
   );
 }

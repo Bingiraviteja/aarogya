@@ -11,9 +11,17 @@ import { getToken, liveUrl, liveModelPath, LIVE_MODEL } from './gcp.js';
 import { loadUser, voiceLanguageCode, transcriptionLanguageCodes, vocabularyFor, languageCodeFor } from './users.js';
 import { buildSystemInstruction, GREETING_TRIGGER } from './prompt.js';
 import { declarations, SILENT_TOOLS, makeToolRunner } from './tools.js';
+import { voiceEvents } from './plugins.js';
+import { writeAarogyaRecord } from './records.js';
+import { fileRecord } from './memory/memory.js';
+import { cautionStart } from './caution.js';
+import { nudgeNotes, readEvents } from './memory/nudges.js';
+import { DATA } from './paths.js';
 
-const SESSIONS_DIR = fileURLToPath(new URL('../data/sessions/', import.meta.url));
+const SESSIONS_DIR = `${DATA}sessions/`;
 const VOICE = process.env.LIVE_VOICE || 'Sulafat';
+// Whether the chosen voice is a woman's or a man's. It only decides the grammar she or he uses about themselves.
+const VOICE_IS = process.env.LIVE_VOICE_IS === 'man' ? 'man' : 'woman';
 const USE_VOCAB = process.env.LIVE_VOCAB !== '0';
 // LANG_SWITCH=0 (or ?switch=0 on the page) ignores set_language, to compare against the model alone by ear.
 const LANGUAGE_SWITCH = process.env.LANG_SWITCH !== '0';
@@ -28,14 +36,19 @@ function rms16(buf) {
 }
 
 export class VoiceSession extends EventEmitter {
-  constructor(userId, { source = 'browser', voice = VOICE, now = new Date(), languageSwitch = LANGUAGE_SWITCH } = {}) {
+  constructor(userId, { source = 'browser', voice = VOICE, speaksAs = VOICE_IS, now = new Date(), languageSwitch = LANGUAGE_SWITCH } = {}) {
     super();
     this.id = randomUUID();
     this.user = loadUser(userId);
     this.source = source;
     this.voice = voice;
-    this.systemInstruction = buildSystemInstruction(this.user, now);
-    this.tools = makeToolRunner(this.user, this);
+    this.now = now;
+    const built = buildSystemInstruction(this.user, now, speaksAs === 'man' ? 'man' : 'woman');
+    this.systemInstruction = built.text; this.known = built.known; // known: the chart and the notes Aarogya starts with
+    const paused = nudgeNotes(this.known.chart, readEvents(userId), now).filter((n) => /paused/i.test(n));
+    const upcomingVisits = this.known.chart.appointments.filter((a) => a.state === 'upcoming').map((a) => a.value);
+    this.tools = makeToolRunner(this.user, this, () => ({ transcript: this.log.transcript, notes: this.known.text, pausedNudges: paused, upcomingVisits, location: this.location }));
+    this.location = null; // { lat, lng } if the phone has shared where it is (used by plugins such as nearby)
     this.ws = null;
     this.handle = null;
     this.languageCode = voiceLanguageCode(this.user);
@@ -45,17 +58,18 @@ export class VoiceSession extends EventEmitter {
     this.closing = false;
     this.reconnects = 0;
     this.log = {
-      session_id: this.id, user_id: userId, source, model: LIVE_MODEL, voice,
+      session_id: this.id, user_id: userId, source, model: LIVE_MODEL, voice, speaks_as: speaksAs,
       language_code: voiceLanguageCode(this.user), language_switch: languageSwitch, started_at: new Date().toISOString(),
       system_instruction_chars: this.systemInstruction.length,
       transcript: [], tools: [], turns: [], usage: [], events: [],
     };
     this.cur = { user: null, agent: null };
+    this.say = { ms: 0, cut: false }; // this turn's audio so far, and whether its tail has been cut
     this.turn = { userEndAt: null, firstAudioAt: null, sawAudio: false };
     this.lastVoiceAt = 0;
     this.on('language_request', ({ language }) => this.onLanguageRequest(language));
     this.on('end_requested', () => { this.endRequested = true; this.endTimer = setTimeout(() => this.close('agent_ended'), 10000); });
-    for (const k of ['report', 'booking', 'emergency']) this.on(k, (d) => this.log.events.push({ kind: k, at: new Date().toISOString(), ...d }));
+    for (const k of ['report', 'booking', 'emergency', ...voiceEvents]) this.on(k, (d) => this.log.events.push({ kind: k, at: new Date().toISOString(), ...d }));
   }
 
   setupMessage() {
@@ -76,13 +90,15 @@ export class VoiceSession extends EventEmitter {
       contextWindowCompression: { triggerTokens: 24000, slidingWindow: { targetTokens: 10000 } },
       sessionResumption: this.handle ? { handle: this.handle } : {},
     };
-    const vocab = vocabularyFor(this.user);
+    const vocab = [...new Set([...vocabularyFor(this.user), ...this.known.chart.all.filter((x) => x.kind.startsWith('medicine')).map((x) => x.value?.name || x.key).filter(Boolean)])];
     if (USE_VOCAB && vocab.length) setup.inputAudioTranscription.customVocabulary = vocab;
     return setup;
   }
 
   async start() {
     await this.open(false);
+    // Wake the checker's connection now, so the first check mid-conversation does not start cold (it took 6.9 s cold, 1.9 s warm).
+    import('./flash.js').then(({ flash }) => flash({ system: 'Reply with the single word ok.', prompt: 'ok', temperature: 0, noThinking: true })).catch(() => {});
     this.sendRaw({ realtimeInput: { text: GREETING_TRIGGER } });
     this.turn = { userEndAt: Date.now(), firstAudioAt: null, sawAudio: false, greeting: true };
     return this;
@@ -166,7 +182,7 @@ export class VoiceSession extends EventEmitter {
     l.text = l.text.replace(/\s+/g, ' ').trim();
     if (l.text) {
       this.log.transcript.push(l); this.emit('caption', { role, text: l.text, final: true });
-      if (role === 'user') this.lastUserLineAt = Date.now();
+      if (role === 'user') { this.lastUserLineAt = Date.now(); this.tools.prepare(); } // the second pair of eyes reads along in the background
       if (role === 'agent') this.checkReturnToBundle(l.text);
     }
     this.cur[role] = null;
@@ -235,17 +251,31 @@ export class VoiceSession extends EventEmitter {
     for (const p of sc.modelTurn?.parts || []) {
       if (p.inlineData?.data && (p.inlineData.mimeType || '').startsWith('audio')) {
         if (!this.turn.sawAudio) this.onFirstAudio();
-        this.emit('audio', Buffer.from(p.inlineData.data, 'base64'));
+        const audio = Buffer.from(p.inlineData.data, 'base64');
+        this.say.ms += audio.length / 48; // 24 kHz, 16-bit
+        if (!this.say.cut) this.emit('audio', audio);
       }
     }
     if (sc.outputTranscription?.text) {
       if (this.cur.user) this.finishLine('user');
-      this.appendLine('agent', sc.outputTranscription.text);
+      if (!this.say.cut) {
+        this.appendLine('agent', sc.outputTranscription.text);
+        const text = this.cur.agent?.text || '', start = cautionStart(text);
+        if (start >= 0) {
+          // Where the caution starts, as a share of what has been said so far, gives how much of this turn's audio to keep.
+          const keepMs = Math.max(0, Math.round(this.say.ms * (start / text.length)) - 120);
+          this.say.cut = true;
+          this.log.events.push({ kind: 'caution_cut', at: new Date().toISOString(), keep_ms: keepMs, removed: text.slice(start).trim() });
+          this.cur.agent.text = text.slice(0, start).trim();
+          this.emit('caption', { role: 'agent', text: this.cur.agent.text, final: false });
+          this.emit('cut', { keep_ms: keepMs });
+        }
+      }
     }
     if (sc.turnComplete) {
       this.finishLine('user');
       this.finishLine('agent');
-      this.turn.sawAudio = false;
+      this.turn.sawAudio = false; this.say = { ms: 0, cut: false };
       this.lastTurnEndAt = Date.now();
       this.emit('turn_complete');
       if (this.pendingLanguage && !this.endRequested) this.switchLanguage();
@@ -263,11 +293,11 @@ export class VoiceSession extends EventEmitter {
     this.turn.userEndAt = null; this.turn.greeting = false;
   }
 
-  onToolCall(calls) {
+  async onToolCall(calls) {
     const responses = [];
     for (const c of calls) {
       const started = Date.now();
-      const result = this.tools.run(c.name, c.args);
+      const result = await this.tools.run(c.name, c.args);
       this.log.tools.push({ at: new Date().toISOString(), name: c.name, args: c.args, result, ms: Date.now() - started });
       this.emit('log', { kind: 'tool', name: c.name, args: c.args, status: result.status });
       const r = { id: c.id, name: c.name, response: result };
@@ -304,10 +334,25 @@ export class VoiceSession extends EventEmitter {
     this.log.reconnects = this.reconnects;
     this.log.cost = this.costEstimate();
     this.log.booking = this.tools.state.booking;
+    this.log.reader = this.tools.state.readerLog; this.log.department = this.tools.state.department; this.log.cancelled_visits = this.tools.state.cancelled;
     this.log.emergency = this.tools.state.emergency;
     const lat = this.log.turns.filter((t) => !t.greeting).map((t) => t.latency_ms).sort((a, b) => a - b);
     this.log.latency = lat.length ? { n: lat.length, p50: lat[Math.floor(lat.length / 2)], p90: lat[Math.min(lat.length - 1, Math.floor(lat.length * 0.9))] } : null;
     try { mkdirSync(SESSIONS_DIR, { recursive: true }); writeFileSync(`${SESSIONS_DIR}${this.id}.json`, JSON.stringify(this.log, null, 2)); } catch (e) { console.error('session save failed', e.message); }
+    // The record of this conversation (doctor brief, department, summary) is written after the person has gone.
+    // this.record resolves to the saved record, or null if the person never spoke or writing failed.
+    // Then the record is filed into the person's memory, so the next conversation and the nudges start from it.
+    // A session given a pretend "now" (tests) dates its record from that; a real one from the moment it ended.
+    const at = Math.abs(Date.now() - this.now.getTime()) > 6 * 3600e3 ? new Date(this.now.getTime() + (Date.now() - new Date(this.log.started_at).getTime())) : new Date();
+    const current = this.known.chart.all.filter((x) => ['condition', 'medicine_use', 'medicine_order'].includes(x.kind) && ['active', 'draft'].includes(x.status)).map((x) => ({ kind: x.kind, key: x.key, text: x.text }));
+    this.record = writeAarogyaRecord(this.user, this.log, at, this.known.text, this.known.open, current)
+      .then(async (rec) => {
+        if (!rec) return null;
+        const filed = await fileRecord(this.user.user_id, rec).catch((e) => { console.error('memory filing failed', e.message); return { statements: [] }; });
+        this.emit('record', { record_id: rec.record_id, kind: rec.kind, remembered: filed.statements.length });
+        return Object.assign(rec, { remembered: filed.statements });
+      })
+      .catch((e) => { console.error('record failed', e.message); return null; });
     this.emit('ended', { reason });
   }
 }

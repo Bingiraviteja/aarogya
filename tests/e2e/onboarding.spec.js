@@ -474,4 +474,60 @@ test.describe('onboarding', () => {
     await expect(page.getByTestId('home-main')).toBeVisible();
     await page.screenshot({ path: `${dir}/Main.png` });
   });
+  test('Back from Home after onboarding never shows the language screen; About survives a reload', async ({ page }) => {
+    const w = watchErrors(page);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/start$/);
+    await page.getByTestId('language-te').click();
+    await page.getByTestId('login-phone').fill(newPhone());
+    await page.getByTestId('login-send').click();
+    await page.getByTestId('login-code').fill('123456');
+    await page.getByTestId('login-check').click();
+    await expect(page.getByTestId('login-screen-about')).toBeVisible();
+    await page.getByTestId('login-name').fill('Kavya Rao');
+    await page.getByTestId('login-age').fill('33');
+    await page.getByTestId('login-sex-female').click();
+    await page.reload();
+    await expect(page.getByTestId('login-name')).toHaveValue('Kavya Rao');
+    await expect(page.getByTestId('login-age')).toHaveValue('33');
+    await expect(page.getByTestId('login-sex-female')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('login-continue').click();
+    await expect(page.getByTestId('home-main')).toBeVisible();
+    for (let i = 0; i < 4; i += 1) {
+      await page.goBack().catch(() => {});
+      await page.waitForTimeout(300);
+      await expect(page.getByTestId('language-screen')).toHaveCount(0);
+      await expect(page.locator('[data-testid^="login-screen-"]')).toHaveCount(0);
+      if (!page.url().startsWith('http')) break; // left the app: nothing of onboarding was in the history
+    }
+    // Opening /start while signed in (not from Profile or Talk) goes Home.
+    await page.goto('/start');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByTestId('home-main')).toBeVisible();
+    // From Profile it is still the language screen.
+    await page.goto('/profile');
+    await page.getByTestId('profile-language').click();
+    await expect(page.getByTestId('language-screen')).toBeVisible();
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
+  });
+
+  test('Home shows what is in progress: a requested callback, opening Waiting', async ({ page, request }) => {
+    await apiCall(request, 'POST', '/api/demo/config', { data: { autoDoctor: false } });
+    try {
+      const w = watchErrors(page);
+      const { token, user } = await newPatient(request, { name: 'Suma' });
+      const c = await apiCall(request, 'POST', '/api/consults', { token, data: { type: 'call', intake: { concern: 'Headache', since: '1 day' } } });
+      await apiCall(request, 'POST', `/api/consults/${c.id}/consent`, { token, data: { record: true } });
+      await asPatient(page, token, user);
+      await page.goto('/');
+      const card = page.getByTestId('home-ongoing-call');
+      await expect(card).toContainText('Callback requested');
+      await expect(card).toContainText('Dr. Suresh Rao');
+      await card.click();
+      await expect(page).toHaveURL(new RegExp(`/c/${c.id}/waiting$`));
+      expect(w.errors, w.errors.join('\n')).toEqual([]);
+    } finally {
+      await apiCall(request, 'POST', '/api/demo/config', { data: { autoDoctor: true } }).catch(() => {});
+    }
+  });
 });

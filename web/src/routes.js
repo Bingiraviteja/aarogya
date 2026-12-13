@@ -67,4 +67,7 @@ export const ROUTES = [
   { path: '/doctor/c/:cid/rx/:idx', owner: 'doctor-rx', name: 'DocRxEdit', guard: 'doctor', wireframes: 'DocRxEdit', Component: lazy(() => import('./screens/doctor-rx/DocRxEdit.jsx')) },
   { path: '/doctor/c/:cid/pdf', owner: 'doctor-rx', name: 'DocPdf', guard: 'doctor', wireframes: 'DocPdf', Component: lazy(() => import('./screens/doctor-rx/DocPdf.jsx')) },
   { path: '/doctor/room/:cid/pdf', owner: 'doctor-rx', name: 'RoomPdf', guard: 'doctor', wireframes: 'RoomPdf', Component: lazy(() => import('./screens/doctor-rx/RoomPdf.jsx')) },
+  { path: '/today', owner: 'care', name: 'Today', guard: 'patient', wireframes: '(new) Today: nudges from memory', Component: lazy(() => import('./screens/care/Today.jsx')) },
+  { path: '/memory', owner: 'care', name: 'Memory', guard: 'patient', wireframes: '(new) My health record', Component: lazy(() => import('./screens/care/Memory.jsx')) },
+  { path: '/nearby', owner: 'care', name: 'Nearby', guard: 'patient', wireframes: '(new) Find nearby', Component: lazy(() => import('./screens/care/Nearby.jsx')) },
 ];

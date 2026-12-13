@@ -11,8 +11,21 @@ const BUCKET = process.env.DATA_BUCKET || '';
 const API = 'https://storage.googleapis.com';
 let auth = null;
 const uploaded = new Set();
+const voiceSent = new Map(); // voice/<path> -> "size:mtime" when last copied (memory files grow, records are rewritten)
+
+function walk(dir, base = dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const name of fs.readdirSync(dir)) {
+    const f = path.join(dir, name);
+    const st = fs.statSync(f);
+    if (st.isDirectory()) walk(f, base, out);
+    else if (st.isFile()) out.push({ file: f, key: path.relative(base, f).split(path.sep).join('/'), sig: `${st.size}:${Math.round(st.mtimeMs)}` });
+  }
+  return out;
+}
 let timer = null;
 let running = null;
+let restoreFailed = false; // the bucket could not be read at start: its copy is the only good one, leave it alone
 
 export const backupEnabled = () => !!BUCKET;
 
@@ -65,13 +78,26 @@ export async function restore(dataDir) {
       const body = await get(name);
       if (body) { fs.writeFileSync(path.join(dataDir, name), body); uploaded.add(name); }
     }));
-    console.log(`[backup] restored store.json and ${files.length} files from gs://${BUCKET}`);
+    // People's voice memory and records (voice/**), so a redeploy does not make Aarogya forget everyone.
+    const voice = await list('voice/');
+    await Promise.all(voice.map(async (name) => {
+      const body = await get(name);
+      if (!body) return;
+      const f = path.join(dataDir, name);
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, body);
+      const st = fs.statSync(f);
+      voiceSent.set(name, `${st.size}:${Math.round(st.mtimeMs)}`);
+    }));
+    console.log(`[backup] restored store.json, ${files.length} files and ${voice.length} voice memory files from gs://${BUCKET}`);
   } catch (e) {
-    console.error('[backup] restore failed, starting from seed data:', e.message);
+    restoreFailed = true;
+    console.error('[backup] restore failed, starting from seed data. Nothing will be copied to the bucket from this instance:', e.message);
   }
 }
 
 async function run(dataDir) {
+  if (restoreFailed) return;
   const f = path.join(dataDir, STORE());
   if (fs.existsSync(f)) await put('store.json', fs.readFileSync(f), 'application/json');
   const dir = path.join(dataDir, 'files');
@@ -82,6 +108,11 @@ async function run(dataDir) {
       await put(key, fs.readFileSync(path.join(dir, name)));
       uploaded.add(key);
     }
+  }
+  for (const v of walk(path.join(dataDir, 'voice'), dataDir)) {
+    if (voiceSent.get(v.key) === v.sig) continue;
+    await put(v.key, fs.readFileSync(v.file));
+    voiceSent.set(v.key, v.sig);
   }
 }
 
@@ -102,4 +133,4 @@ export async function flush(dataDir) {
 }
 
 /** Demo reset: forget which files were copied, so new ones go up again. */
-export function forgetUploads() { uploaded.clear(); }
+export function forgetUploads() { uploaded.clear(); voiceSent.clear(); }

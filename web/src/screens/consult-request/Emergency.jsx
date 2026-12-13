@@ -17,6 +17,19 @@ function mapsUrl(h, from) {
   return `https://www.google.com/maps/dir/?${q}`;
 }
 
+// One alert per emergency: coming back to this screen (Back, reload) within this time does not send it again.
+const SENT_KEY = 'aarogya.emergency.sent';
+const RESEND_AFTER = 10 * 60 * 1000;
+function sentBefore(uid) {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(SENT_KEY) || 'null');
+    return v && v.uid === uid && Date.now() - v.at < RESEND_AFTER ? v : null;
+  } catch { return null; }
+}
+function rememberSent(uid, hospital) {
+  try { sessionStorage.setItem(SENT_KEY, JSON.stringify({ uid, at: Date.now(), hospital: hospital || null })); } catch { /* private mode */ }
+}
+
 export default function Emergency() {
   const loc = useLocation();
   const back = loc.state?.back || '/talk';
@@ -28,7 +41,11 @@ export default function Emergency() {
   const [phone, setPhone] = useState('');
   const [famError, setFamError] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [alert, setAlert] = useState({ state: 'sending' });
+  const uid = auth.user('patient')?.id || null;
+  const [alert, setAlert] = useState(() => {
+    const before = sentBefore(uid);
+    return before ? { state: 'sent', hospital: before.hospital, at: before.at } : { state: 'sending' };
+  });
   const sent = useRef(false);
 
   const fam = family || data?.family || null;
@@ -37,7 +54,8 @@ export default function Emergency() {
     setAlert({ state: 'sending' });
     try {
       const out = await api.post('/api/emergency/alert', {});
-      setAlert({ state: 'sent', hospital: out.hospital });
+      rememberSent(uid, out.hospital);
+      setAlert({ state: 'sent', hospital: out.hospital, at: Date.now() });
     } catch (e) {
       setAlert({ state: 'error', error: e });
     }
@@ -46,7 +64,7 @@ export default function Emergency() {
   useEffect(() => {
     if (sent.current) return;
     sent.current = true;
-    sendAlert();
+    if (!sentBefore(uid)) sendAlert();
   }, []);
 
   const saveFamily = async (e) => {
@@ -112,6 +130,13 @@ export default function Emergency() {
         <div style={{ flexGrow: 1, fontSize: 15, lineHeight: 1.4 }}>I am sending your summary to the hospital so they are ready.</div>
         {alert.state === 'sending' ? <Spinner size={20} /> : alert.state === 'sent' ? <DoneMark size={22} label="Sent" /> : null}
       </div>
+      {alert.state === 'sent' ? (
+        <button type="button" onClick={sendAlert} data-testid="emergency-send-again"
+          style={{ alignSelf: 'flex-end', minHeight: 44, border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 14, fontWeight: 600, color: C.dark,
+            textDecoration: 'underline', cursor: 'pointer', padding: '0 4px' }}>
+          Send again
+        </button>
+      ) : null}
       {alert.state === 'error' ? <ErrorBox error={alert.error} onRetry={sendAlert} /> : null}
       <div style={{ flexGrow: 1 }} />
       <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>Chest pain, trouble breathing, heavy bleeding or fainting: call 108 first.</div>

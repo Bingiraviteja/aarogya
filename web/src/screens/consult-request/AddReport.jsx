@@ -3,7 +3,7 @@
 // With ?cid= the reports go on that consultation. Without it (from Talk / TypeChat, before the consultation exists)
 // they go on the patient's latest open consultation, or wait as "pending" and are attached when the intake creates one.
 import React, { useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Screen, TopBar, NurseSays, PrimaryButton, Icon, ErrorBox, Loading, Spinner, ListeningBars, C, T } from '../../ui/index.js';
 import { api, useResource } from '../../api.js';
 import { useVoiceInput } from '../../voice/useVoiceInput.js';
@@ -21,11 +21,13 @@ function cleanName(fileName = '') {
 
 export default function AddReport() {
   const navigate = useNavigate();
+  const loc = useLocation();
   const [params] = useSearchParams();
   const cid = params.get('cid');
   const back = params.get('back') || (cid ? `/c/${cid}/waiting` : '/talk');
   const consult = useResource(cid ? `/api/consults/${cid}` : null, { live: ['report.added', 'consult.updated'] });
-  const pending = useResource(cid ? null : '/api/reports/pending', { live: ['report.added'] });
+  const fresh = params.get('fresh') ? '?fresh=1' : ''; // from Talk / Type: keep these for the consult being made
+  const pending = useResource(cid ? null : `/api/reports/pending${fresh}`, { live: ['report.added'] });
   const res = cid ? consult : pending;
   const targetCid = cid || pending.data?.consultId || null;
   const reports = (cid ? consult.data?.reports : pending.data?.reports) || [];
@@ -35,7 +37,16 @@ export default function AddReport() {
   const photoInput = useRef(null);
   const fileInput = useRef(null);
 
+  // Every screen that opens this one passes itself as `back`, so when the app brought the patient here, going back
+  // one step is `back` (no Talk → Add report → Talk → Add report loop). Opened directly: replace this entry.
+  const done = () => {
+    const idx = typeof window !== 'undefined' ? window.history.state?.idx : 0;
+    if (loc.key !== 'default' && idx > 0) navigate(-1);
+    else navigate(back, { replace: true });
+  };
+
   const base = targetCid ? `/api/consults/${targetCid}/reports` : '/api/reports/pending';
+  const q = targetCid ? '' : fresh;
 
   const rename = async (rep, name) => {
     try {
@@ -66,7 +77,7 @@ export default function AddReport() {
     setError(null);
     try {
       const name = nextName || (kind === 'photo' ? 'Report photo' : cleanName(file.name));
-      await api.upload(base, { file, name, pages: 1 });
+      await api.upload(`${base}${q}`, { file, name, pages: 1 });
       setNextName(null);
       await res.refetch();
     } catch (err) {
@@ -121,6 +132,15 @@ export default function AddReport() {
                 <div style={{ fontSize: 14, color: C.muted }}>
                   {rep.kind === 'photo' ? 'Photo' : 'File'} · {rep.pages || 1} {Number(rep.pages) > 1 ? 'pages' : 'page'} · {addedAgo(rep.addedAt)}
                 </div>
+                {/* Aarogya reads a prescription photo into its memory (server/flows/voice.js readReport). */}
+                {rep.read?.state === 'reading' ? <div data-testid="addreport-reading" style={{ fontSize: 14, color: C.dark }}>Aarogya is reading it…</div> : null}
+                {rep.read?.state === 'prescription' ? (
+                  <div data-testid="addreport-read" style={{ fontSize: 14, lineHeight: 1.4, color: C.dark }}>
+                    Read as a prescription{rep.read.doctor ? ` from ${rep.read.doctor}` : ''}: {rep.read.medicines.length
+                      ? rep.read.medicines.map((m) => `${m.name}${m.clear ? '' : ' (not clear)'}`).join(', ') : 'no medicines found'}.
+                    {rep.read.medicines.some((m) => !m.clear) ? ' The doctor will check the unclear ones.' : ''} I will remember these.
+                  </div>
+                ) : null}
               </div>
               <button type="button" aria-label={`Remove ${String(rep.name).toLowerCase()}`} onClick={() => remove(rep)} data-testid="addreport-remove"
                 style={{ width: 44, height: 44, borderRadius: 22, border: `1px solid ${C.border}`, background: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}>
@@ -148,7 +168,7 @@ export default function AddReport() {
       <div style={{ flexGrow: 1 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={T.note}>Only the doctor you consult sees your reports.</div>
-        <PrimaryButton onClick={() => navigate(back)} testid="addreport-done">Done</PrimaryButton>
+        <PrimaryButton onClick={done} testid="addreport-done">Done</PrimaryButton>
       </div>
     </Screen>
   );

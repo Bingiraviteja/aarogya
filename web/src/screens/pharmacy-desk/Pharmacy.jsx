@@ -43,7 +43,7 @@ export default function Pharmacy() {
     setErr(null);
     try {
       await api.post(`/api/orders/${oid}/place`);
-      navigate(`/o/${oid}/placed`);
+      navigate(`/o/${oid}/placed`, { replace: true });
     } catch (e) {
       setErr(e);
       setBusy(false);
@@ -53,7 +53,7 @@ export default function Pharmacy() {
 
   return (
     <Screen testid="screen-pharmacy">
-      <TopBar back={back} title="Buy medicines" />
+      <TopBar back={() => navigate(back, { replace: true })} title="Buy medicines" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 16, borderRadius: 16, background: C.tint }}>
         <Row title="Location found" sub={placeLabel(a)} />
         <Row title={isNearest ? 'Nearest medical store' : 'Medical store'} sub={`${o.store?.name} · ${distanceLabel(o.store?.distanceM)}`} />
@@ -79,7 +79,7 @@ export default function Pharmacy() {
         <Icon name="clock" size={22} color={C.green} />
         <div style={{ flexGrow: 1, fontSize: 15 }}>Arrives in {o.eta}</div>
       </div>
-      <Link to={addrPath} data-testid="pharmacy-address" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, boxSizing: 'border-box', padding: '10px 16px',
+      <Link to={addrPath} replace data-testid="pharmacy-address" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, boxSizing: 'border-box', padding: '10px 16px',
         border: `1px solid ${C.border}`, background: C.white, borderRadius: 12, color: C.text, textDecoration: 'none' }}>
         <Icon name="location" size={22} color={C.green} />
         <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>

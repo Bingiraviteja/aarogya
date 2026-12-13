@@ -45,7 +45,7 @@ export default function DocHome() {
   if (!home.data) return <Screen><Loading /></Screen>;
 
   const d = home.data.doctor;
-  if (d && !d.name) return <Navigate to="/doctor/login" replace />;
+  if (d && !d.name) return <Navigate to="/doctor/login?step=profile" replace />;
   const online = !!d?.online;
   const rows = queue.data?.requests || [];
   const waiting = queue.data ? rows.length : home.data.waiting;
@@ -90,6 +90,11 @@ export default function DocHome() {
           {online ? 'Online' : 'Offline'}
         </button>
       </div>
+      {!online ? (
+        <div role="status" data-testid="dochome-offline-note" style={{ fontSize: 15, lineHeight: 1.5, color: C.text, fontWeight: 600 }}>
+          You are offline. Patients are not sent to you until you go online.
+        </div>
+      ) : null}
       {toggleErr ? <ErrorBox error={toggleErr} /> : null}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 20, borderRadius: 20, background: C.tint, border: `1px solid ${C.border}` }}>

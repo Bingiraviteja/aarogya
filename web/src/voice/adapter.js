@@ -43,6 +43,10 @@ export function startIntake(opts) {
     get mode() { return current.mode; },
     stop: () => current.stop(),
     finish: () => current.finish(),
+    // Live only (no-ops in the scripted conversation): hold to talk, the "turn on sound" button, wake on a tap.
+    hold: (down) => current.hold && current.hold(down),
+    soundOn: () => current.soundOn && current.soundOn(),
+    wake: () => current.wake && current.wake(),
   };
 }
 

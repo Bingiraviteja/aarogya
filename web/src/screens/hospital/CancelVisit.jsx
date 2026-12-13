@@ -32,7 +32,7 @@ export default function CancelVisit() {
       title="Cancel your visit?"
       text={`${c.hospital?.name || 'The hospital'} · ${slotLabel(c.slot)} with ${c.doctor?.name || 'the doctor'}. I will tell the hospital, and the slot goes to someone else.`}
       keepLabel="No, keep my visit"
-      keepTo={`/v/${cid}`}
+      onKeep={() => navigate(`/v/${cid}`, { replace: true })}
       confirmLabel="Yes, cancel the visit"
       onConfirm={confirm}
       busy={busy}

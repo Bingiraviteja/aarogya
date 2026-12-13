@@ -30,6 +30,15 @@ export function isConnected(userId) {
   return false;
 }
 
+const lastSeen = new Map(); // userId -> ms when their last socket closed
+
+/** Connected now, or was until a moment ago (a phone that locked, or a page change that reopens the socket). */
+export function seenWithin(userId, ms) {
+  if (isConnected(userId)) return true;
+  const t = lastSeen.get(userId);
+  return !!t && Date.now() - t < ms;
+}
+
 export function onEmit(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -56,7 +65,7 @@ export function attachWebSocket(server) {
   const wss = new WebSocketServer({ noServer: true });
   server.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
-    if (url.pathname === '/voice') return; // server/voice-live.js
+    if (url.pathname === '/voice' || url.pathname === '/interpret') return; // server/voice-live.js, server/voice-interpret.js
     if (url.pathname !== '/ws') return socket.destroy();
     wss.handleUpgrade(req, socket, head, (ws) => {
       const token = url.searchParams.get('token');
@@ -86,7 +95,7 @@ export function attachWebSocket(server) {
         }
       });
       ws.on('close', () => {
-        for (const c of channels) leave(c, ws);
+        for (const c of channels) { leave(c, ws); lastSeen.set(c, Date.now()); }
         if (session?.role === 'doctor') emit(['__presence'], { type: 'doctor.presence', data: { doctorId: session.userId, online: isConnected(session.userId) } });
       });
     });

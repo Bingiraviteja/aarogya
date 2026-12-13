@@ -76,7 +76,7 @@ export default function VisitBooked() {
     setErr(null);
     try {
       await api.post(`/api/visits/${cid}/arrived`);
-      navigate(`/v/${cid}/checkin`);
+      navigate(`/v/${cid}/checkin`, { replace: true });
     } catch (e) {
       setErr(e.message);
       setBusy(false);
@@ -148,7 +148,7 @@ export default function VisitBooked() {
         ) : (
           <>
             <PrimaryButton onClick={reached} loading={busy} testid="visit-booked-reached">I have reached the hospital</PrimaryButton>
-            <SecondaryButton tone="muted" to={`/v/${cid}/cancel`} testid="visit-booked-cancel">Cancel visit</SecondaryButton>
+            <SecondaryButton tone="muted" to={`/v/${cid}/cancel`} replace testid="visit-booked-cancel">Cancel visit</SecondaryButton>
           </>
         )}
       </div>

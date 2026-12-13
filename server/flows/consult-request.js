@@ -9,6 +9,7 @@
 //   PUT    /api/emergency/family {phone, name}
 //   POST   /api/emergency/alert {location?} → {sent, hospital, alert}
 import { simMs } from '../config.js';
+import { readReport } from './voice.js';
 
 const ACTIVE = ['intake', 'requested', 'suggested', 'ringing', 'missed', 'pending', 'booked', 'checked_in', 'turn'];
 
@@ -43,7 +44,9 @@ export default function consultRequest(r, ctx) {
     const total = simMs(sim.DELAYS.autoCall);
     const from = [c.requestedAt, c.callNowAt, c.acceptedTimeAt].filter(Boolean).map((x) => new Date(x).getTime());
     const base = from.length ? Math.max(...from) : null;
-    const ringAt = auto && c.status === 'requested' && base ? base + total : null;
+    // An agreed later time (NewTime) is when the call comes, not ten seconds after agreeing.
+    const slotAt = c.acceptedTimeAt && c.slot ? new Date(c.slot).getTime() : 0;
+    const ringAt = auto && c.status === 'requested' && base ? Math.max(base + total, slotAt) : null;
     const ms = ringAt ? ringAt - Date.now() : null;
     res.json({
       auto, status: c.status, now: new Date().toISOString(),
@@ -55,8 +58,10 @@ export default function consultRequest(r, ctx) {
   });
 
   // ---- reports without a consultation id
+  // ?fresh=1 (from Talk or Type, before their consult exists): the reports wait on the patient and are claimed by
+  // the consult that talk creates. Without it they would land on whatever older consult is still open.
   r.get('/reports/pending', auth('patient'), (req, res) => {
-    const c = latestActive(req.userId);
+    const c = req.query.fresh ? null : latestActive(req.userId);
     if (c) return res.json({ consultId: c.id, reports: c.reports || [] });
     const p = store.getPatient(req.userId);
     res.json({ consultId: null, reports: p.pendingReports || [] });
@@ -64,7 +69,7 @@ export default function consultRequest(r, ctx) {
 
   r.post('/reports/pending', auth('patient'), upload.single('file'), (req, res) => {
     if (!req.file) throw new HttpError(400, 'attach a file');
-    const c = latestActive(req.userId);
+    const c = req.query.fresh ? null : latestActive(req.userId);
     const p = store.getPatient(req.userId);
     const f = files.saveFile({
       buffer: req.file.buffer, mime: req.file.mimetype, consultId: c ? c.id : null, kind: 'report',
@@ -83,6 +88,8 @@ export default function consultRequest(r, ctx) {
       p.pendingReports = [...(p.pendingReports || []), report];
       store.save();
     }
+    if (req.body.name) report.named = true;
+    readReport({ patient: p, report, buffer: req.file.buffer, mime: req.file.mimetype, consult: c });
     res.status(201).json({ report, consultId: c ? c.id : null });
   });
 
@@ -90,7 +97,7 @@ export default function consultRequest(r, ctx) {
     const p = store.getPatient(req.userId);
     const rep = (p.pendingReports || []).find((x) => x.id === req.params.rid);
     if (!rep) throw new HttpError(404, 'report not found');
-    if (req.body.name) rep.name = String(req.body.name);
+    if (req.body.name) { rep.name = String(req.body.name); rep.named = true; }
     store.save();
     res.json({ report: rep });
   });

@@ -30,7 +30,7 @@ export default function StoreOptions() {
     setErr(null);
     try {
       await api.post(`/api/orders/${oid}/choose`, { storeId });
-      navigate(`/o/${oid}/confirm`);
+      navigate(`/o/${oid}/confirm`, { replace: true });
     } catch (e) {
       setErr(e);
       setBusy(null);
@@ -40,7 +40,7 @@ export default function StoreOptions() {
     setStopping(true);
     try {
       await api.post(`/api/orders/${oid}/cancel`);
-      navigate(`/c/${o.consultId}`);
+      navigate(`/c/${o.consultId}`, { replace: true });
     } catch (e) {
       setErr(e);
       setStopping(false);
@@ -49,7 +49,7 @@ export default function StoreOptions() {
 
   return (
     <Screen testid="screen-stores">
-      <TopBar back={`/o/${oid}/finding`} title="Buy medicines" />
+      <TopBar back={() => navigate(`/o/${oid}/finding`, { replace: true })} title="Buy medicines" />
       <NurseSays k="StoreOptions.split" vars={{ store: shortStore(partial?.store?.name || 'The nearest store') }} />
       <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: C.text }}>Which one should I order from?</h2>
       {opts.map((opt, idx) => {

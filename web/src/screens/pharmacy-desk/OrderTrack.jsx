@@ -65,7 +65,7 @@ export default function OrderTrack() {
         ) : null}
         <div style={{ display: 'flex', gap: 12 }}>
           <SecondaryButton to="/" style={{ flex: 1 }} testid="track-home">Back to home</SecondaryButton>
-          {canCancel ? <SecondaryButton tone="muted" to={`/o/${oid}/cancel`} style={{ flex: 1 }} testid="track-cancel">Cancel order</SecondaryButton> : null}
+          {canCancel ? <SecondaryButton tone="muted" to={`/o/${oid}/cancel`} replace style={{ flex: 1 }} testid="track-cancel">Cancel order</SecondaryButton> : null}
           {!canCancel && !cancelled && o.status !== 'delivered' ? (
             <SecondaryButton tone="muted" disabled style={{ flex: 1 }} testid="track-cancel-off" aria-describedby="track-cancel-why">Cancel order</SecondaryButton>
           ) : null}

@@ -66,9 +66,15 @@ export function onReset(fn) {
 }
 
 export function reset() {
-  const keep = { vapid: db?.vapid, pushSubs: db?.pushSubs || [], sessions: db?.sessions || {} };
+  const keep = { vapid: db?.vapid, pushSubs: db?.pushSubs || [], sessions: db?.sessions || {}, patients: db?.patients || [], doctors: db?.doctors || [] };
   for (const fn of resetHooks) try { fn(); } catch (e) { console.error(e); }
   db = seedData();
+  // People who signed up stay (their sign-ins would otherwise point at nobody and throw them back to the start).
+  for (const p of keep.patients) if (!db.patients.some((x) => x.id === p.id)) db.patients.push(p);
+  for (const d of keep.doctors) {
+    const seeded = db.doctors.find((x) => x.id === d.id);
+    if (!db.doctors.some((x) => x.id === d.id)) db.doctors.push(d);
+  }
   // Keep push keys, subscriptions and sign-ins so phones stay connected through a demo reset.
   db.vapid = keep.vapid;
   db.pushSubs = keep.pushSubs;
@@ -125,7 +131,7 @@ export function getSession(token) {
 export function createSession(role, userId) {
   const token = crypto.randomBytes(18).toString('base64url');
   db.sessions[token] = { role, userId, createdAt: nowIso() };
-  save();
+  saveNow(); // a sign-in must survive a crash or restart in the next instant
   return token;
 }
 

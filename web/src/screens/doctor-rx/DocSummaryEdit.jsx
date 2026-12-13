@@ -1,16 +1,17 @@
 // DocSummaryEdit (/doctor/c/:cid/summary[?back=]): edit the written summary; "Say the change" records the doctor
 // and the AI rewrites the summary (fallback: the sample change is appended). Save → back.
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { C, Screen, Spacer, PrimaryButton, Icon, ListeningBars, Spinner, ErrorBox } from '../../ui/index.js';
 import { api, useResource } from '../../api.js';
-import { Gate, Header, afterPath, labelStyle, noteStyle, pron, textareaStyle, useBack, useDoctorVoice, who } from './common.jsx';
+import { Gate, Header, afterPath, labelStyle, noteStyle, pdfPath, pron, textareaStyle, useBack, useDoctorVoice, useLeave, who } from './common.jsx';
 
 export default function DocSummaryEdit() {
   const { cid } = useParams();
-  const navigate = useNavigate();
-  const { data: c, error, refetch } = useResource(`/api/consults/${cid}`);
+  // Live: a send from elsewhere moves this form to the PDF. The text is filled once, so a refetch never overwrites it.
+  const { data: c, error, refetch } = useResource(`/api/consults/${cid}`, { live: ['consult.updated'] });
   const back = useBack(c ? afterPath(c, cid) : `/doctor/c/${cid}/after`);
+  const leave = useLeave(back);
   const [text, setText] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveErr, setSaveErr] = useState(null);
@@ -29,6 +30,8 @@ export default function DocSummaryEdit() {
   });
 
   if (!c) return <Gate c={c} error={error} refetch={refetch} back={back} />;
+  // Already sent: nothing can change any more, show what was sent.
+  if (c.status === 'sent') return <Navigate to={pdfPath(c, cid)} replace />;
 
   const p = c.patient;
   const { he } = pron(p);
@@ -39,10 +42,11 @@ export default function DocSummaryEdit() {
     setSaveErr(null);
     try {
       await api.put(`/api/doctor/consults/${cid}/summary`, { text: t });
-      navigate(back);
+      leave();
     } catch (e) {
       setSaveErr(e);
       setSaving(false);
+      refetch();
     }
   };
 
@@ -51,7 +55,7 @@ export default function DocSummaryEdit() {
 
   return (
     <Screen testid="docsummaryedit">
-      <Header back={back} title="Edit the summary" sub={`${who(p)} · ${he} ${he === 'they' ? 'see' : 'sees'} this after you send`} />
+      <Header back={back} onBack={leave} title="Edit the summary" sub={`${who(p)} · ${he} ${he === 'they' ? 'see' : 'sees'} this after you send`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <label htmlFor="se-text" style={labelStyle}>Summary of the call</label>
         <textarea id="se-text" data-testid="docsummaryedit-text" rows={8} value={text ?? ''} onChange={(e) => setText(e.target.value)} style={textareaStyle} />

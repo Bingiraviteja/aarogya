@@ -25,6 +25,10 @@ import { LANG_CODES } from '../web/src/i18n/detect.js';
 import { consultLink, orderLink, ACTIVE_CALL, ACTIVE_VISIT, ACTIVE_ORDER } from '../web/src/links.js';
 import { isToday, slotLabel, formatTime, minutesSince, nextSlot, tomorrowAt, formatDate, medName, hhmmShort } from '../web/src/ui/format.js';
 import { ONLINE_FEE, earliestSlot } from './seed.js';
+import { ensureVoiceUser } from './voice.js';
+import { draftFor } from './voice-clinic.js';
+import { interpretedDraft } from './voice-interpret.js';
+import { readReport } from './flows/voice.js';
 
 export const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
 
@@ -222,7 +226,13 @@ export function buildApi() {
   // ---- health, demo
   r.get('/health', (req, res) => res.json({ ok: true, ai: config.ai, simSpeed: config.simSpeed, autoDoctor: config.autoDoctor, dataDir: config.dataDir }));
 
+  // Demo switches are open on a laptop. On the hosted app they need ALLOW_DEMO_RESET=1, and a reset keeps every
+  // person who signed up (only consults, orders and reminders go back to the starting data).
+  const demoOpen = () => !config.production || process.env.ALLOW_DEMO_RESET === '1';
+
   r.post('/demo/reset', (req, res) => {
+    if (!demoOpen()) throw new HttpError(404, 'not found');
+    console.log(`[demo] reset asked from ${req.ip} (${req.headers['user-agent'] || 'no agent'})`);
     store.reset();
     ensureVapid();
     emit(['p_ravi', 'p_lakshmi', 'p_farah', 'd_suresh', 'd_anitha', 'desk'], { type: 'consult.updated', data: { reset: true } });
@@ -230,6 +240,7 @@ export function buildApi() {
   });
 
   r.post('/demo/config', (req, res) => {
+    if (!demoOpen()) throw new HttpError(404, 'not found');
     if (req.body.simSpeed !== undefined) config.simSpeed = Math.max(0.01, Number(req.body.simSpeed) || 1);
     if (req.body.autoDoctor !== undefined) config.autoDoctor = !!req.body.autoDoctor;
     res.json({ simSpeed: config.simSpeed, autoDoctor: config.autoDoctor });
@@ -317,6 +328,7 @@ export function buildApi() {
     if (b.address !== undefined) p.address = { ...p.address, ...b.address };
     if (b.location !== undefined) p.location = b.location;
     save();
+    if (p.name) ensureVoiceUser(p).catch(() => {}); // Aarogya's memory hears about a changed name, age or language
     res.json({ role: 'patient', user: publicPatient(p) });
   });
 
@@ -424,6 +436,20 @@ export function buildApi() {
     const intake = { concern: '', since: '', fever: '', also: '', bpSugar: '', language: p.language, transcript: [], briefAudioUrl: null, ...(req.body.intake || {}) };
     intake.briefText = intake.briefText || briefFor(intake, p);
     const doctorId = type === 'call' ? req.body.doctorId || db.doctors.find((d) => d.mode === 'online' && d.verified)?.id : null;
+    // A new talk replaces what was left half-way: a talk never sent to a doctor, or a call that was missed.
+    // Left open, their timers ring in the middle of the new one and reports attach to the wrong consult.
+    for (const old of db.consults) {
+      if (old.patientId !== p.id || old.fixture || old.type !== 'call' || !['intake', 'missed'].includes(old.status)) continue;
+      sim.callSettled(old);
+      const was = old.status;
+      old.status = 'cancelled';
+      old.cancelledAt = nowIso();
+      old.supersededAt = old.cancelledAt;
+      if (was === 'missed') {
+        emitConsult(old, 'consult.updated', { cancelled: true });
+        emit([old.doctorId], { type: 'doctor.queue', consultId: old.id, data: { status: old.status } });
+      }
+    }
     const c = insert('consults', {
       id: newId('c'), type, patientId: p.id, doctorId, hospitalId: null, createdAt: nowIso(), intake, reports: [],
       consent: { record: null, at: null }, status: 'intake', suggestedTime: null, slot: null, checkinCode: null, checkedInAt: null,
@@ -463,12 +489,14 @@ export function buildApi() {
     if (['sent', 'cancelled'].includes(c.status)) c = followUpConsult(c, 'call');
     if (c.type !== 'call') throw new HttpError(409, 'consent here is for calls; visits use /api/visits/:id/turn-consent');
     if (!['intake', 'requested', 'missed', 'suggested'].includes(c.status)) throw new HttpError(409, `cannot request a callback in status ${c.status}`);
+    const again = c.status === 'requested';
     c.consent = { record: req.body.record !== false, at: nowIso() };
     c.status = 'requested';
-    c.requestedAt = nowIso();
+    c.requestedAt = again ? c.requestedAt || nowIso() : nowIso();
+    c.byDoctor = false;
     save();
     emitConsult(c, 'consult.updated');
-    sim.afterCallbackRequested(c);
+    if (!again) sim.afterCallbackRequested(c); // asked twice (back button): the first countdown stands
     res.json(consultView(c));
   });
 
@@ -496,9 +524,12 @@ export function buildApi() {
       id: newId('r'), name: req.body.name || (kind === 'photo' ? 'Report photo' : req.file.originalname || 'Report'), kind,
       pages: Number(req.body.pages) || 1, url: f.url, mime: req.file.mimetype, size: req.file.size, addedAt: nowIso(),
     };
+    if (req.body.name) report.named = true;
     c.reports = [...(c.reports || []), report];
     save();
     emitConsult(c, 'report.added', { reportId: report.id });
+    // If it is a prescription from another doctor, Aarogya reads it into the patient's memory (in the background).
+    readReport({ patient: getPatient(c.patientId), report, buffer: req.file.buffer, mime: req.file.mimetype, consult: c });
     res.status(201).json({ report, consult: consultView(c) });
   });
 
@@ -506,7 +537,7 @@ export function buildApi() {
     const c = loadConsult(req);
     const rep = (c.reports || []).find((x) => x.id === req.params.rid);
     if (!rep) throw new HttpError(404, 'report not found');
-    if (req.body.name) rep.name = String(req.body.name);
+    if (req.body.name) { rep.name = String(req.body.name); rep.named = true; }
     save();
     emitConsult(c, 'report.added', { reportId: rep.id });
     res.json({ report: rep });
@@ -531,6 +562,7 @@ export function buildApi() {
     c.status = 'requested';
     c.requestedAt = c.requestedAt || nowIso();
     c.callNowAt = nowIso();
+    c.byDoctor = false;
     save();
     emitConsult(c, 'consult.updated');
     sim.callSettled(c);
@@ -544,9 +576,13 @@ export function buildApi() {
     c.status = 'requested';
     c.slot = c.suggestedTime;
     c.acceptedTimeAt = nowIso();
+    c.byDoctor = false;
     save();
     emitConsult(c, 'consult.updated', { acceptedTime: c.slot });
-    sim.afterCallbackRequested(c);
+    // The stand-in keeps the agreed time too (real clock), not ten seconds from now.
+    const wait = new Date(c.slot).getTime() - Date.now();
+    if (wait > sim.DELAYS.autoCall) sim.afterCallbackRequested(c, wait, { real: true });
+    else sim.afterCallbackRequested(c);
     res.json(consultView(c));
   });
 
@@ -644,7 +680,11 @@ export function buildApi() {
     if (!h) throw new HttpError(400, 'pick a hospital');
     let c = req.body.consultId ? getConsult(req.body.consultId) : null;
     if (c && c.patientId !== req.userId) throw new HttpError(403, 'not your consultation');
-    const reusable = c && ['intake', 'requested', 'suggested', 'missed', 'cancelled'].includes(c.status) && !c.call?.startedAt;
+    // An open visit request (back button, "pick another hospital") is re-pointed, never booked a second time.
+    const openVisit = c && c.type === 'visit' && ['pending', 'booked'].includes(c.status);
+    if (openVisit && c.hospitalId === h.id) return res.status(200).json(consultView(c));
+    if (openVisit) { sim.cancel(`visit:${c.id}`); c.checkinCode = null; c.bookedAt = null; c.arrivedAt = null; }
+    const reusable = c && (openVisit || (['intake', 'requested', 'suggested', 'missed', 'cancelled'].includes(c.status) && !c.call?.startedAt));
     if (c && !reusable) c = followUpConsult(c, 'visit');
     if (!c) {
       const p = getPatient(req.userId);
@@ -663,6 +703,7 @@ export function buildApi() {
     c.room = h.room;
     c.fee = h.fee;
     c.slot = req.body.slot || earliestSlot(h).toISOString();
+    c.consent = { record: null, at: null }; // recording in the room is asked afresh, whatever was agreed for a call
     c.status = 'pending';
     c.requestedAt = nowIso();
     save();
@@ -780,6 +821,14 @@ export function buildApi() {
     };
     if (addr) { p.address = { ...p.address, house: address.house, landmark: address.landmark, area: address.area }; }
     if (loc) p.location = { lat: loc.lat, lng: loc.lng, label: address.label };
+    // Going back to the address step must not make a second order: the one still being arranged gets the new address.
+    const open = db.orders.find((x) => x.consultId === c.id && x.patientId === p.id && !x.fixture && ['finding', 'options', 'quoted'].includes(x.status));
+    if (open) {
+      open.address = address;
+      save();
+      emit([p.id], { type: 'order.updated', orderId: open.id, data: { status: open.status } });
+      return res.status(200).json(orderView(open));
+    }
     const o = insert('orders', {
       id: newId('o'), patientId: p.id, consultId: c.id, storeId: null, allItems: orderItemsFromRx(c.rx), items: [], delivery: 0, total: 0,
       payment: 'cod', address, status: 'finding', options: [], timeline: {}, eta: null, arriveBy: null, createdAt: nowIso(),
@@ -901,6 +950,10 @@ export function buildApi() {
     if (c.type !== 'call') throw new HttpError(409, 'this is a hospital visit');
     if (!['requested', 'suggested', 'missed', 'ringing', 'intake'].includes(c.status)) throw new HttpError(409, `cannot call in status ${c.status}`);
     sim.callSettled(c);
+    c.byDoctor = true; // a real doctor has this one: the stand-in never rings, retries or signs it
+    c.standIn = false;
+    const d = getDoctor(req.userId);
+    if (d && !d.online) { d.online = true; emit([d.id], { type: 'doctor.queue', data: { online: true } }); }
     ring(c);
     sim.afterRing(c);
     res.json(consultView(c));
@@ -924,12 +977,22 @@ export function buildApi() {
     res.json(consultView(c));
   });
 
-  r.post('/doctor/consults/:id/recording', auth('doctor'), upload.single('audio'), wrap(async (req, res) => {
+  // audio = both sides mixed (kept for the patient to play back). audio_doctor + audio_patient = one recording per
+  // side, which is what lets Aarogya tell who said what when it writes the summary and the prescription draft.
+  const callAudio = upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'audio_doctor', maxCount: 1 }, { name: 'audio_patient', maxCount: 1 }]);
+  r.post('/doctor/consults/:id/recording', auth('doctor'), callAudio, wrap(async (req, res) => {
     const c = loadConsult(req);
+    const part = (k) => req.files?.[k]?.[0] || null;
+    req.file = part('audio') || part('audio_doctor');
     let url = null;
     if (req.file) {
       const f = saveFile({ buffer: req.file.buffer, mime: req.file.mimetype, consultId: c.id, kind: 'recording' });
       url = f.url;
+    }
+    if (['drafting', 'sent'].includes(c.status)) {
+      // Already written (or already sent): keep the recording, never draft over it.
+      if (url) { c.call = { ...(c.call || {}), recordingUrl: url }; save(); emitConsult(c, 'consult.updated'); }
+      return res.json(consultView(c));
     }
     if (['in_call', 'ringing'].includes(c.status)) endCall(c, 'doctor');
     if (c.status === 'in_room' || c.status === 'turn' || c.status === 'checked_in') {
@@ -942,13 +1005,21 @@ export function buildApi() {
     c.call = { ...(c.call || {}), recordingUrl: url || c.call?.recordingUrl || null };
     if (req.body.durationSec) c.call.durationSec = Number(req.body.durationSec);
     save();
-    const draft = await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: getPatient(c.patientId) });
-    applyDraft(c, draft);
-    res.json(consultView(c));
+    // The voice backend listens first (who spoke, medicine names checked, filed into memory). If it is off, heard
+    // nothing or fails, the app's own writer drafts as before.
+    // A consultation Aarogya interpreted live already has its draft, from each person's own words.
+    const draft = await interpretedDraft(c)
+      || await draftFor(c, { doctor: part('audio_doctor')?.buffer, patient: part('audio_patient')?.buffer, room: part('audio')?.buffer })
+      || await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: getPatient(c.patientId) });
+    const cur = getConsult(c.id);
+    if (!cur || ['sent', 'cancelled'].includes(cur.status)) return res.json(consultView(cur || c));
+    applyDraft(cur, draft);
+    res.json(consultView(cur));
   }));
 
   r.put('/doctor/consults/:id/summary', auth('doctor'), (req, res) => {
     const c = loadConsult(req);
+    if (c.status === 'sent') throw new HttpError(409, 'This was already sent to the patient');
     const text = String(req.body.text || '').trim();
     if (!text) throw new HttpError(400, 'summary is empty');
     c.summary = { ...(c.summary || {}), text, patientText: req.body.patientText || text, editedAt: nowIso(), approved: false };
@@ -966,6 +1037,7 @@ export function buildApi() {
 
   r.put('/doctor/consults/:id/rx', auth('doctor'), (req, res) => {
     const c = loadConsult(req);
+    if (c.status === 'sent') throw new HttpError(409, 'This prescription was already sent to the patient');
     const b = req.body || {};
     c.rx = {
       ...(c.rx || {}),
@@ -983,6 +1055,7 @@ export function buildApi() {
 
   r.post('/doctor/consults/:id/rx/voice', auth('doctor'), upload.single('audio'), wrap(async (req, res) => {
     const c = loadConsult(req);
+    if (c.status === 'sent') throw new HttpError(409, 'This prescription was already sent to the patient');
     const out = await ai.rxFromVoice({ audio: req.file?.buffer, mime: req.file?.mimetype });
     c.rx = { ...(c.rx || {}), items: out.items, advice: out.advice || c.rx?.advice || '', noMedicines: false, signedAt: null, pdfUrl: null };
     if (['ended', 'in_room'].includes(c.status)) c.status = 'drafting';

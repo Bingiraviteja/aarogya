@@ -1,77 +1,42 @@
-// Live voice nurse on the Talk screen. Bridges one browser WebSocket (/voice?token=…) to one VoiceSession from
-// voice-agent/ (a copy of ~/Projects/aarogya-voice, refreshed by scripts/sync-voice.sh; never edit that copy).
+// Live voice on the Talk screen. Bridges one browser WebSocket (/voice?token=…) to one VoiceSession from the voice
+// backend (voice-agent/, reached through server/voice.js).
 //
-// Browser -> server: binary PCM16 16 kHz mic audio; JSON {type:'end'} to finish.
-// Server -> browser: binary PCM16 24 kHz audio; JSON ready · caption · interrupted · turn_complete · emergency ·
-//   booking · intake {intake, mode} · ended · error.
+// Browser -> server: binary PCM16 16 kHz mic audio (already cleaned on the phone by mic-cleaner.js);
+//   JSON {type:'end'} to finish · {type:'text', text} · {type:'location', lat, lng} · {type:'client_report', report}
+// Server -> browser: binary PCM16 24 kHz audio; JSON
+//   status {text}            "Remembering your last conversation…" while the last call's record is being filed
+//   ready {session_id, language_code, wants_location}
+//   caption {role, text, final, line} · interrupted · turn_complete
+//   cut {keep_ms}            stop this stretch of speech after keep_ms (the "not medical advice" tail is removed)
+//   emergency · booking · report · cancelled · nearby · nearby_details
+//   intake {intake, mode}    the card for the next screens, when the conversation is over
+//   error {message}
 //
 // The voice agent's own slot and booking tools are stand-ins with invented doctors. Here find_slots and book_visit
 // answer with this app's real options (an online doctor who calls back, or a hospital visit picked on the next
-// screen), so what the nurse says matches what the app shows next.
-import fs from 'node:fs';
-import path from 'node:path';
+// screen), so what Aarogya says matches what the app shows next. A callback is written into the conversation's
+// record as a booking, so memory knows a doctor's call is coming.
 import { WebSocketServer } from 'ws';
-import { config, ROOT } from './config.js';
+import { config } from './config.js';
+import { db } from './store.js';
 import { gemini } from './ai.js';
 import { SAMPLE_INTAKE, briefFor } from '../web/src/voice/scripts.js';
-
-const AGENT_DIR = path.join(ROOT, 'voice-agent');
-const USERS_DIR = path.join(AGENT_DIR, 'data', 'users');
-const LANG_NAMES = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam', mr: 'Marathi', bn: 'Bengali', gu: 'Gujarati', pa: 'Punjabi', or: 'Odia', ur: 'Urdu' };
+import { voiceOn, mods, ensureVoiceUser, voiceUserId, waitForFiling, setFiling } from './voice.js';
 
 // Output transcription sometimes carries markers like "<no speech>" or "{pause}"; they are not words.
 export const clean = (t) => String(t || '').replace(/<[^>]{0,40}>|\{[^}]{0,40}\}/g, '').replace(/\s{2,}/g, ' ').trim();
 
-let VoiceSession = null;
-let loadError = null;
-
-export function voiceAvailable() {
-  return config.ai && process.env.VOICE !== 'off' && fs.existsSync(path.join(AGENT_DIR, 'server', 'session.js'));
-}
-
-async function loadAgent() {
-  if (VoiceSession || loadError) return VoiceSession;
-  try {
-    ({ VoiceSession } = await import('../voice-agent/server/session.js'));
-  } catch (e) {
-    loadError = e;
-    console.error('[voice] could not load voice-agent:', e.message);
-  }
-  return VoiceSession;
-}
-
-/** What the voice agent should know about this patient, in its own user shape. */
-function agentUser(patient, consults) {
-  const past = consults
-    .filter((c) => c.intake?.concern && !['intake', 'cancelled'].includes(c.status))
-    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
-    .slice(0, 5);
-  const day = (iso) => String(iso || new Date().toISOString()).slice(0, 10);
-  const lang = LANG_NAMES[patient.language];
-  return {
-    user_id: `app_${patient.id}`,
-    name: patient.name || undefined,
-    likes_to_be_called: patient.name ? patient.name.split(' ')[0] : undefined,
-    age: patient.age || undefined,
-    sex: patient.sex || undefined,
-    city: patient.city || undefined,
-    likes_to_speak: lang ? (lang === 'English' ? ['English'] : [lang, 'English']) : [],
-    conditions: [], medicines: [], allergies: [], cares_for: [], reports: [], notes: [],
-    conversations: past.map((c) => ({
-      date: day(c.createdAt),
-      summary: `${c.intake.concern}${c.intake.since ? `, ${c.intake.since}` : ''}. ${c.summaryPatient || ''}`.trim(),
-      department: 'general_medicine',
-    })),
-  };
-}
+export const voiceAvailable = voiceOn;
 
 // The app's real next steps, said in a way the agent can offer.
 function appTools(session, state) {
   const original = session.tools.run.bind(session.tools);
+  const doc = db.doctors.find((d) => d.mode === 'online' && d.verified) || { name: 'the doctor', specialty: 'General Medicine', languages: ['English'], callbackMins: 15 };
+  const mins = doc.callbackMins || 15;
   session.tools.run = (name, args = {}) => {
     if (name === 'find_slots') {
       const slots = [];
-      if (args.mode !== 'in_clinic') slots.push({ slot_id: 'online_now', doctor: 'Dr. Suresh Rao, General Medicine', doctor_speaks: 'Telugu, Hindi, English', when: 'today, a call back in about 15 minutes', mode: 'online consult on the phone' });
+      if (args.mode !== 'in_clinic') slots.push({ slot_id: 'online_now', doctor: `${doc.name}, ${doc.specialty}`, doctor_speaks: (doc.languages || []).join(', '), when: `today, a call back in about ${mins} minutes`, mode: 'online consult on the phone' });
       if (args.mode !== 'online') slots.push({ slot_id: 'hospital_visit', doctor: 'a doctor at a hospital near them', doctor_speaks: 'Telugu, Hindi, English', when: 'they pick the hospital and time on the next screen', mode: 'in person at a hospital' });
       for (const s of slots) state.offered.set(s.slot_id, s);
       return { status: 'ok', message: 'Offer these in speech. The online doctor is the quickest.', slots };
@@ -81,11 +46,19 @@ function appTools(session, state) {
       if (!s) return { status: 'error', retryable: false, message: 'Call find_slots first and book only a slot it returned.' };
       state.mode = args.slot_id === 'hospital_visit' ? 'visit' : 'call';
       state.reason = args.reason;
+      if (state.mode === 'call') {
+        // The same shape the voice code's own book_visit keeps: it goes into the record and from there into memory.
+        const dep = session.tools.state.department;
+        session.tools.state.booking = {
+          booking_id: `B${Date.now().toString().slice(-6)}`, doctor: doc.name, when: s.when, at: new Date(Date.now() + mins * 60000).toISOString(),
+          mode: 'online', department: dep?.name || doc.specialty, department_id: dep?.id || '', for_whom: args.for_whom || 'self', reason: args.reason || '',
+        };
+      }
       session.emit('booking', { mode: state.mode, doctor: s.doctor, when: s.when });
       return {
         status: 'ok',
         message: state.mode === 'call'
-          ? 'Requested. Tell them Dr. Suresh Rao will call them back in about 15 minutes and the next screen shows the doctor. Then say a short goodbye and call end_conversation.'
+          ? `Requested. Tell them ${doc.name} will call them back in about ${mins} minutes and the next screen shows the doctor. Then say a short goodbye and call end_conversation.`
           : 'Noted. Tell them the next screen lets them pick a hospital near them and a time. Then say a short goodbye and call end_conversation.',
       };
     }
@@ -93,7 +66,7 @@ function appTools(session, state) {
   };
 }
 
-const INDIC = /[\u0900-\u0DFF]/;
+const INDIC = /[ऀ-෿]/;
 /** The same words in English letters, the way people type Telugu or Hindi on WhatsApp. */
 async function romanize(text) {
   try {
@@ -109,10 +82,10 @@ async function romanize(text) {
   }
 }
 
-/** Intake card fields from the spoken conversation (Flash; falls back to the plain transcript). */
-async function intakeFrom(transcript, reason, language, name) {
-  const lines = transcript.filter((t) => t.text?.trim());
-  const text = lines.map((t) => `${t.who}: ${t.text}`).join('\n');
+/** The five lines of the patient's card (MySummary, the doctor's queue), from what was said. */
+export async function intakeFrom(transcript, reason, language, name) {
+  const lines = (transcript || []).filter((t) => t.text?.trim());
+  const text = lines.map((t) => `${t.who === 'patient' ? 'patient' : 'Aarogya'}: ${t.text}`).join('\n');
   const base = { concern: reason || SAMPLE_INTAKE.concern, since: 'Not said', fever: 'Not said', also: 'Nothing else', bpSugar: 'None' };
   let fields = base;
   if (config.ai && lines.some((l) => l.who === 'patient')) {
@@ -128,18 +101,37 @@ Use only what the patient said. Return JSON {concern, since, fever, also, bpSuga
       });
       if (out?.concern) fields = { ...base, ...out };
     } catch (e) {
-      console.error('[voice] intake extraction failed:', e.message);
+      console.error('[voice] intake card failed:', e.message);
     }
   }
   return { ...fields, language, transcript: lines, briefText: briefFor(fields, { name }), briefAudioUrl: null, source: 'voice' };
 }
 
-export function attachVoice(server, { resolveToken, store }) { // store: { getPatient, list }
+/** Put what the voice backend's own record says on top of the card: its brief is the one the doctor hears. */
+export function withRecord(intake, rec) {
+  if (!rec) return intake;
+  const out = { ...intake, voiceRecordId: rec.record_id, voiceKind: rec.kind };
+  const c = rec.consultation;
+  if (rec.kind !== 'aarogya_consultation' || !c) return out;
+  return {
+    ...out,
+    concern: c.main_concern_english || intake.concern,
+    inTheirWords: c.main_concern_in_their_words || '',
+    briefText: c.doctor_brief || intake.briefText,
+    points: c.history_points || [], tried: c.already_tried || [], worry: c.their_worry || '', notCovered: c.not_covered || [],
+    department: c.department?.name || '', urgency: c.urgency || '', sensitive: !!c.sensitive,
+  };
+}
+
+export function attachVoice(server, { resolveToken, store }) {
   const wss = new WebSocketServer({ noServer: true });
   server.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname !== '/voice') return;
-    wss.handleUpgrade(req, socket, head, (ws) => connect(ws, url.searchParams));
+    wss.handleUpgrade(req, socket, head, (ws) => connect(ws, url.searchParams).catch((e) => {
+      console.error('[voice]', e);
+      try { ws.send(JSON.stringify({ type: 'error', message: 'Voice is not available right now.' })); ws.close(); } catch { /* gone */ }
+    }));
   });
 
   async function connect(sock, q) {
@@ -147,20 +139,38 @@ export function attachVoice(server, { resolveToken, store }) { // store: { getPa
     const fail = (message) => { send({ type: 'error', message }); sock.close(); };
     const sess = resolveToken(q.get('token'));
     if (!sess || sess.role !== 'patient') return fail('Sign in again.');
-    if (!voiceAvailable()) return fail('Voice is off on this server.');
-    const Session = await loadAgent();
-    if (!Session) return fail('Voice is not available right now.');
-
+    if (!voiceOn()) return fail('Voice is off on this server.');
     const patient = store.getPatient(sess.userId);
     if (!patient) return fail('Sign in again.');
-    const consults = Object.values(store.list('consults') || {}).filter((c) => c.patientId === patient.id);
-    const user = agentUser({ ...patient, language: q.get('lang') || patient.language }, consults);
-    fs.mkdirSync(USERS_DIR, { recursive: true });
-    fs.writeFileSync(path.join(USERS_DIR, `${user.user_id}.json`), JSON.stringify(user, null, 2));
+    const language = q.get('lang') || patient.language;
 
-    let s;
-    try { s = new Session(user.user_id, { source: 'browser' }); }
+    // Messages can arrive while we are still getting ready; keep the ones that matter.
+    let s = null;
+    let gone = false;
+    let location = null;
+    sock.on('message', (data, isBinary) => {
+      if (isBinary) { if (s?.ws) s.sendAudio(Buffer.from(data)); return; } // audio before Aarogya has greeted is dropped
+      let m; try { m = JSON.parse(data.toString()); } catch { return; }
+      if (m.type === 'end') { if (s) s.close('user_ended'); else gone = true; }
+      if (m.type === 'text' && m.text && s) s.sendText(String(m.text).slice(0, 2000));
+      if (m.type === 'location' && Number.isFinite(m.lat) && Number.isFinite(m.lng)) { location = { lat: m.lat, lng: m.lng }; if (s) s.location = location; }
+      if (m.type === 'client_report' && s && m.report && typeof m.report === 'object') s.log.events.push({ kind: 'client_report', at: new Date().toISOString(), ...m.report });
+    });
+    sock.on('close', () => { gone = true; if (s) s.close('browser_closed'); });
+
+    let voice;
+    try { voice = await mods(); } catch { return fail('Voice is not available right now.'); }
+    await ensureVoiceUser(patient, { language });
+    const vid = voiceUserId(patient);
+
+    // The last conversation's record is written and filed in the seconds after it ends. Start from it, not before it.
+    const waiting = waitForFiling(vid);
+    if (waiting) { send({ type: 'status', text: 'Remembering your last conversation…' }); await waiting; }
+    if (gone) return;
+
+    try { s = new voice.session.VoiceSession(vid, { source: 'browser' }); }
     catch (e) { return fail(`Voice could not start: ${e.message}`); }
+    if (location) s.location = location;
     const state = { offered: new Map(), mode: null, reason: null };
     appTools(s, state);
 
@@ -169,8 +179,12 @@ export function attachVoice(server, { resolveToken, store }) { // store: { getPa
       if (finished) return;
       finished = true;
       const transcript = s.log.transcript.map((t) => ({ who: t.role === 'user' ? 'patient' : 'nurse', text: clean(t.text) }));
-      const intake = await intakeFrom(transcript, state.reason, q.get('lang') || patient.language, patient.name);
-      send({ type: 'intake', intake, mode: state.mode || 'call' });
+      // The card's five lines and the backend's own record are written side by side; the record's brief wins.
+      const [card, rec] = await Promise.all([
+        intakeFrom(transcript, state.reason, language, patient.name),
+        Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 25000))]),
+      ]);
+      send({ type: 'intake', intake: withRecord(card, rec), mode: state.mode || 'call' });
       setTimeout(() => sock.close(), 300);
     };
 
@@ -189,23 +203,19 @@ export function attachVoice(server, { resolveToken, store }) { // store: { getPa
       openLine[d.role] = null;
       if (latin && INDIC.test(text)) romanize(text).then((r) => { if (r) send({ type: 'caption', role: d.role, text: r, final: true, line }); });
     });
-    for (const k of ['emergency', 'booking']) s.on(k, (d) => send({ type: k, ...d }));
+    for (const k of ['emergency', 'booking', 'report', 'cancelled', ...voice.plugins.voiceEvents]) s.on(k, (d) => send({ type: k, ...d }));
     s.on('error', (d) => send({ type: 'error', ...d }));
     s.on('interrupted', () => send({ type: 'interrupted' }));
+    s.on('cut', (d) => send({ type: 'cut', ...d }));
     s.on('turn_complete', () => send({ type: 'turn_complete' }));
-    s.on('ended', () => finish());
-
-    sock.on('message', (data, isBinary) => {
-      if (isBinary) { if (s.ws) s.sendAudio(Buffer.from(data)); return; }
-      let m; try { m = JSON.parse(data.toString()); } catch { return; }
-      if (m.type === 'end') s.close('user_ended');
-      if (m.type === 'text' && m.text) s.sendText(m.text);
+    s.on('ended', () => {
+      setFiling(vid, s.record); // the next conversation waits for this one to be remembered
+      if (!gone) finish();
     });
-    sock.on('close', () => { finished = true; s.close('browser_closed'); });
 
     try {
       await s.start();
-      send({ type: 'ready', session_id: s.id, language_code: s.log.language_code });
+      send({ type: 'ready', session_id: s.id, language_code: s.log.language_code, wants_location: !!voice.plugins.voiceWantsLocation });
     } catch (e) {
       fail(`Voice could not start: ${e.message}`);
     }

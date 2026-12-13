@@ -4,14 +4,71 @@
 // VisitDone (/c/:cid). If the doctor ends the visit from the room app, the recording is uploaded the same way.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api } from '../../api.js';
+import { api, auth } from '../../api.js';
 import { recorderMime } from '../../call/rtc.js';
 import { consultLink } from '../../links.js';
 import { C, SHADOW, Screen, PrimaryButton, SecondaryButton, Logo } from '../../ui/index.js';
-import { useVisit, Frame, HospitalStyles, withQuery } from './common.jsx';
+import { useVisit, Frame, HospitalStyles, withQuery, consentAnswered } from './common.jsx';
+import { langName } from '../../i18n/index.js';
+import { useResource } from '../../api.js';
+import { startInterpreter } from '../../voice/interpret.js';
+
+// In the room, one phone on the table: Aarogya can interpret between the doctor and the patient when they do not
+// share a language (the in-clinic set-up; an online call uses a different one, see voice/interpret.js). The app
+// offers it only then (or with ?interpret=1, to try it). Each person's own words become the visit's record.
+let interp = null; // { cid, it } — outside React, like the recording, so a trip to AddReport does not end it
 
 // One recording per visit, kept outside the component so it survives a trip to AddReport and back.
-let session = null; // { cid, stream, rec, chunks, mime, startedAt, failed }
+// What is recorded so far is uploaded every 30 s and when the page is closed or reloaded, so a reload loses at most
+// the last few seconds. The endpoint keeps the latest file, so each upload carries the whole recording so far.
+let session = null; // { cid, stream, rec, chunks, mime, startedAt, failed, sent, inflight, timer, uploads }
+
+const SAVE_EVERY_MS = 30000;
+const KEEPALIVE_MAX = 60000; // browsers cap a request that outlives the page at 64 KB
+
+function recordingUrl(cid) {
+  return `/api/visits/${cid}/patient-recording`;
+}
+
+function soFar(s) {
+  return {
+    blob: s.chunks.length ? new Blob(s.chunks, { type: s.mime }) : null,
+    durationSec: Math.round((Date.now() - s.startedAt) / 1000),
+  };
+}
+
+/** Upload the recording so far (skipped when nothing new was recorded since the last upload). */
+function saveSoFar(s) {
+  if (!s || s.inflight || !s.chunks.length || s.chunks.length === s.sent) return s?.inflight || Promise.resolve();
+  const n = s.chunks.length;
+  const { blob, durationSec } = soFar(s);
+  s.inflight = api.upload(recordingUrl(s.cid), { audio: blob, durationSec, partial: 'true', segment: String(s.startedAt) })
+    .then(() => { s.sent = n; s.uploads += 1; })
+    .catch(() => { /* next tick tries again */ })
+    .finally(() => { s.inflight = null; });
+  return s.inflight;
+}
+
+/** The page is going away (reload, closed tab): send what we have with a request that outlives the page. */
+function saveOnLeave() {
+  const s = session;
+  if (!s || !s.chunks.length || s.chunks.length === s.sent) return;
+  const { blob, durationSec } = soFar(s);
+  const fd = new FormData();
+  fd.append('audio', blob, `audio.${(s.mime.split('/')[1] || 'webm').split(';')[0]}`);
+  fd.append('durationSec', String(durationSec));
+  fd.append('partial', 'true');
+  fd.append('segment', String(s.startedAt));
+  const token = auth.token('patient');
+  try {
+    fetch(recordingUrl(s.cid), {
+      method: 'POST', body: fd, keepalive: blob.size <= KEEPALIVE_MAX,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }).catch(() => {});
+  } catch { /* best effort */ }
+}
+
+if (typeof window !== 'undefined') window.addEventListener('pagehide', saveOnLeave);
 
 async function startSession(cid) {
   if (session && session.cid === cid) {
@@ -19,16 +76,18 @@ async function startSession(cid) {
     return session;
   }
   if (session) await finishSession(); // another visit left running: close it
-  const s = { cid, stream: null, rec: null, chunks: [], mime: '', startedAt: Date.now(), failed: null };
+  const s = { cid, stream: null, rec: null, chunks: [], mime: '', startedAt: Date.now(), failed: null, sent: 0, inflight: null, timer: null, uploads: 0 };
   session = s;
   try {
     const mime = recorderMime();
     if (mime === null) throw new Error('This phone cannot record.');
     s.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    s.rec = new MediaRecorder(s.stream, mime ? { mimeType: mime } : undefined);
+    // Speech at 24 kbps: small enough to upload again every 30 s, and to send as the page closes (64 KB cap).
+    s.rec = new MediaRecorder(s.stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 24000 });
     s.mime = s.rec.mimeType || mime || 'audio/webm';
     s.rec.ondataavailable = (e) => { if (e.data && e.data.size) s.chunks.push(e.data); };
     s.rec.start(1000);
+    s.timer = setInterval(() => saveSoFar(s), SAVE_EVERY_MS);
   } catch (e) {
     s.failed = e.message || 'Microphone is not available.';
   }
@@ -40,20 +99,22 @@ function pauseSession(cid) {
 }
 
 /** Stop and return {blob, durationSec} (blob null when nothing was recorded). */
-function finishSession() {
+async function finishSession() {
   const s = session;
   session = null;
-  if (!s) return Promise.resolve({ blob: null, durationSec: 0 });
-  const durationSec = Math.round((Date.now() - s.startedAt) / 1000);
-  const done = () => {
+  if (!s) return { blob: null, durationSec: 0 };
+  clearInterval(s.timer);
+  const done = async () => {
     s.stream?.getTracks().forEach((t) => t.stop());
-    return { blob: s.chunks.length ? new Blob(s.chunks, { type: s.mime }) : null, durationSec };
+    if (s.inflight) await s.inflight; // the final upload must land after any upload so far
+    return soFar(s);
   };
-  if (!s.rec || s.rec.state === 'inactive') return Promise.resolve(done());
-  return new Promise((resolve) => {
-    s.rec.onstop = () => resolve(done());
-    try { s.rec.stop(); } catch { resolve(done()); }
+  if (!s.rec || s.rec.state === 'inactive') return done();
+  await new Promise((resolve) => {
+    s.rec.onstop = resolve;
+    try { s.rec.stop(); } catch { resolve(); }
   });
+  return done();
 }
 
 export default function InVisit() {
@@ -65,18 +126,50 @@ export default function InVisit() {
   const [busy, setBusy] = useState(null);
   const [err, setErr] = useState(null);
   const ending = useRef(false);
+  const features = useResource('/api/features').data || {};
+  const [terp, setTerp] = useState(() => (interp?.cid === cid ? { on: true, ready: true } : {}));
+  const [caps, setCaps] = useState([]);
+
+  const startTerp = (doctorLanguage) => {
+    if (interp) return;
+    setCaps([]);
+    const it = startInterpreter({
+      cid, role: 'patient', setup: 'clinic', doctorLanguage,
+      onState: (s) => setTerp((t) => ({ ...t, on: !s.ended, ...s })),
+      onCaption: (m) => setCaps((list) => {
+        const text = String(m.text || '').replace(/<[^>]*>|\{[^}]*\}/g, '').trim();
+        if (!text) return list;
+        const key = `${m.line_id}:${m.kind}`;
+        const row = { key, who: m.kind === 'translation' ? 'Aarogya' : m.speaker === 'doctor' ? 'Doctor' : m.speaker === 'patient' ? 'You' : '', text };
+        return [...list.filter((x) => x.key !== key), row].slice(-4);
+      }),
+      onEnded: () => { interp = null; },
+    });
+    interp = { cid, it };
+    setTerp({ on: true, connecting: true });
+  };
+  /** End interpreting and give the server a moment to write the record from what was said. */
+  const endTerp = () => new Promise((resolve) => {
+    if (!interp) return resolve();
+    const cur = interp;
+    interp = null;
+    cur.it.end();
+    setTerp({});
+    setTimeout(resolve, 1500);
+  });
 
   const upload = useCallback(async () => {
     const { blob, durationSec } = await finishSession();
     if (blob) {
-      try { await api.upload(`/api/visits/${cid}/patient-recording`, { audio: blob, durationSec }); } catch { /* the doctor's notes still work */ }
+      try { await api.upload(recordingUrl(cid), { audio: blob, durationSec }); } catch { /* the doctor's notes still work */ }
     }
   }, [cid]);
 
-  // First load: follow the consent given on Turn.
+  // First load: follow the consent given on Turn. Only a clear yes records; no answer yet → back to the question.
   useEffect(() => {
     if (!c || recording !== null) return;
-    if (c.status === 'in_room' && c.consent?.record) {
+    if (c.status === 'in_room' && !consentAnswered(c)) return;
+    if (c.status === 'in_room' && c.consent.record === true) {
       setRecording(true);
       startSession(cid).then((s) => setMicError(s.failed));
     } else {
@@ -90,7 +183,7 @@ export default function InVisit() {
     if (['ended', 'drafting', 'sent'].includes(c.status)) {
       ending.current = true;
       upload().finally(() => navigate(consultLink(c), { replace: true })); // Preparing until the doctor signs
-    } else if (c.status === 'turn') {
+    } else if (c.status === 'turn' || (c.status === 'in_room' && !consentAnswered(c))) {
       navigate(`/v/${cid}/turn`, { replace: true });
     } else if (['checked_in', 'booked'].includes(c.status)) {
       navigate(c.status === 'booked' ? `/v/${cid}/checkin` : `/v/${cid}/queue`, { replace: true });
@@ -116,6 +209,7 @@ export default function InVisit() {
     setBusy('over');
     setErr(null);
     try {
+      await endTerp();
       await upload();
       const after = await api.post(`/api/visits/${cid}/over`);
       navigate(consultLink(after || { id: cid, type: 'visit', status: 'ended' }), { replace: true });
@@ -161,6 +255,25 @@ export default function InVisit() {
       <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>
         {on && micError ? `${micError} The doctor's app is still taking notes.` : 'Keep the phone on the table. You do not need to touch it.'}
       </div>
+      {(() => {
+        const mine = langName(c.patient?.language || 'en');
+        const theirs = c.doctor?.languages || [];
+        const shared = theirs.some((l) => String(l).toLowerCase() === String(mine).toLowerCase());
+        const ask = new URLSearchParams(window.location.search).get('interpret') === '1';
+        if (!features.voice || (shared && !ask && !terp.on)) return null;
+        const doctorLanguage = theirs.find((l) => String(l).toLowerCase() !== String(mine).toLowerCase()) || 'English';
+        return terp.on ? (
+          <div data-testid="invisit-interpreting" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 14, background: C.white, border: `1px solid ${C.green}` }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: C.dark }}>
+              {terp.error ? terp.error : terp.connecting ? 'Aarogya is getting ready to interpret…' : terp.speaking ? 'Aarogya is speaking' : `Aarogya is interpreting · ${terp.patientLanguage || mine} and ${terp.doctorLanguage || doctorLanguage}`}
+            </div>
+            {caps.map((x) => <div key={x.key} style={{ fontSize: 14, lineHeight: 1.4, color: x.who === 'Aarogya' ? C.dark : C.text }}>{x.who ? <b>{x.who}: </b> : null}{x.text}</div>)}
+            <button type="button" data-testid="invisit-interpret-stop" onClick={() => endTerp()} style={{ alignSelf: 'flex-start', minHeight: 44, border: 0, background: 'none', padding: 0, color: C.dangerText, fontFamily: 'inherit', fontSize: 14, fontWeight: 600 }}>Stop interpreting</button>
+          </div>
+        ) : (
+          <SecondaryButton onClick={() => startTerp(doctorLanguage)} testid="invisit-interpret">Ask Aarogya to interpret ({mine} and {doctorLanguage})</SecondaryButton>
+        );
+      })()}
       <div style={{ display: 'flex', gap: 12 }}>
         <SecondaryButton onClick={toggle} disabled={busy === 'over'} pressed={on} testid="invisit-toggle" style={{ flex: 1, color: C.dangerText }}>
           {on ? 'Stop recording' : 'Record again'}
@@ -175,5 +288,6 @@ export default function InVisit() {
 
 // Test hook: lets e2e check the recorder without reaching into React.
 if (typeof window !== 'undefined') {
-  window.__aarogyaVisitRecorder = () => (session ? { cid: session.cid, state: session.rec?.state || 'none', chunks: session.chunks.length, failed: session.failed } : null);
+  window.__aarogyaVisitRecorder = () => (session ? { cid: session.cid, state: session.rec?.state || 'none', chunks: session.chunks.length, failed: session.failed, uploads: session.uploads, bytes: session.chunks.reduce((n, b) => n + b.size, 0) } : null);
+  window.__aarogyaVisitSaveNow = () => saveSoFar(session); // e2e: skip the 30 s wait
 }

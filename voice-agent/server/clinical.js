@@ -31,6 +31,11 @@ export function renderGuideIndex() {
   return ids.map((id) => `- ${id}: ${clinical.complaints[id].complaint}`).join('\n');
 }
 
+// The ids alone: they are written to be read (child_fever, long_cough_tb_screen), so the talker needs no descriptions.
+export function renderGuideIds() {
+  return Object.keys(clinical.complaints).join(', ') || 'none loaded';
+}
+
 export function renderGlossary() {
   const terms = clinical.glossary?.terms || [];
   if (!terms.length) return 'No glossary is loaded.';

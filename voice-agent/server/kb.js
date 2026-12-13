@@ -37,3 +37,19 @@ export function renderDepartmentGuide() {
 export function doctorWantsToKnow(ids) {
   return ids.filter((id) => departmentById[id]).map((id) => ({ department: departmentById[id].name, points: departmentById[id].questions }));
 }
+
+// The talker carries only the danger signs. Choosing between the 30 departments is the checker's job.
+export function renderDangerSigns() {
+  return kb.emergency_red_flags.flags.map((f) => `- ${cleanFlag(f)}`).join('\n');
+}
+// Everything about departments, for the checker: tie-break rules, each department, what it also covers, when to switch.
+export function renderDepartmentChoices() {
+  const out = ['Choosing between departments:', ...kb.tie_break_rules.map((r) => `- ${r}`), '', 'Departments (id: name; when to switch):'];
+  for (const d of kb.departments) {
+    const also = d.also_covers?.length ? ` (also ${d.also_covers.join(', ')})` : '';
+    const re = Object.entries(d.reroute_if || {});
+    out.push(`- ${d.id}: ${d.name}${also}${re.length ? `; switch to ${re.map(([cond, to]) => `${to} if ${cond}`).join(', ')}` : ''}`);
+  }
+  return out.join('\n');
+}
+

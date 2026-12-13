@@ -3,6 +3,7 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Screen, TopBar, NurseSays, PrimaryButton, Icon, Avatar, C, SHADOW } from '../../ui/index.js';
 import { auth } from '../../api.js';
+import { consultLink } from '../../links.js';
 import { useConsult, Pending, summaryLine, andList } from './shared.jsx';
 
 function Star({ on }) {
@@ -25,7 +26,8 @@ function Stat({ value, label }) {
 export default function Handoff() {
   const { cid } = useParams();
   const res = useConsult(cid);
-  if (!res.data) return <Pending res={res} title="Your doctor" back="/talk" />;
+  // Back goes Home: going back into Talk would start a second talk and a second consultation.
+  if (!res.data) return <Pending res={res} title="Your doctor" back="/" />;
   const c = res.data;
   const d = c.doctor || {};
   const name = (c.patient?.name || auth.user('patient')?.name || '').split(' ')[0];
@@ -33,7 +35,7 @@ export default function Handoff() {
 
   return (
     <Screen testid="handoff">
-      <TopBar back="/talk" title="Your doctor" />
+      <TopBar back="/" title="Your doctor" />
       <NurseSays k="Handoff.meet" vars={{ name }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 16, border: `1px solid ${C.border}`, borderRadius: 16, background: C.white, boxShadow: SHADOW.bar }}>
         <div style={{ display: 'flex', gap: 14 }}>
@@ -74,7 +76,7 @@ export default function Handoff() {
             Speaks {andList(d.languages)}
           </div>
         ) : null}
-        <PrimaryButton to={`/c/${cid}/consent`} icon="phone" testid="handoff-request" style={{ gap: 10 }}>Request a callback</PrimaryButton>
+        <PrimaryButton to={c.status === 'intake' || c.status === 'cancelled' ? `/c/${cid}/consent` : consultLink(c)} icon="phone" testid="handoff-request" style={{ gap: 10 }}>Request a callback</PrimaryButton>
         <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>The doctor calls your phone. Aarogya joins and records the call, with your consent.</div>
       </div>
       <Link to={`/c/${cid}/summary`} data-testid="handoff-summary"

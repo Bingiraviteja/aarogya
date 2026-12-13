@@ -1,13 +1,17 @@
 #!/bin/sh
-# Copy the voice agent (built in ~/Projects/aarogya-voice by another session) into voice-agent/.
-# The source repo is read-only for us: this only reads it. Re-run whenever the voice agent changes.
+# Copy the voice backend (~/Projects/aarogya-voice) into voice-agent/. Re-run whenever it changes, then redeploy.
+# Copied: server (session, memory, records, doctor's side, listening, interpreter), prompt, kb (clinical guides and
+# the medicine-name list), plugins (nearby), and the two browser audio files the Talk screen loads.
+# NOT copied: data. People's memory and records live in $DATA_DIR/voice (the app server tells the voice code through
+# AAROGYA_VOICE_DATA), so a sync never touches them.
 set -e
 SRC="${VOICE_SRC:-$HOME/Projects/aarogya-voice}"
-DST="$(cd "$(dirname "$0")/.." && pwd)/voice-agent"
-mkdir -p "$DST/data/users" "$DST/data/sessions"
-for d in server prompt kb; do rsync -a --delete "$SRC/$d/" "$DST/$d/"; done
-rsync -a --delete "$SRC/kb/build/" "$DST/kb/build/"
-cp "$SRC/web/worklets.js" "$(dirname "$DST")/web/src/voice/worklets.js"
-touch "$DST/data/users/.keep" "$DST/data/sessions/.keep"
-echo "synced $(date -u +%FT%TZ) from $SRC" > "$DST/SYNCED.txt"
+APP="$(cd "$(dirname "$0")/.." && pwd)"
+DST="$APP/voice-agent"
+mkdir -p "$DST"
+for d in server prompt kb plugins; do mkdir -p "$DST/$d"; rsync -a --delete "$SRC/$d/" "$DST/$d/"; done
+cp "$SRC/web/worklets.js" "$APP/web/public/audio-worklets.js"
+cp "$SRC/web/mic-cleaner.js" "$APP/web/public/mic-cleaner.js"
+rm -f "$APP/web/src/voice/worklets.js"
+echo "synced $(date -u +%FT%TZ) from $SRC ($(cd "$SRC" && git rev-parse --short HEAD 2>/dev/null || echo 'no git')$(cd "$SRC" && git diff --quiet 2>/dev/null || echo ', with uncommitted changes'))" > "$DST/SYNCED.txt"
 cat "$DST/SYNCED.txt"

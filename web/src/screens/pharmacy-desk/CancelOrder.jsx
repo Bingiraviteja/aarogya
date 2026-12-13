@@ -22,7 +22,7 @@ export default function CancelOrder() {
     setErr(null);
     try {
       await api.post(`/api/orders/${oid}/cancel`);
-      navigate(`/c/${o.consultId}`);
+      navigate(`/c/${o.consultId}`, { replace: true });
     } catch (e) {
       setErr(e.message);
       setBusy(false);
@@ -36,7 +36,7 @@ export default function CancelOrder() {
       title="Cancel the medicines?"
       text={late ? `The order has left ${store}. It can no longer be cancelled. You can refuse it at the door.` : `I will call ${store} and stop the order. You can cancel until it leaves the store.`}
       keepLabel="No, keep my order"
-      keepTo={keepTo}
+      onKeep={() => navigate(keepTo, { replace: true })}
       confirmLabel="Yes, cancel the order"
       onConfirm={confirm}
       busy={busy}

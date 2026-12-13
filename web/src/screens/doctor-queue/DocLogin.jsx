@@ -1,6 +1,6 @@
 // DocLogin (wireframe DocLogin): phone → code → registration → DocHome. Known doctors skip registration.
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Screen, Spacer, Logo, PrimaryButton, SecondaryButton, C, T, inputStyle } from '../../ui/index.js';
 import { api, auth } from '../../api.js';
 import { note } from './common.jsx';
@@ -30,19 +30,51 @@ function FormError({ error }) {
   return <div role="alert" data-testid="doclogin-error" style={{ fontSize: 14, color: C.dangerText }}>{(error && error.message) || String(error || '')}</div>;
 }
 
+// The phone number typed on step 1, kept for this tab so a reload on the code step still knows it.
+const PHONE_KEY = 'aarogya.doclogin.phone';
+function rememberedPhone() {
+  try { return sessionStorage.getItem(PHONE_KEY) || ''; } catch { return ''; }
+}
+function rememberPhone(p) {
+  try { sessionStorage.setItem(PHONE_KEY, p || ''); } catch { /* private mode */ }
+}
+
+// Steps live in the URL (?step=code / ?step=profile; none = phone) so a reload stays on the same step.
+const STEP_NUM = { phone: 1, code: 2, profile: 3 };
+
 export default function DocLogin() {
   const navigate = useNavigate();
   const loc = useLocation();
-  const [step, setStep] = useState(1);
-  const [phone, setPhone] = useState('');
+  const [params, setParams] = useSearchParams();
+  const signedIn = auth.signedIn('doctor');
+  const me = auth.user('doctor');
+  let stepName = params.get('step') || 'phone';
+  if (!STEP_NUM[stepName]) stepName = 'phone';
+  if (stepName === 'profile' && !signedIn) stepName = 'phone';
+  if (stepName === 'code' && !rememberedPhone()) stepName = 'phone';
+  const step = STEP_NUM[stepName];
+  const go = (s) => {
+    const next = new URLSearchParams(params);
+    if (s === 'phone') next.delete('step'); else next.set('step', s);
+    setParams(next, { replace: s === 'phone' || s === 'profile', state: loc.state });
+  };
+  const setStep = (n) => go(Object.keys(STEP_NUM).find((k) => STEP_NUM[k] === n));
+  const [phone, setPhone] = useState(rememberedPhone);
   const [code, setCode] = useState('');
   const [demoCode, setDemoCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [resent, setResent] = useState(false);
-  const [form, setForm] = useState({ name: '', regNo: '', council: '', specialty: 'General Physician' });
+  const [form, setForm] = useState(() => ({ name: me?.name || '', regNo: me?.regNo || '', council: me?.council || '', specialty: me?.specialty || 'General Physician' }));
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const goHome = () => navigate(loc.state?.from && loc.state.from.startsWith('/doctor') && loc.state.from !== '/doctor/login' ? loc.state.from : '/doctor', { replace: true });
+  const home = loc.state?.from && loc.state.from.startsWith('/doctor') && !loc.state.from.startsWith('/doctor/login') ? loc.state.from : '/doctor';
+  const goHome = () => navigate(home, { replace: true });
+
+  // Back on the code step after a reload: ask for the demo code again so it shows.
+  useEffect(() => {
+    if (step !== 2 || demoCode || !phone) return;
+    api.post('/api/auth/otp', { phone: phone.replace(/\D/g, '').slice(-10), role: 'doctor' }, { role: 'doctor' }).then((r) => setDemoCode(r.demoCode || '')).catch(() => {});
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (fn) => {
     setBusy(true);
@@ -54,20 +86,22 @@ export default function DocLogin() {
     const digits = phone.replace(/\D/g, '').slice(-10);
     if (digits.length !== 10) throw new Error('Enter your 10-digit mobile number.');
     const r = await api.post('/api/auth/otp', { phone: digits, role: 'doctor' }, { role: 'doctor' });
+    rememberPhone(phone);
     setDemoCode(r.demoCode || '');
     setResent(again);
-    setStep(2);
+    if (step !== 2) setStep(2);
   });
 
   const checkCode = () => run(async () => {
     const digits = code.replace(/\D/g, '');
     if (digits.length !== 6) throw new Error('Enter the 6-digit code.');
     const r = await api.post('/api/auth/verify', { phone: phone.replace(/\D/g, '').slice(-10), code: digits, role: 'doctor' }, { role: 'doctor' });
-    auth.set('doctor', r.token, r.user);
     const u = r.user || {};
-    if (r.isNew || !u.name || !u.regNo || u.verified === false) {
+    const needsProfile = r.isNew || !u.name || !u.regNo || u.verified === false;
+    auth.set('doctor', r.token, r.user);
+    if (needsProfile) {
       setForm((f) => ({ ...f, name: u.name || '', regNo: u.regNo || '', council: u.council || '', specialty: u.specialty || f.specialty }));
-      setStep(3);
+      go('profile');
       return;
     }
     goHome();
@@ -78,6 +112,12 @@ export default function DocLogin() {
     auth.setUser('doctor', r.user);
     goHome();
   });
+
+  // Already signed in: a complete profile goes home; an unfinished one carries on at the registration step.
+  if (!busy && signedIn && step !== 3) {
+    if (me?.name) return <Navigate to={home} replace />;
+    return <Navigate to={{ pathname: '/doctor/login', search: '?step=profile' }} replace state={loc.state} />;
+  }
 
   return (
     <Screen gap={20} testid="doclogin">

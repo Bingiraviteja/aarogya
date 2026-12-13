@@ -12,7 +12,9 @@ function ringLine(c) {
   const { him, he } = pron(p);
   const start = call.ringAt ? new Date(call.ringAt) : null;
   const stop = call.missedAt ? new Date(call.missedAt) : null;
-  const secs = start && stop ? Math.max(1, Math.round((stop - start) / 1000)) : 30;
+  // Both times come from the server, so this phone's clock does not matter; still keep it inside a sane range.
+  const raw = start && stop ? Math.round((stop - start) / 1000) : NaN;
+  const secs = Number.isFinite(raw) && raw >= 1 && raw <= 600 ? raw : 30;
   const at = start ? ` at ${formatTime(start)}` : '';
   if (call.declined) return `${name} could not take the call${at}. Aarogya is telling ${him} you tried to call.`;
   return `Rang for ${secs} second${secs === 1 ? "" : "s"}${at}. Aarogya is telling ${him} ${he} missed your call.`;
@@ -21,16 +23,17 @@ function ringLine(c) {
 export default function DocNoAnswer() {
   const { cid } = useParams();
   const navigate = useNavigate();
-  const { data: c, error, refetch } = useResource(`/api/consults/${cid}`, { live: CONSULT_LIVE });
+  const { data: c, error, loading, refetch } = useResource(`/api/consults/${cid}`, { live: CONSULT_LIVE });
   const [busy, setBusy] = useState(false);
   const [actErr, setActErr] = useState(null);
 
-  // If the call is going again (or already over), follow it.
+  // If the call is going again (or already over), follow it. Not while a refetch is on the way: the stale consult
+  // keeps showing until the fresh one lands.
   useEffect(() => {
-    if (!c) return;
+    if (!c || loading) return;
     if (['ringing', 'in_call'].includes(c.status)) navigate(`/doctor/c/${cid}/call`, { replace: true });
     else if (['ended', 'drafting', 'sent'].includes(c.status)) navigate(`/doctor/c/${cid}/after`, { replace: true });
-  }, [c, cid, navigate]);
+  }, [c, loading, cid, navigate]);
 
   if (!c) return <Gate c={c} error={error} refetch={refetch} back="/doctor/requests" />;
 
@@ -40,7 +43,7 @@ export default function DocNoAnswer() {
     setActErr(null);
     try {
       await api.post(`/api/doctor/consults/${cid}/call`);
-      navigate(`/doctor/c/${cid}/call`);
+      navigate(`/doctor/c/${cid}/call`, { replace: true });
     } catch (e) {
       setActErr(e);
       setBusy(false);

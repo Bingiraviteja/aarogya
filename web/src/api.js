@@ -135,7 +135,7 @@ export function fileUrl(url, { role, download } = {}) {
 const sockets = {}; // role -> { ws, listeners:Set, retry, timer, closed }
 
 function socketFor(role) {
-  if (!sockets[role]) sockets[role] = { ws: null, listeners: new Set(), retry: 0, timer: null, closed: false, status: 'idle' };
+  if (!sockets[role]) sockets[role] = { ws: null, listeners: new Set(), retry: 0, timer: null, closed: false, status: 'idle', opens: 0, lastMsg: 0 };
   return sockets[role];
 }
 
@@ -153,9 +153,13 @@ function connect(role) {
   ws.onopen = () => {
     s.retry = 0;
     s.status = 'open';
-    s.listeners.forEach((fn) => fn({ type: '__open' }));
+    s.lastMsg = Date.now();
+    // again = this is a reconnect: events sent while we were away are gone, so data hooks re-read the server.
+    const again = s.opens++ > 0;
+    [...s.listeners].forEach((fn) => { try { fn({ type: '__open', again }); } catch (e) { console.error(e); } });
   };
   ws.onmessage = (m) => {
+    s.lastMsg = Date.now();
     let ev;
     try { ev = JSON.parse(m.data); } catch { return; }
     s.listeners.forEach((fn) => { try { fn(ev); } catch (e) { console.error(e); } });
@@ -165,7 +169,7 @@ function connect(role) {
     if (s.ws === ws) s.ws = null;
     if (s.closed || e.code === 4001) return;
     if (!s.listeners.size) return;
-    const wait = Math.min(15000, 500 * 2 ** s.retry++);
+    const wait = Math.min(5000, 500 * 2 ** s.retry++);
     clearTimeout(s.timer);
     s.timer = setTimeout(() => connect(role), wait);
   };
@@ -187,6 +191,52 @@ function reconnect(role) {
   if (!s) return;
   closeSocket(role);
   if (s.listeners.size) connect(role);
+}
+
+// A phone that sleeps or puts the app in the background loses its socket without being told. Every 20 s we ping;
+// a socket that has said nothing for 45 s is closed so it reconnects. When the app comes back to the front, or the
+// network returns, every socket is checked at once and the data hooks re-read the server.
+function checkSocket(role, quick) {
+  const s = sockets[role];
+  if (!s || s.closed || !s.listeners.size) return;
+  if (!s.ws || s.ws.readyState > 1) {
+    s.retry = 0;
+    clearTimeout(s.timer);
+    connect(role);
+    return;
+  }
+  if (s.ws.readyState !== 1) return;
+  const ws = s.ws;
+  const asked = Date.now();
+  try { ws.send(JSON.stringify({ type: 'ping' })); } catch { /* closing */ }
+  const dead = () => { if (s.ws === ws && s.lastMsg < asked) { try { ws.close(); } catch { /* ignore */ } } };
+  if (quick) setTimeout(dead, 4000);
+  else if (Date.now() - s.lastMsg > 45000) dead();
+}
+
+function wake() {
+  for (const role of Object.keys(sockets)) {
+    const s = sockets[role];
+    checkSocket(role, true);
+    [...s.listeners].forEach((fn) => { try { fn({ type: '__resume' }); } catch (e) { console.error(e); } });
+  }
+}
+
+if (typeof window !== 'undefined') {
+  setInterval(() => { for (const role of Object.keys(sockets)) checkSocket(role, false); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+  window.addEventListener('online', wake);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
+}
+
+const CATCH_UP = (ev) => (ev.type === '__open' && ev.again) || ev.type === '__resume';
+
+/** Run cb when the live connection comes back after a gap, or the app returns to the front. */
+export function useCatchUp(cb, role) {
+  const cbRef = useRef(cb);
+  cbRef.current = cb;
+  const r = role || currentRole();
+  useEffect(() => subscribeLive((ev) => { if (CATCH_UP(ev)) cbRef.current(ev); }, r), [r]);
 }
 
 /** Subscribe to every live event for a role. Returns an unsubscribe function. */
@@ -233,7 +283,7 @@ export function useLive(eventTypes, cb, { consultId, orderId, role } = {}) {
     if (!types) return undefined;
     const list = types === '*' ? null : types.split(',');
     return subscribeLive((ev) => {
-      if (ev.type === '__open' || ev.type === 'hello' || ev.type === 'pong') return;
+      if (ev.type === '__open' || ev.type === '__resume' || ev.type === 'hello' || ev.type === 'pong') return;
       if (list && !list.includes(ev.type)) return;
       if (consultId && ev.consultId && ev.consultId !== consultId) return;
       if (orderId && ev.orderId && ev.orderId !== orderId) return;
@@ -287,6 +337,13 @@ export function useResource(url, { live, role, poll } = {}) {
     consultId: idMatch && idMatch[1].startsWith('c_') ? idMatch[1] : undefined,
     orderId: idMatch && idMatch[1].startsWith('o_') ? idMatch[1] : undefined,
   });
+
+  // Events missed while the socket was down never arrive: re-read after a reconnect or when the app comes back.
+  const hasLive = !!(live && live.length);
+  useEffect(() => {
+    if (!hasLive || !url) return undefined;
+    return subscribeLive((ev) => { if (CATCH_UP(ev)) refetch(); }, role || currentRole());
+  }, [hasLive, url, role, refetch]);
 
   const setData = useCallback((d) => setState((s) => ({ ...s, data: typeof d === 'function' ? d(s.data) : d })), []);
   return { ...state, refetch, setData };

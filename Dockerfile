@@ -8,6 +8,8 @@ RUN npx vite build
 FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/app/data
+# ffmpeg: call and room recordings (any phone format) into plain audio for listening, and the brief's playing speed.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY server ./server

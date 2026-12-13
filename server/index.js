@@ -9,10 +9,11 @@ import { load, getSession, saveNow } from './store.js';
 import { attachWebSocket, setTokenResolver, closeAll } from './events.js';
 import { buildApi, ctx } from './api.js';
 import { ensureVapid } from './push.js';
-import { startReminderTicker } from './sim.js';
+import { startReminderTicker, resume as resumeSim } from './sim.js';
 import * as store from './store.js';
 import { attachVoice, voiceAvailable } from './voice-live.js';
 import { restore, flush } from './backup.js';
+import { attachInterpreter } from './voice-interpret.js';
 
 export async function createServer() {
   if (config.dataDir !== 'memory') await restore(config.dataDir);
@@ -55,7 +56,12 @@ export async function createServer() {
         else if (/\/assets\/.*-[A-Za-z0-9_-]{8}\./.test(p)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       },
     }));
-    app.get('*', (req, res) => res.sendFile(path.join(config.webDist, 'index.html')));
+    app.get('*', (req, res) => {
+      // A file that is not there (an old code chunk after a new build) must say so, not answer with the app page.
+      if (req.path.startsWith('/assets/') || /\.[a-z0-9]{2,5}$/i.test(req.path)) return res.status(404).type('text').send('not found');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(config.webDist, 'index.html'));
+    });
   } else {
     app.get('/', (req, res) => res.type('text').send('Aarogya API is running. Build the web app (npm run build) or use the Vite dev server.'));
   }
@@ -63,7 +69,9 @@ export async function createServer() {
   const server = http.createServer(app);
   attachWebSocket(server);
   attachVoice(server, { resolveToken: getSession, store });
+  attachInterpreter(server, { resolveToken: getSession });
   startReminderTicker();
+  resumeSim();
   return server;
 }
 

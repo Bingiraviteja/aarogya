@@ -61,7 +61,7 @@ test.describe('buy medicines', () => {
     await expect(page.getByText('Both medicines are in stock')).toBeVisible();
     await expect(page.getByText('Arrives in 30 to 40 minutes')).toBeVisible();
     await expect(page.getByTestId('pharmacy-address')).toContainText(/Deliver to your location, \S/); // area from OpenStreetMap
-    await expect(page.getByRole('link', { name: 'Back', exact: true })).toHaveAttribute('href', `/o/${oid}/finding`);
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible(); // → Finding, replacing this entry
     await shot(page, 'Pharmacy');
     await simSpeed(request, 50);
     await page.getByTestId('pharmacy-place').click();
@@ -136,7 +136,7 @@ test.describe('buy medicines', () => {
     await expect(page.getByTestId('stores-pick-s_srisai')).toContainText('₹65');
     await expect(page.getByTestId('stores-pick-s_srisai')).toContainText('Paracetamol only · no Cetirizine today');
     await expect(page.getByText('I called both stores just now. Prices include ₹20 delivery.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Back', exact: true })).toHaveAttribute('href', `/o/${oid}/finding`);
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible(); // → Finding, replacing this entry
     await shot(page, 'StoreOptions');
     // Profile saved the address
     const me = await apiCall(request, 'GET', '/api/me', { token });
@@ -149,7 +149,7 @@ test.describe('buy medicines', () => {
     await expect(page.getByTestId('pharmacy-total')).toHaveText('₹65');
     await expect(page.getByText('Cetirizine is not in stock today')).toBeVisible();
     await expect(page.getByTestId('pharmacy-address')).toContainText('Deliver to 2-48, 1st floor, Near the water tank, Kondapur');
-    await expect(page.getByRole('link', { name: 'Back', exact: true })).toHaveAttribute('href', `/o/${oid}/stores`);
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible(); // → StoreOptions, replacing this entry
 
     // Change address → Address for this order → back to confirm
     await page.getByTestId('pharmacy-address').click();
@@ -194,7 +194,7 @@ test.describe('buy medicines', () => {
     const cid = fx.consults.call.sent;
     // Finding (fixture order stays in "finding")
     await page.goto(`/o/${fx.orders.finding}/finding`);
-    await expect(page.getByRole('link', { name: 'Back', exact: true })).toHaveAttribute('href', `/buy/location?cid=${cid}`);
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible(); // → Location, replacing this entry
     await page.getByTestId('finding-stop').click();
     await expect(page).toHaveURL(new RegExp(`/c/${cid}$`));
     expect((await getOrder(request, token, fx.orders.finding)).status).toBe('cancelled');
@@ -285,6 +285,93 @@ test.describe('buy medicines', () => {
     await expect(page.getByTestId('finding-next')).toBeEnabled();
     await page.getByTestId('finding-next').click();
     await expect(page).toHaveURL(new RegExp(`/o/${fx.orders.quoted}/confirm$`));
+  });
+
+  // ---- history: an order is one history entry, Back leaves it
+
+  /** Ravi's orders for this prescription that are still open (not cancelled / delivered). */
+  async function openOrders(request, token, cid) {
+    const { orders } = await apiCall(request, 'GET', '/api/orders', { token });
+    return orders.filter((o) => o.consultId === cid && !['cancelled', 'delivered'].includes(o.status)).map((o) => o.id);
+  }
+
+  test('Back from Pharmacy and from Placed leaves the order; Finding reached by Back stays put', async ({ page, request }) => {
+    const w = watchErrors(page);
+    await signIn(page, request);
+    const cid = fx.consults.call.sent;
+    await page.goto(`/c/${cid}`);
+    await page.goto(`/buy/location?cid=${cid}`);
+    await page.getByTestId('location-allow').click();
+    await expect(page).toHaveURL(/\/o\/o_[a-z0-9]+\/confirm$/, { timeout: 15_000 });
+    const oid = page.url().match(/\/o\/(o_[a-z0-9]+)\//)[1];
+    // The Back arrow on Pharmacy opens Finding, which shows the finished steps and does not jump back to /confirm.
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/o/${oid}/finding$`));
+    await page.waitForTimeout(2500);
+    await expect(page).toHaveURL(new RegExp(`/o/${oid}/finding$`));
+    await expect(page.getByTestId('finding-next')).toBeEnabled();
+    await page.getByTestId('finding-next').click();
+    await expect(page).toHaveURL(new RegExp(`/o/${oid}/confirm$`));
+    await page.getByTestId('pharmacy-place').click();
+    await expect(page).toHaveURL(new RegExp(`/o/${oid}/placed$`));
+    // Browser Back from Placed: out of the order (not OrderTrack via a stale /confirm, not the location step).
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/o\/|\/buy\//);
+    await page.waitForTimeout(1000);
+    await expect(page).toHaveURL(new RegExp(`/c/${cid}$`));
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
+  });
+
+  test('Going back to the location / address step and on again leaves exactly one order', async ({ page, request }) => {
+    const w = watchErrors(page);
+    const { token } = await signIn(page, request);
+    const cid = fx.consults.call.sent;
+    const before = await openOrders(request, token, cid); // fixture orders on this prescription
+    await simSpeed(request, 0.2); // the store's quote takes ~15 s
+    await page.goto(`/buy/location?cid=${cid}`);
+    await page.getByTestId('location-allow').click();
+    await expect(page).toHaveURL(/\/o\/o_[a-z0-9]+\/finding$/);
+    const oid = page.url().match(/\/o\/(o_[a-z0-9]+)\//)[1];
+    // Finding's Back arrow → Location → allow again: the same order comes back.
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL(/\/buy\/location\?/);
+    await page.getByTestId('location-allow').click();
+    await expect(page).toHaveURL(new RegExp(`/o/${oid}/finding$`));
+    // Back again → type the address → Deliver here: still that one order, now with the typed address.
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByTestId('location-type').click();
+    await expect(page).toHaveURL(/\/buy\/address\?/);
+    await page.getByTestId('address-house').fill('2-48, 1st floor');
+    await page.getByTestId('address-area').fill('Madhapur, Hyderabad');
+    await page.getByTestId('address-submit').click();
+    await expect(page).toHaveURL(new RegExp(`/o/${oid}/(finding|confirm)$`));
+    expect((await openOrders(request, token, cid)).filter((x) => !before.includes(x))).toEqual([oid]);
+    expect((await getOrder(request, token, oid)).address.house).toBe('2-48, 1st floor');
+    // The quote lands: one order, and Finding moves on by itself (it saw the store being called).
+    await simSpeed(request, 50);
+    await expect(page).toHaveURL(new RegExp(`/o/${oid}/confirm$`), { timeout: 20_000 });
+    expect((await openOrders(request, token, cid)).filter((x) => !before.includes(x))).toEqual([oid]);
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
+  });
+
+  test('GPS timeout is not a refusal: Location says so, offers Try again and stays', async ({ page, request }) => {
+    const w = watchErrors(page);
+    await page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = (ok, fail) => setTimeout(() => fail({ code: 3, message: 'Timeout expired' }), 200);
+    });
+    await signIn(page, request);
+    const cid = fx.consults.call.sent;
+    await page.goto(`/buy/location?cid=${cid}`);
+    await page.getByTestId('location-allow').click();
+    await expect(page.getByTestId('location-error')).toHaveText('Could not find your location.');
+    await page.waitForTimeout(800);
+    await expect(page).toHaveURL(new RegExp(`/buy/location\\?cid=${cid}$`));
+    await page.getByTestId('location-retry').click();
+    await expect(page.getByTestId('location-error')).toBeVisible();
+    await expect(page).toHaveURL(/\/buy\/location\?/);
+    await page.getByTestId('location-type').click();
+    await expect(page).toHaveURL(/\/buy\/address\?cid=/);
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
   });
 });
 

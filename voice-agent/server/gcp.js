@@ -12,7 +12,9 @@ export const SCRIBE_MODEL = process.env.SCRIBE_MODEL || 'gemini-3.5-flash';
 
 let cachedToken = null; // { token, expires }
 let cachedProject = null;
-let libraryFailed = false; // ADC is not set up on the dev laptop; do not retry the slow metadata probe
+// On a laptop there is no Google machine identity; asking for one first costs several seconds before it gives up.
+// So only a server running on Google Cloud (Cloud Run sets K_SERVICE) tries the library; a laptop goes straight to gcloud.
+let libraryFailed = !process.env.K_SERVICE && !process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
 export async function getProject() {
   if (cachedProject) return cachedProject;

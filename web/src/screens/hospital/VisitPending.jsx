@@ -1,8 +1,9 @@
 // VisitPending (wireframe VisitPending.dc.html): the nurse is asking the hospital for the slot. Advances live to
-// VisitBooked on visit.confirmed (server sim: hospital confirms in ~4 s). "Pick another hospital" cancels this request.
+// VisitBooked on visit.confirmed (server sim: hospital confirms in ~4 s). "Pick another hospital" opens the list
+// with this consult; requesting there moves this same request to the new hospital.
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api, enablePush } from '../../api.js';
+import { enablePush } from '../../api.js';
 import { C, Screen, NurseSays, Spacer, PrimaryButton, SecondaryButton, slotLabel, formatTime } from '../../ui/index.js';
 import { useVisit, useAdvance, Frame, NoteRow, BELL, CLOCK, PulseDots, HospitalStyles, withQuery } from './common.jsx';
 
@@ -43,20 +44,12 @@ export default function VisitPending() {
     setBusy('see');
     const now = await refetch();
     setBusy(null);
-    if (now?.status === 'booked') navigate(`/v/${cid}`);
+    if (now?.status === 'booked') navigate(`/v/${cid}`, { replace: true });
     else setNote(now?.status === 'cancelled' ? 'This request was cancelled. Pick a hospital again.' : 'The hospital has not confirmed yet. I will ring you as soon as they do.');
   };
 
-  const another = async () => {
-    setBusy('another');
-    try {
-      if (c.status === 'pending') await api.post(`/api/consults/${cid}/cancel`);
-      navigate(withQuery('/visit/hospitals', { cid }));
-    } catch (e) {
-      setNote(e.message);
-      setBusy(null);
-    }
-  };
+  // Same consult back to the list: "Request visit" there re-points this request (the server never books a second one).
+  const another = () => navigate(withQuery('/visit/hospitals', { cid }), { replace: true });
 
   return (
     <Screen testid="visit-pending">
@@ -84,7 +77,7 @@ export default function VisitPending() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {note ? <div role="status" data-testid="visit-pending-note" style={{ fontSize: 14, color: C.muted, textAlign: 'center' }}>{note}</div> : null}
         <PrimaryButton onClick={seeBooking} loading={busy === 'see'} testid="visit-pending-see">Confirmed, see my booking</PrimaryButton>
-        <SecondaryButton onClick={another} loading={busy === 'another'} testid="visit-pending-another">Pick another hospital</SecondaryButton>
+        <SecondaryButton onClick={another} testid="visit-pending-another">Pick another hospital</SecondaryButton>
       </div>
     </Screen>
   );

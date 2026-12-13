@@ -47,7 +47,7 @@ export default function Placed() {
         <PrimaryButton to="/" testid="placed-home">Back to home</PrimaryButton>
         <div style={{ display: 'flex', gap: 12 }}>
           <SecondaryButton href={o.store?.phone ? `tel:${o.store.phone}` : undefined} disabled={!o.store?.phone} style={half} testid="placed-call">Call the store</SecondaryButton>
-          {canCancel ? <SecondaryButton tone="muted" to={`/o/${oid}/cancel`} style={half} testid="placed-cancel">Cancel order</SecondaryButton> : null}
+          {canCancel ? <SecondaryButton tone="muted" to={`/o/${oid}/cancel`} replace style={half} testid="placed-cancel">Cancel order</SecondaryButton> : null}
         </div>
       </div>
     </Screen>

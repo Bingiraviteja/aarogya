@@ -2,7 +2,7 @@
 // with the Incoming view (ringtone + vibration); it closes when the call is answered, declined, missed or ended.
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { api, useLive } from '../../api.js';
+import { api, useLive, useCatchUp } from '../../api.js';
 import { IncomingView } from './Incoming.jsx';
 
 export default function IncomingOverlay() {
@@ -26,17 +26,17 @@ export default function IncomingOverlay() {
     });
   }, { role: 'patient' });
 
-  // A call may already be ringing when the app opens (push notification tap, refresh).
-  useEffect(() => {
-    let alive = true;
+  // A call may already be ringing when the app opens (push notification tap, refresh), or may have started
+  // ringing while the phone was asleep and the live connection was down: look again whenever we come back.
+  const look = useCallback(() => {
     api.get('/api/consults', { role: 'patient' }).then((r) => {
-      // Only a ring from the last minute (demo fixtures sit in 'ringing' forever: leave those to their route).
-      const fresh = (c) => c.status === 'ringing' && !c.fixture && Date.now() - new Date(c.call?.ringAt || 0).getTime() < 60000;
-      const ringing = (r?.consults || []).filter(fresh).slice(-1)[0];
-      if (alive && ringing) setConsult(ringing);
+      // Demo fixtures sit in 'ringing' for ever: leave those to their route. The server ends a real ring itself.
+      const ringing = (r?.consults || []).filter((c) => c.status === 'ringing' && !c.fixture).slice(-1)[0];
+      setConsult((cur) => ringing || (cur && (r?.consults || []).some((c) => c.id === cur.id && c.status === 'ringing') ? cur : null));
     }).catch(() => {});
-    return () => { alive = false; };
   }, []);
+  useEffect(() => { look(); }, [look]);
+  useCatchUp(look, 'patient');
 
   if (!consult) return null;
   // The Incoming route and the call screen show the call themselves.

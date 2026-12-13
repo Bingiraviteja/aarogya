@@ -115,7 +115,7 @@ export default function MySummary() {
       <div style={{ flexGrow: 1 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <PrimaryButton to={`/c/${cid}/doctor`} testid="summary-ok">Yes, this is right</PrimaryButton>
-        <SecondaryButton to="/talk" testid="summary-wrong">Something is wrong, tell Aarogya</SecondaryButton>
+        <SecondaryButton to={`/${c.intake?.via === 'type' ? 'type' : 'talk'}?cid=${cid}`} testid="summary-wrong">Something is wrong, tell Aarogya</SecondaryButton>
       </div>
     </Screen>
   );

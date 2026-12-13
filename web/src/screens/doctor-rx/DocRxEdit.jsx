@@ -1,10 +1,10 @@
 // DocRxEdit (/doctor/c/:cid/rx/:idx[?back=]; idx "new" adds): one medicine. Chips as in the prototype: amount (single),
 // times (multi), food (single), days (single + custom). Save / Remove write the prescription and go back.
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { C, Screen, Spacer, PrimaryButton, SecondaryButton, ErrorBox, inputStyle } from '../../ui/index.js';
 import { api, useResource } from '../../api.js';
-import { Gate, Header, firstName, isVisit, labelStyle, useBack } from './common.jsx';
+import { Gate, Header, firstName, isVisit, labelStyle, pdfPath, useBack, useLeave } from './common.jsx';
 
 const AMOUNTS = ['Half tablet', '1 tablet', '2 tablets'];
 const TIMES = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['night', 'Night']];
@@ -41,11 +41,13 @@ function Group({ label, children }) {
 
 export default function DocRxEdit() {
   const { cid, idx } = useParams();
-  const navigate = useNavigate();
-  const { data: c, error, refetch } = useResource(`/api/consults/${cid}`);
+  // Live: a send from elsewhere moves this form to the PDF. The form itself is filled once, so a refetch never
+  // overwrites what the doctor is typing.
+  const { data: c, error, refetch } = useResource(`/api/consults/${cid}`, { live: ['consult.updated'] });
   const isNew = idx === 'new';
   const n = isNew ? -1 : Number(idx);
   const back = useBack(c && isVisit(c) ? (c.status === 'in_room' ? `/doctor/room/${cid}/live` : `/doctor/room/${cid}/pdf`) : `/doctor/c/${cid}/rx`);
+  const leave = useLeave(back);
   const [item, setItem] = useState(null);
   const [nameText, setNameText] = useState('');
   const [customDays, setCustomDays] = useState(false);
@@ -66,6 +68,8 @@ export default function DocRxEdit() {
   }, [c, item, isNew, n, items]);
 
   if (!c) return <Gate c={c} error={error} refetch={refetch} back={back} />;
+  // Already sent: nothing can change any more, show what was sent.
+  if (c.status === 'sent') return <Navigate to={pdfPath(c, cid)} replace />;
 
   const title = isNew ? `Medicine ${items.length + 1}` : `Medicine ${n + 1}`;
   const sub = `Prescription for ${firstName(c.patient)}`;
@@ -73,10 +77,10 @@ export default function DocRxEdit() {
   if (missing) {
     return (
       <Screen testid="docrxedit">
-        <Header back={back} title="Medicine not found" sub={sub} />
+        <Header back={back} onBack={leave} title="Medicine not found" sub={sub} />
         <div style={{ fontSize: 16, color: C.muted }}>This medicine is no longer on the prescription.</div>
         <Spacer />
-        <PrimaryButton to={back} testid="docrxedit-back">Back to the prescription</PrimaryButton>
+        <PrimaryButton onClick={leave} testid="docrxedit-back">Back to the prescription</PrimaryButton>
       </Screen>
     );
   }
@@ -91,10 +95,11 @@ export default function DocRxEdit() {
     setErr(null);
     try {
       await api.put(`/api/doctor/consults/${cid}/rx`, { items: nextItems, noMedicines: false });
-      navigate(back);
+      leave();
     } catch (e) {
       setErr(e);
       setBusy(null);
+      refetch();
     }
   };
 
@@ -104,7 +109,10 @@ export default function DocRxEdit() {
     if (!item.times.length) { setErr(new Error('Pick when to take it.')); return; }
     const days = Number(item.days);
     if (!days || days < 1 || days > 365) { setErr(new Error('Say for how many days.')); return; }
-    const clean = { name, strength, amount: item.amount, times: item.times, food: item.food, days };
+    // voiceIndex ties this line to the medicine Aarogya heard on the call, so memory records the doctor's edit as a
+    // change to that medicine (not as one removed and another added). Saving it is the doctor confirming it.
+    const heard = !isNew && items[n] && items[n].voiceIndex != null ? { voiceIndex: items[n].voiceIndex, note: items[n].note || '' } : {};
+    const clean = { ...heard, name, strength, amount: item.amount, times: item.times, food: item.food, days };
     const next = isNew ? [...items, clean] : items.map((x, i) => (i === n ? clean : x));
     write(next, 'save');
   };
@@ -112,7 +120,7 @@ export default function DocRxEdit() {
 
   return (
     <Screen testid="docrxedit" gap={14}>
-      <Header back={back} title={title} sub={sub} />
+      <Header back={back} onBack={leave} title={title} sub={sub} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <label htmlFor="rx-name" style={labelStyle}>Medicine and strength</label>
         <input id="rx-name" type="text" data-testid="docrxedit-name" value={nameText} onChange={(e) => setNameText(e.target.value)}

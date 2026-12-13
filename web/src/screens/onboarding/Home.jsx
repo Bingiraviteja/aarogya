@@ -5,6 +5,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { Screen, Brand, Icon, Loading, ErrorBox, C, dayKey } from '../../ui/index.js';
 import { useResource } from '../../api.js';
 import { loadTicks, saveTicks } from './session.js';
+import { startFreshIntake } from '../consult-request/intakeStore.js';
 
 const CSS = `
 .ob-ring{position:absolute;left:50%;top:50%;width:136px;height:136px;margin:-68px 0 0 -68px;border-radius:50%;background:#0B9E3A;opacity:0;animation:obwave 2.4s ease-out infinite;pointer-events:none}
@@ -66,6 +67,54 @@ function TodoChip({ item, done, onTick, hidden }) {
     </span>
   );
 }
+
+const KIND_ICON = { visit: 'building', order: 'cart', call: 'phone' };
+
+/** What is going on right now (a callback being waited for, a visit, medicines on the way), each opening its screen. */
+function Ongoing({ items }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} data-testid="home-ongoing">
+      {items.map((o) => (
+        <Link key={`${o.kind}${o.id}`} to={o.to} data-testid={`home-ongoing-${o.kind}`}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, padding: '10px 14px', border: `1px solid ${C.green}`, borderRadius: 14,
+            background: C.tint, color: C.text, textDecoration: 'none', boxSizing: 'border-box' }}>
+          <Icon name={KIND_ICON[o.kind] || 'clock'} size={22} color={C.green} />
+          <span style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>{o.title}</span>
+            {o.sub ? <span style={{ fontSize: 13, color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.sub}</span> : null}
+          </span>
+          <Icon name="chevron" size={20} color={C.dark} />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Today, from Aarogya's memory (GET /api/today): medicines from a signed or an outside prescription, the doctor's
+ * advice, tests that are due. Shown instead of the older "things to do" strip whenever memory has something.
+ */
+function TodayCard({ today }) {
+  const open = today.items.filter((i) => !['done', 'not_today'].includes(i.state));
+  const next = open.find((i) => i.state === 'waiting' || i.state === 'later') || open[0];
+  return (
+    <Link to={next?.sentId ? `/today?n=${next.sentId}` : '/today'} data-testid="home-today"
+      style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, padding: '10px 14px', border: `1px solid ${C.border}`, borderRadius: 14,
+        background: C.white, color: C.text, textDecoration: 'none', boxSizing: 'border-box' }}>
+      <Icon name={open.length ? 'bell' : 'check'} size={22} color={C.green} />
+      <span style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>{open.length ? `Today: ${open.length} thing${open.length > 1 ? 's' : ''} to do` : 'Today: all done'}</span>
+        <span style={{ fontSize: 13, color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {next ? `${next.state === 'coming' ? `At ${next.time}: ` : ''}${next.title}` : 'Well done. See you tomorrow.'}
+        </span>
+      </span>
+      <Icon name="chevron" size={20} color={C.dark} />
+    </Link>
+  );
+}
+
+const smallLink = { flex: 1, minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 10px', border: `1px solid ${C.border}`, borderRadius: 12,
+  background: C.white, color: C.dark, fontSize: 14, fontWeight: 600, textDecoration: 'none', boxSizing: 'border-box', textAlign: 'center' };
 
 function ThingsToDo({ todo }) {
   const day = dayKey(new Date());
@@ -138,9 +187,12 @@ function ThingsToDo({ todo }) {
 
 export default function Home() {
   const { data, error, loading, refetch } = useResource('/api/patient/home', {
-    live: ['consult.updated', 'rx.ready', 'order.updated', 'visit.confirmed', 'call.ended'],
+    live: ['consult.updated', 'rx.ready', 'order.updated', 'visit.confirmed', 'call.ended', 'call.ringing', 'call.missed'],
   });
 
+  const features = useResource('/api/features').data || {};
+  const today = useResource(features.voice ? '/api/today' : null, { live: ['nudge.sent', 'rx.ready', 'report.added'] }).data;
+  const fromMemory = !!(today && today.on && today.items.length);
   const active = !!(data && data.latestResult && data.todo && data.todo.length);
   const firstName = useMemo(() => String(data?.patient?.name || '').trim().split(/\s+/)[0], [data]);
 
@@ -171,21 +223,22 @@ export default function Home() {
         <h1 data-testid="home-greeting" style={{ margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.3, color: C.text }}>Namaste, {firstName}</h1>
         <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: C.muted }}>How are you feeling today?</p>
       </div>
-      {active ? <ThingsToDo todo={data.todo} /> : null}
+      {data.ongoing?.length ? <Ongoing items={data.ongoing} /> : null}
+      {fromMemory ? <TodayCard today={today} /> : active ? <ThingsToDo todo={data.todo} /> : null}
       <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
         <ConcernTicker />
         <div style={{ position: 'relative', width: 232, height: 232, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="ob-ring" aria-hidden="true" />
           <div className="ob-ring ob-ring2" aria-hidden="true" />
           <div className="ob-ring ob-ring3" aria-hidden="true" />
-          <Link to="/talk" aria-label="Talk to Aarogya" data-testid="home-talk"
+          <Link to="/talk" onClick={startFreshIntake} aria-label="Talk to Aarogya" data-testid="home-talk"
             style={{ position: 'relative', width: 136, height: 136, borderRadius: 68, background: C.green, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
             <Icon name="mic" size={56} color={C.white} />
           </Link>
         </div>
         <div style={{ fontSize: 22, fontWeight: 600, color: C.text }}>Talk to Aarogya</div>
         <div style={{ fontSize: 16, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>I'll guide you to the right doctor.</div>
-        <Link to="/type" data-testid="home-type"
+        <Link to="/type" onClick={startFreshIntake} data-testid="home-type"
           style={{ height: 48, padding: '0 16px', fontSize: 16, color: C.dark, textDecoration: 'underline', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
           Type instead
         </Link>
@@ -200,6 +253,12 @@ export default function Home() {
         </span>
         <Icon name="chevron" size={20} />
       </Link>
+      {features.voice || features.nearby ? (
+        <div style={{ display: 'flex', gap: 8 }}>
+          {features.voice ? <Link to="/memory" data-testid="home-memory" style={smallLink}><Icon name="user" size={18} color={C.green} />My health record</Link> : null}
+          {features.nearby ? <Link to="/nearby" data-testid="home-nearby" style={smallLink}><Icon name="location" size={18} color={C.green} />Find nearby</Link> : null}
+        </div>
+      ) : null}
     </Screen>
   );
 }

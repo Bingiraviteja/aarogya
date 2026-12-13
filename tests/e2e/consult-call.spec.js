@@ -67,9 +67,11 @@ test('Overlay: doctor rings on any screen → Answer → InCall → End → Prep
   const cid = C().requested;
   await page.goto('/history');
   await page.waitForTimeout(800); // live socket up
-  await apiCall(request, 'POST', `/api/doctor/consults/${cid}/call`, { token: T.suresh });
+  // No doctor is online, so the stand-in rings ~10 s after the patient asks for the call, and later signs.
+  // (A call placed by a real doctor is never signed by the stand-in.)
+  await apiCall(request, 'POST', `/api/consults/${cid}/callnow`, { token: T.patient });
   const overlay = page.getByTestId('incoming-overlay');
-  await expect(overlay).toBeVisible();
+  await expect(overlay).toBeVisible({ timeout: 25_000 });
   await expect(overlay.getByRole('heading', { name: 'Dr. Suresh Rao', exact: true })).toBeVisible();
   await overlay.getByTestId('incoming-answer').click();
   await expect(page).toHaveURL(new RegExp(`/c/${cid}/call$`));
@@ -118,7 +120,9 @@ test('Missed: copy + Ask the doctor to call now → Waiting', async ({ page, req
   await expect(page.getByText(/Dr\. Suresh Rao called at \d{1,2}:\d{2} (AM|PM)/)).toBeVisible();
   await expect(page.getByText('Doctor call miss ayyindi. Malli call cheyamantara?')).toBeVisible();
   await expect(page.getByText('General Physician · has your summary')).toBeVisible();
-  await expect(page.getByText('If you do nothing, the doctor tries once more in 5 minutes.')).toBeVisible();
+  // The fixture's call came from the doctor, not the stand-in, so nothing retries by itself (the old copy promised a
+  // retry for every missed call).
+  await expect(page.getByText('The doctor will call you again when free. Or ask for a call now.')).toBeVisible();
   await page.getByTestId('missed-callnow').click();
   await expect(page).toHaveURL(new RegExp(`/c/${C().missed}/waiting$`));
   expect(['requested', 'ringing', 'missed']).toContain((await get(request, C().missed)).status);
@@ -514,5 +518,35 @@ test('Schedule: Another day (date-time picker) and "Or say it"', async ({ page, 
   await expect(page.getByTestId('schedule-booked')).toBeVisible();
   const a = (await get(request, cid)).appointment;
   expect(new Date(a.at).getTime()).toBeGreaterThan(Date.now() + 86400000);
+  noErrors(w);
+});
+
+test('Missed: only the stand-in promises to try again in 5 minutes', async ({ page, request }) => {
+  const w = await setup(page, request);
+  const cid = C().missed;
+  await page.route(`**/api/consults/${cid}`, async (route) => {
+    // A refetch can still be in flight when the page closes: that request has nobody left to answer.
+    try {
+      const res = await route.fetch();
+      const body = await res.json();
+      await route.fulfill({ status: res.status(), json: { ...body, standIn: true } });
+    } catch { /* page closed */ }
+  });
+  await page.goto(`/c/${cid}/missed`);
+  await expect(page.getByText('If you do nothing, the doctor tries once more in 5 minutes.')).toBeVisible();
+  noErrors(w);
+});
+
+test('Schedule: after a reload the booking shows; it cannot be booked twice', async ({ page, request }) => {
+  const w = await setup(page, request);
+  const cid = C().sent;
+  await page.goto(`/c/${cid}/schedule`);
+  await page.getByRole('button', { name: /Tomorrow, 6:00 PM/ }).click();
+  await page.getByTestId('schedule-book').click();
+  await expect(page.getByTestId('schedule-booked')).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('schedule-booked')).toHaveText('Appointment booked');
+  await expect(page.getByText('Tomorrow, 6:00 PM').last()).toBeVisible();
+  await expect(page.getByTestId('schedule-book')).toHaveCount(0);
   noErrors(w);
 });

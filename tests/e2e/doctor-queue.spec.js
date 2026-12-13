@@ -462,7 +462,7 @@ test.describe('DocEarnings', () => {
 });
 
 test.describe('screenshots', () => {
-  test('390x844 of every doctor-queue screen', async ({ page, request }) => {
+  test('390x844 of every doctor-queue screen', async ({ page, request, browser }) => {
     const dir = `test-results/doctor-queue-shots`;
     fs.mkdirSync(dir, { recursive: true });
     await signIn(page, request, { role: 'doctor', phone: '9000000100' });
@@ -488,7 +488,61 @@ test.describe('screenshots', () => {
     await apiCall(request, 'POST', `/api/doctor/consults/${cid}/suggest`, { token: dt, data: { at: new Date(Date.now() + 2 * 3600000).toISOString() } });
     await shot('DocReminders', '/doctor/reminders', () => page.getByTestId('docreminders-item-0'));
     await shot('DocEarnings', '/doctor/earnings', () => page.getByTestId('docearnings-today'));
-    await page.evaluate(() => { localStorage.clear(); });
-    await shot('DocLogin', '/doctor/login', () => page.getByTestId('doclogin-phone'));
+    // A signed-in doctor is sent home from /doctor/login now, so the login shot uses a fresh, signed-out page.
+    const out = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, baseURL: test.info().project.use.baseURL });
+    const fresh = await out.newPage();
+    await fresh.goto('/doctor/login');
+    await expect(fresh.getByTestId('doclogin-phone')).toBeVisible();
+    await fresh.waitForTimeout(300);
+    await fresh.screenshot({ path: `${dir}/DocLogin.png` });
+    await out.close();
+  });
+});
+
+test.describe('DocLogin steps in the URL', () => {
+  test('reload on the code step and during registration stays on that step; a finished doctor skips login', async ({ page }) => {
+    const phone = `97${String(Date.now()).slice(-8)}`;
+    await page.goto('/doctor/login');
+    await page.getByTestId('doclogin-phone').fill(phone);
+    await page.getByTestId('doclogin-send').click();
+    await expect(page).toHaveURL(/\/doctor\/login\?step=code$/);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Enter the code' })).toBeVisible();
+    await expect(page.getByTestId('doclogin-demo')).toContainText('123456');
+    await page.getByTestId('doclogin-code').fill('123456');
+    await page.getByTestId('doclogin-check').click();
+    await expect(page.getByRole('heading', { name: 'Your registration' })).toBeVisible();
+    await expect(page).toHaveURL(/\/doctor\/login\?step=profile$/);
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Your registration' })).toBeVisible();
+    // A signed-in doctor with no profile opening the plain login lands on registration, not phone entry.
+    await page.goto('/doctor/login');
+    await expect(page.getByRole('heading', { name: 'Your registration' })).toBeVisible();
+    await page.goto('/doctor');
+    await expect(page.getByRole('heading', { name: 'Your registration' })).toBeVisible();
+
+    await page.getByTestId('doclogin-name').fill('Meena Rao');
+    await page.getByTestId('doclogin-reg').fill('TSMC/FMR/08888');
+    await page.getByTestId('doclogin-council').fill('Telangana');
+    await page.getByTestId('doclogin-submit').click();
+    await expect(page).toHaveURL(/\/doctor$/);
+    await expect(page.getByRole('heading', { name: 'Dr. Meena Rao' })).toBeVisible();
+
+    // Signed in and complete: /doctor/login goes home.
+    await page.goto('/doctor/login');
+    await expect(page).toHaveURL(/\/doctor$/);
+  });
+
+  test('DocHome says plainly when the doctor is offline', async ({ page, request }) => {
+    await signIn(page, request, { role: 'doctor', phone: '9000000100' });
+    const dt = await doctorToken(request);
+    await apiCall(request, 'PUT', '/api/doctor/online', { token: dt, data: { online: false } });
+    await page.goto('/doctor');
+    await expect(page.getByTestId('dochome-online')).toHaveText('Offline');
+    await expect(page.getByTestId('dochome-offline-note')).toHaveText('You are offline. Patients are not sent to you until you go online.');
+    await page.getByTestId('dochome-online').click();
+    await expect(page.getByTestId('dochome-online')).toHaveText('Online');
+    await expect(page.getByTestId('dochome-offline-note')).toHaveCount(0);
   });
 });

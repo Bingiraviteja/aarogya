@@ -76,7 +76,7 @@ test('Talk: every link (back, language, add report, type, emergency)', async ({ 
   const w = await setup(page, request);
   await page.goto('/talk');
   await page.getByTestId('talk-add-report').click();
-  await expect(page).toHaveURL(/\/reports\/add\?back=\/talk$/);
+  await expect(page).toHaveURL(/\/reports\/add\?fresh=1&back=\/talk$/);
   await page.getByTestId('addreport-done').click();
   await expect(page).toHaveURL(/\/talk$/);
   await page.getByTestId('talk-type').click();
@@ -141,7 +141,7 @@ test('TypeChat: links (back, add report, speak instead, emergency, language)', a
   const w = await setup(page, request);
   await page.goto('/type');
   await page.getByTestId('type-add-report').click();
-  await expect(page).toHaveURL(/\/reports\/add\?back=\/type$/);
+  await expect(page).toHaveURL(/\/reports\/add\?fresh=1&back=\/type$/);
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/\/type$/);
   await page.getByTestId('type-speak').click();
@@ -280,7 +280,7 @@ test('Handoff: doctor card from the seed and every link', async ({ page, request
   await expect(page).toHaveURL(new RegExp(`/c/${c.id}/consent$`));
   await page.goto(`/c/${c.id}/doctor`);
   await page.getByRole('link', { name: 'Back', exact: true }).click();
-  await expect(page).toHaveURL(/\/talk$/);
+  await expect(page).toHaveURL(/\/$/);
   noErrors(w);
 });
 
@@ -317,7 +317,7 @@ test('MySummary: facts, hear it, reports link, yes / something is wrong', async 
   await expect(page).toHaveURL(new RegExp(`/c/${c.id}/doctor$`));
   await page.goto(`/c/${c.id}/summary`);
   await page.getByTestId('summary-wrong').click();
-  await expect(page).toHaveURL(/\/talk$/);
+  await expect(page).toHaveURL(new RegExp(`/talk\\?cid=${c.id}$`));
   await page.goto(`/c/${c.id}/summary`);
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/c/${c.id}/doctor$`));
@@ -485,5 +485,155 @@ test('Waiting: survives a reload; once cancelled elsewhere the page leaves for h
   await expect(page).toHaveURL(/\/$/);
   await page.goto(`/c/${c.id}/waiting`);
   await expect(page).toHaveURL(/\/$/);
+  noErrors(w);
+});
+
+// ---------------------------------------------------------------- Keeping the talk; no duplicate consults
+const openCalls = async (request) => (await apiCall(request, 'GET', '/api/consults', { token: patient })).consults
+  .filter((c) => c.type === 'call' && c.status !== 'cancelled' && !c.fixture);
+const LINE1 = 'Cheppandi Ravi garu, em ayyindi?';
+const LINE2 = 'Rendu rojula nunchi fever, jalubu undi.';
+
+test('Talk → Add report → Done keeps the lines and carries on from there', async ({ page, request }) => {
+  const w = await setup(page, request);
+  const before = (await openCalls(request)).length;
+  await page.goto('/talk?speed=2');
+  await expect(page.getByText(LINE2)).toBeVisible();
+  await page.getByTestId('talk-add-report').click();
+  await expect(page.getByTestId('addreport-done')).toBeVisible();
+  await page.getByTestId('addreport-done').click();
+  await expect(page).toHaveURL(/\/talk\?speed=2$/);
+  // Shown at once, not replayed from the start.
+  await expect(page.getByText(LINE1)).toBeVisible({ timeout: 1000 });
+  await expect(page.getByText(LINE2)).toBeVisible({ timeout: 1000 });
+  await expect(page.getByText(LINE1)).toHaveCount(1);
+  await page.waitForURL(/\/c\/c_[a-z0-9]+\/doctor$/, { timeout: 30_000 });
+  const cid = page.url().match(/\/c\/(c_[a-z0-9]+)\//)[1];
+  const c = await getConsult(request, cid);
+  expect(c.intake.transcript.length).toBe(9);
+  expect(c.intake.transcript[0].text).toBe(LINE1);
+  expect((await openCalls(request)).length).toBe(before + 1);
+  // Back on Add report's history entry is gone: Back from Handoff does not land on Add report.
+  noErrors(w);
+});
+
+test('Talk: a reload keeps the lines; a new talk from Home starts empty', async ({ page, request }) => {
+  const w = await setup(page, request);
+  await page.goto('/talk?speed=2');
+  await expect(page.getByText(LINE2)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(LINE1)).toBeVisible({ timeout: 1000 });
+  await expect(page.getByText(LINE2)).toBeVisible({ timeout: 1000 });
+  await expect(page.getByText(LINE1)).toHaveCount(1);
+  // Emergency → go back, and the language chip → pick, keep it too.
+  await page.getByTestId('talk-emergency').click();
+  await page.getByTestId('emergency-back').click();
+  await expect(page.getByText(LINE2)).toBeVisible({ timeout: 1000 });
+  // Leaving by Back clears it: Home → Talk begins again.
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByTestId('home-talk').click();
+  await expect(page).toHaveURL(/\/talk$/);
+  await expect(page.getByText(LINE2)).toHaveCount(0);
+  await expect(page.getByText(LINE1)).toBeVisible();
+  noErrors(w);
+});
+
+test('TypeChat: lines survive Add report and a reload', async ({ page, request }) => {
+  const w = await setup(page, request);
+  await page.goto('/type');
+  await page.getByTestId('type-input').fill('Rendu rojula nunchi fever');
+  await page.getByTestId('type-send').click();
+  await expect(page.getByTestId('type-thinking')).toHaveCount(0);
+  await expect(page.getByText('Rendu rojula nunchi fever')).toBeVisible();
+  await page.getByTestId('type-add-report').click();
+  await page.getByTestId('addreport-done').click();
+  await expect(page).toHaveURL(/\/type$/);
+  await expect(page.getByText('Rendu rojula nunchi fever')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Rendu rojula nunchi fever')).toBeVisible();
+  noErrors(w);
+});
+
+test('Handoff: Back goes Home and makes no second consultation; Request a callback on a requested one goes to Waiting', async ({ page, request }) => {
+  const w = await setup(page, request);
+  await page.goto('/talk');
+  await expect(page.getByText(LINE1)).toBeVisible();
+  await page.getByTestId('talk-finish').click();
+  await page.waitForURL(/\/c\/c_[a-z0-9]+\/doctor$/);
+  const cid = page.url().match(/\/c\/(c_[a-z0-9]+)\//)[1];
+  const count = (await openCalls(request)).length;
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('home-main').or(page.getByTestId('home-active'))).toBeVisible();
+  await page.waitForTimeout(500);
+  expect((await openCalls(request)).length).toBe(count);
+  expect((await getConsult(request, cid)).status).toBe('intake');
+  // Asked for the callback, then Back to Handoff: the button goes straight to Waiting, consent is not posted again.
+  await apiCall(request, 'POST', `/api/consults/${cid}/consent`, { token: patient, data: { record: true } });
+  let posted = 0;
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes(`/api/consults/${cid}/consent`)) posted += 1; });
+  await page.goto(`/c/${cid}/doctor`);
+  await page.getByTestId('handoff-request').click();
+  await expect(page).toHaveURL(new RegExp(`/c/${cid}/waiting$`));
+  expect(posted).toBe(0);
+  noErrors(w);
+});
+
+test('MySummary "Something is wrong" (talk) adds to the same consultation', async ({ page, request }) => {
+  const w = await setup(page, request);
+  await page.goto('/talk');
+  await expect(page.getByText(LINE1)).toBeVisible();
+  await page.getByTestId('talk-finish').click();
+  await page.waitForURL(/\/c\/c_[a-z0-9]+\/doctor$/);
+  const cid = page.url().match(/\/c\/(c_[a-z0-9]+)\//)[1];
+  const count = (await openCalls(request)).length;
+  await page.getByTestId('handoff-summary').click();
+  await page.getByTestId('summary-wrong').click();
+  await expect(page).toHaveURL(new RegExp(`/talk\\?cid=${cid}$`));
+  await expect(page.getByText(LINE1)).toBeVisible(); // the saved transcript
+  await expect(page.getByTestId('talk-type')).toHaveAttribute('href', `/type?cid=${cid}`);
+  await page.getByTestId('talk-finish').click();
+  await expect(page).toHaveURL(new RegExp(`/c/${cid}/summary$`));
+  expect((await openCalls(request)).length).toBe(count);
+  expect((await getConsult(request, cid)).status).toBe('intake');
+  noErrors(w);
+});
+
+test('MySummary "Something is wrong" (typed) goes to Type and updates the same consultation', async ({ page, request }) => {
+  const w = await setup(page, request);
+  const transcript = [{ who: 'nurse', text: 'Cheppandi Ravi garu, em ayyindi?' }, { who: 'patient', text: 'Fever undi' }];
+  const c = await apiCall(request, 'POST', '/api/consults', { token: patient, data: { type: 'call', intake: { ...INTAKE, via: 'type', transcript } } });
+  const count = (await openCalls(request)).length;
+  await page.goto(`/c/${c.id}/summary`);
+  await page.getByTestId('summary-wrong').click();
+  await expect(page).toHaveURL(new RegExp(`/type\\?cid=${c.id}$`));
+  await expect(page.getByText('Fever undi')).toBeVisible();
+  await page.getByTestId('type-input').fill('Also a headache since today');
+  await page.getByTestId('type-send').click();
+  await expect(page.getByTestId('type-thinking')).toHaveCount(0);
+  await page.getByTestId('type-save').click();
+  await expect(page).toHaveURL(new RegExp(`/c/${c.id}/summary$`));
+  const after = await getConsult(request, c.id);
+  expect(after.intake.transcript.map((l) => l.text)).toContain('Also a headache since today');
+  expect(after.intake.concern).toBe('Fever and cold');
+  expect((await openCalls(request)).length).toBe(count);
+  noErrors(w);
+});
+
+test('Emergency: a reload does not send the alert again; "Send again" does', async ({ page, request }) => {
+  const w = await setup(page, request);
+  await newConsult(request);
+  let sent = 0;
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/api/emergency/alert')) sent += 1; });
+  await page.goto('/emergency');
+  await expect(page.getByTestId('emergency-alert-sent')).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('emergency-alert-sent')).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(sent).toBe(1);
+  await page.getByTestId('emergency-send-again').click();
+  await expect(page.getByTestId('emergency-alert-sent')).toBeVisible();
+  await expect.poll(() => sent).toBe(2);
   noErrors(w);
 });

@@ -41,9 +41,11 @@ export default function ScreensIndex() {
   const [asAnitha, setAsAnitha] = useState(false);
   useEffect(() => {
     api.post('/api/demo/fixtures', {}).then((f) => {
-      auth.set('patient', f.tokens.patient);
-      auth.set('doctor', f.tokens.suresh);
-      auth.set('desk', f.tokens.desk);
+      // On the hosted app this page never replaces a real sign-in with the demo people.
+      const mine = (role) => import.meta.env.PROD && auth.signedIn(role) && !Object.values(f.tokens).includes(auth.token(role));
+      if (!mine('patient')) auth.set('patient', f.tokens.patient);
+      if (!mine('doctor')) auth.set('doctor', f.tokens.suresh);
+      if (!mine('desk')) auth.set('desk', f.tokens.desk);
       setFx(f);
     }).catch(setErr);
   }, []);
@@ -61,9 +63,9 @@ export default function ScreensIndex() {
         Doctor: switch to {asAnitha ? 'Dr. Suresh Rao' : 'Dr. Anitha Reddy (hospital room)'}
       </button>
       <button type="button" data-testid="reset-demo" onClick={async () => {
-        if (!window.confirm('Reset the demo? Every consult, order and sign-in goes back to the starting data.')) return;
-        await fetch('/api/demo/reset', { method: 'POST' });
-        try { Object.keys(localStorage).filter((k) => k.startsWith('aarogya.')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
+        if (!window.confirm('Reset the demo? Every consult, order and reminder goes back to the starting data. People stay signed in.')) return;
+        const r = await fetch('/api/demo/reset', { method: 'POST' });
+        if (!r.ok) { window.alert('Reset is switched off on this server.'); return; }
         window.location.href = '/';
       }} style={{ height: 44, padding: '0 14px', borderRadius: 12, border: '1px solid #B42318', color: '#B42318', background: '#fff', marginBottom: 12, marginLeft: 8 }}>
         Reset demo

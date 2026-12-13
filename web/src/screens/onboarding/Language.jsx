@@ -1,6 +1,6 @@
 // Language (/start): choose the nurse's language, or say it. Wireframe: wireframes/Language.dc.html
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Screen, Spacer, Brand, BackButton, Icon, ListeningBars, Spinner, C, T } from '../../ui/index.js';
 import { auth } from '../../api.js';
 import { useLang, LANGS } from '../../i18n/index.js';
@@ -57,7 +57,7 @@ export default function Language() {
     setLang(code); // saves to /api/me when signed in
     markLangChosen();
     if (signedIn) navigate(loc.state?.back || '/profile', { replace: true });
-    else navigate('/login', { state: loc.state });
+    else navigate('/login', { state: loc.state, replace: true });
   };
 
   const voice = useVoiceInput({
@@ -75,6 +75,10 @@ export default function Language() {
   };
 
   const busy = voice.listening || voice.thinking;
+
+  // Signed in and not opened on purpose (Profile, the language chip on Talk / Type pass `back`): this is a stale
+  // history entry from before signing in, e.g. Back from Home. Go home instead of asking for the language again.
+  if (signedIn && !loc.state?.back) return <Navigate to="/" replace />;
 
   return (
     <Screen testid="language-screen" gap={20}>

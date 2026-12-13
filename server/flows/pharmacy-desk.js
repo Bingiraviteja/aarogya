@@ -5,6 +5,9 @@
 //        the doctor already edited (summary.editedAt, or rx items changed since our last draft).
 //   POST /api/doctor/room/:id/end    multipart {audio?, durationSec?} → visit over: recording saved, final draft
 //        (again keeping the doctor's edits), status drafting. RoomPdf then signs and sends.
+import { draftFor } from '../voice-clinic.js';
+import { interpretedDraft } from '../voice-interpret.js';
+
 export default function pharmacyDesk(r, ctx) {
   const { auth, upload, wrap, HttpError, ai, files, sim, emitConsult, consultView, store } = ctx;
 
@@ -38,6 +41,7 @@ export default function pharmacyDesk(r, ctx) {
       c.roomRxKey = JSON.stringify(items);
     }
     if (draft.transcript?.length) c.call = { ...(c.call || {}), transcript: draft.transcript };
+    if (draft.voice && !rxEdited) c.voice = draft.voice;
     c.liveNotesAt = store.nowIso();
   }
 
@@ -73,8 +77,14 @@ export default function pharmacyDesk(r, ctx) {
     store.save();
     emitConsult(c, 'consult.updated', { over: true });
     const needDraft = !c.summary?.text || !c.rx || req.file;
+    // The final draft comes from the voice backend listening to the room recording once, here at the end (it writes
+    // a record into the patient's memory each time, so it is not run on every 30-second segment). The room recording
+    // is the doctor's; if there is none, the one made on the patient's phone is used.
+    const patientSide = c.patientRecordingUrl ? files.readFile(files.fileNameFromUrl(c.patientRecordingUrl))?.buffer : null;
     const draft = needDraft
-      ? await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId) })
+      ? await interpretedDraft(c)
+        || await draftFor(c, { room: req.file?.buffer || patientSide })
+        || await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId) })
       : null;
     const cur = store.getConsult(c.id);
     if (!cur || cur.status === 'sent' || cur.status === 'cancelled') return res.json(consultView(cur));

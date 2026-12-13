@@ -7,6 +7,7 @@ import { joinCall, getPatientCall, onPatientCall, setCallMuted, setCallSpeaker, 
 import { consultLink } from '../../links.js';
 import { C, FONT, SHADOW, Icon, Logo, DoctorPhoto, clock } from '../../ui/index.js';
 import { CallStyles, useConsult, Gate } from './parts.jsx';
+import InterpretBar, { endInterpreter } from '../../voice/InterpretBar.jsx';
 
 function RoundButton({ label, pressed, onClick, children, testid, disabled, icon, iconColor, bg, to, caption, captionStyle }) {
   const s = {
@@ -56,18 +57,15 @@ function InCallView({ c }) {
       const mine = s && s.cid === c.id ? s : null;
       setRtcState(mine ? mine.state : null);
     });
-    if (!getPatientCall(c.id) && c.status === 'in_call') {
-      api.get(`/api/consults/${c.id}/live`).then((r) => {
-        if (!alive || !r?.doctorLive || r.status !== 'in_call') return;
-        joinCall({ cid: c.id, doctorId: c.doctorId });
-      }).catch(() => {});
-    }
+    // A call a real doctor placed always joins audio. Asking "is the doctor connected this instant" left both
+    // phones silent whenever the doctor's connection blinked as the patient answered.
+    if (!getPatientCall(c.id) && c.status === 'in_call' && !c.standIn) joinCall({ cid: c.id, doctorId: c.doctorId });
     return () => { alive = false; off(); };
-  }, [c.id, c.doctorId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [c.id, c.doctorId, c.status, c.standIn]);
 
   // The doctor hung up (or the call ended elsewhere): move on.
   useEffect(() => {
-    if (c.status !== 'in_call') leaveCall(c.id);
+    if (c.status !== 'in_call') { endInterpreter(c.id); leaveCall(c.id); }
     if (c.status !== 'in_call' && !ending) navigate(consultLink(c), { replace: true });
   }, [c, ending, navigate]);
 
@@ -85,6 +83,7 @@ function InCallView({ c }) {
     if (ending) return;
     setEnding(true);
     try {
+      endInterpreter(c.id);
       leaveCall(c.id);
       await api.post(`/api/consults/${c.id}/end`);
     } catch { /* already ended: Preparing shows the real state */ }
@@ -140,6 +139,7 @@ function InCallView({ c }) {
             </div>
           ) : null}
         </div>
+        <InterpretBar c={c} role="patient" setCallVolume={(v) => getPatientCall(c.id)?.rtc?.setVolume?.(v)} />
         {note ? <div role="status" style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>{note}</div> : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', boxSizing: 'border-box', padding: 16, borderRadius: 28, background: '#FFFFFF', border: `1px solid ${C.border}`, boxShadow: SHADOW.bar }}>
           <RoundButton label="Speaker" pressed={speakerOn} onClick={toggleSpeaker} testid="incall-speaker" icon="speaker"

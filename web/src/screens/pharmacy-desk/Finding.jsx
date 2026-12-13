@@ -1,7 +1,7 @@
 // Finding (/o/:oid/finding): live steps while the pharmacy is called (order.updated) → Pharmacy, or StoreOptions
 // when a medicine is missing.
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Screen, TopBar, NurseSays, PrimaryButton, SecondaryButton, ErrorBox, C } from '../../ui/index.js';
 import { api, useResource } from '../../api.js';
 import { orderLink } from '../../links.js';
@@ -13,15 +13,17 @@ export default function Finding() {
   const { data: storesRes } = useResource('/api/stores');
   const [stopErr, setStopErr] = useState(null);
   const [stopping, setStopping] = useState(false);
-  const sawFinding = useRef(false);
+  // Move on by itself only when this screen saw the store being called: here, or by the step that just created the
+  // order (Location / Address pass state.sawFinding). Coming back to a finished order (Back, a link) stays put.
+  const { state: navState } = useLocation();
+  const sawFinding = useRef(!!navState?.sawFinding);
 
   const status = o?.status;
   useEffect(() => {
     if (!status) return undefined;
     if (status === 'finding') { sawFinding.current = true; return undefined; }
     // The quote arrived while we watched: show the finished steps for a moment, then move on.
-    const fresh = o.createdAt && Date.now() - new Date(o.createdAt).getTime() < 15000;
-    if ((sawFinding.current || fresh) && (status === 'quoted' || status === 'options')) {
+    if (sawFinding.current && (status === 'quoted' || status === 'options')) {
       const t = setTimeout(() => navigate(orderLink(o), { replace: true }), 1200);
       return () => clearTimeout(t);
     }
@@ -43,7 +45,7 @@ export default function Finding() {
     setStopErr(null);
     try {
       await api.post(`/api/orders/${oid}/cancel`);
-      navigate(`/c/${o.consultId}`);
+      navigate(`/c/${o.consultId}`, { replace: true });
     } catch (e) {
       setStopErr(e);
       setStopping(false);
@@ -57,7 +59,7 @@ export default function Finding() {
   return (
     <Screen testid="screen-finding">
       <FlowStyles />
-      <TopBar back={`/buy/location?cid=${o.consultId}`} title="Buy medicines" />
+      <TopBar back={() => navigate(`/buy/location?cid=${o.consultId}`, { replace: true })} title="Buy medicines" />
       <NurseSays k="Finding.searching" />
       <StepCard testid="finding-steps">
         <Step state="done" title="Location found" sub={placeLabel(o.address)} testid="finding-step-location" />
@@ -78,9 +80,9 @@ export default function Finding() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>Nothing is ordered until you confirm the price.</div>
         {options ? (
-          <PrimaryButton to={`/o/${oid}/stores`} testid="finding-next">See the stores that have them</PrimaryButton>
+          <PrimaryButton to={`/o/${oid}/stores`} replace testid="finding-next">See the stores that have them</PrimaryButton>
         ) : (
-          <PrimaryButton to={quoted ? orderLink(o) : undefined} disabled={!quoted} testid="finding-next">The store has them, see the order</PrimaryButton>
+          <PrimaryButton to={quoted ? orderLink(o) : undefined} replace={quoted || undefined} disabled={!quoted} testid="finding-next">The store has them, see the order</PrimaryButton>
         )}
         {status !== 'cancelled' ? (
           <SecondaryButton tone="muted" onClick={stop} loading={stopping} testid="finding-stop">Stop, I will buy them myself</SecondaryButton>

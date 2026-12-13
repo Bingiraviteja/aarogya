@@ -1,6 +1,6 @@
 // Shared bits for the doctor-rx screens (DocCall … DocPdf / RoomPdf).
 import React, { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { C, Icon, Logo, SHADOW, Screen, BackButton, Loading, ErrorBox } from '../../ui/index.js';
 import { api } from '../../api.js';
 import { recordMic } from '../../call/rtc.js';
@@ -34,6 +34,20 @@ export function useBack(fallback) {
   const [params] = useSearchParams();
   const b = params.get('back');
   return b && b.startsWith('/doctor') ? b : fallback;
+}
+
+/**
+ * Leave an edit form (save or cancel) without leaving it in the history, so Back never re-opens a finished form.
+ * Opened from a list with state { fromList: true }: step back to that list. Otherwise replace the form with `back`.
+ */
+export function useLeave(back) {
+  const navigate = useNavigate();
+  const loc = useLocation();
+  return () => {
+    const idx = typeof window !== 'undefined' ? window.history.state?.idx : 0;
+    if (loc.state?.fromList && idx > 0) navigate(-1);
+    else navigate(back, { replace: true });
+  };
 }
 
 export const isVisit = (c) => c?.type === 'visit';
@@ -80,11 +94,17 @@ export function PatientCircle({ p, size = 48, fontSize, border, shadow }) {
   );
 }
 
-/** Back + title + sub (the wireframes' header row). */
-export function Header({ back, title, sub, testid }) {
+/** Back + title + sub (the wireframes' header row). `onBack` (edit forms) leaves without keeping the form in history. */
+export function Header({ back, title, sub, testid, onBack }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <BackButton to={back} testid={testid} />
+      {onBack ? (
+        <Link to={back} replace aria-label="Back" data-testid={testid} onClick={(e) => { e.preventDefault(); onBack(); }}
+          style={{ width: 48, height: 48, borderRadius: 24, border: `1px solid ${C.border}`, background: C.white, display: 'flex', alignItems: 'center',
+            justifyContent: 'center', boxSizing: 'border-box', flexShrink: 0, padding: 0, cursor: 'pointer' }}>
+          <Icon name="back" />
+        </Link>
+      ) : <BackButton to={back} testid={testid} />}
       <div style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: C.text }}>{title}</h1>
         {sub ? <div data-testid={testid ? `${testid}-sub` : undefined} style={{ fontSize: 13, color: C.muted }}>{sub}</div> : null}
@@ -138,6 +158,15 @@ export function SentBar({ name }) {
       justifyContent: 'center', gap: 8, fontSize: 18, fontWeight: 600, flexShrink: 0 }}>
       <Icon name="check" size={22} strokeWidth={2.2} />
       Sent to {name}
+    </div>
+  );
+}
+
+/** Plain line on the edit screens once the consult is sent: nothing can be changed any more. */
+export function SentLine() {
+  return (
+    <div role="status" data-testid="sent-line" style={{ fontSize: 15, lineHeight: 1.5, color: C.muted, textAlign: 'center', flexShrink: 0 }}>
+      Already sent to the patient
     </div>
   );
 }

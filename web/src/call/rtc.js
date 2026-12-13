@@ -137,6 +137,8 @@ export function startRtc({ consultId, role, peerId, initiator, onState, onRemote
         return true;
       } catch { return false; }
     },
+    /** Turn the other person's sound down or up (the interpreter ducks the call while it speaks). */
+    setVolume(v) { if (audioEl) audioEl.volume = Math.max(0, Math.min(1, v)); },
     localStream: () => local,
     remoteStream: () => remote,
     /** Both sides mixed into one stream for MediaRecorder (doctor side records the call). */

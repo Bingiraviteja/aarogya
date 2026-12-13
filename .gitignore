@@ -4,5 +4,5 @@ data
 test-results
 playwright-report
 .env
-voice-agent/data/users/*.json
-voice-agent/data/sessions/*.json
+CREDENTIALS.md
+voice-agent/data

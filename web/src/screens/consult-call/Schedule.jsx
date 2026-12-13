@@ -22,7 +22,10 @@ function ScheduleView({ c }) {
     d.setHours(10, 0, 0, 0);
     return localInput(d);
   });
-  const [booked, setBooked] = useState(null);
+  const [bookedNow, setBooked] = useState(null);
+  // Booked earlier (before a reload, or on another visit to this screen): show it, so the same call is not booked twice.
+  const saved = c.appointment && new Date(c.appointment.at).getTime() > Date.now() ? c.appointment : null;
+  const booked = bookedNow || saved;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const voice = useVoiceInput({

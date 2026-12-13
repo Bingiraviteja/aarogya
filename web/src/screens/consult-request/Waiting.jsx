@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Screen, DoneMark, DoctorRow, FactsCard, Icon, CountdownRing, SecondaryButton, formatTime, slotLabel, C } from '../../ui/index.js';
-import { api, useLive } from '../../api.js';
+import { api, useLive, useCatchUp } from '../../api.js';
 import { consultLink } from '../../links.js';
 import { useConsult, Pending } from './shared.jsx';
 
@@ -40,6 +40,8 @@ export default function Waiting() {
   useLive(['time.suggested'], () => navigate(`/c/${cid}/new-time`, { replace: true }), { consultId: cid });
   useLive(['report.asked'], () => setAsked(true), { consultId: cid });
   useLive(['consult.updated'], () => setVersion((v) => v + 1), { consultId: cid });
+  // Back after a gap (screen off, connection dropped): the consult is re-read by useConsult; read the ring time again too.
+  useCatchUp(() => setVersion((v) => v + 1), 'patient');
 
   // Follow the consultation when it moves on (missed, in call, new time, cancelled…). Ringing stays: the overlay shows.
   useEffect(() => {

@@ -2,9 +2,9 @@
 // recording, then how to give the prescription: speak it (DocRx), type it (DocType) or no medicines (DocNoRx).
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { C, Screen, Icon, AudioPlayer, Spinner, ErrorBox, durationWords } from '../../ui/index.js';
+import { C, Screen, Icon, AudioPlayer, Spinner, ErrorBox, PrimaryButton, durationWords } from '../../ui/index.js';
 import { api, useResource, fileUrl } from '../../api.js';
-import { CONSULT_LIVE, Gate, MicWaves, PatientCircle, who } from './common.jsx';
+import { CONSULT_LIVE, Gate, MicWaves, PatientCircle, SentLine, pdfPath, who } from './common.jsx';
 import { pendingUpload } from './callSession.js';
 
 const GRACE_MS = 3000;
@@ -17,20 +17,21 @@ const sideBtn = {
 export default function DocAfter() {
   const { cid } = useParams();
   const navigate = useNavigate();
-  const { data: c, error, refetch, setData } = useResource(`/api/consults/${cid}`, { live: CONSULT_LIVE });
+  const { data: c, error, loading, refetch, setData } = useResource(`/api/consults/${cid}`, { live: CONSULT_LIVE });
   const [draftErr, setDraftErr] = useState(null);
   const asked = useRef(false);
 
   const status = c?.status;
   const hasSummary = !!c?.summary?.text;
 
+  // Follow the consult, never on a half-loaded or refetching one (stale data stays on screen until the fresh read).
   useEffect(() => {
-    if (!c) return;
+    if (!c || loading || !status) return;
     if (c.type === 'visit') navigate(`/doctor/room/${cid}/pdf`, { replace: true });
     else if (['ringing', 'in_call'].includes(status)) navigate(`/doctor/c/${cid}/call`, { replace: true });
     else if (status === 'missed') navigate(`/doctor/c/${cid}/no-answer`, { replace: true });
     else if (['intake', 'requested', 'suggested'].includes(status)) navigate(`/doctor/c/${cid}`, { replace: true });
-  }, [c, status, cid, navigate]);
+  }, [c, loading, status, cid, navigate]);
 
   // The call is over but nothing is drafted yet: wait for our recording upload; if there is none (other device,
   // refresh, upload lost), ask the server to draft without audio so the doctor is never stuck.
@@ -78,7 +79,7 @@ export default function DocAfter() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: C.text }}>Summary of the call</h2>
           {hasSummary && !sent ? (
-            <Link to={`/doctor/c/${cid}/summary`} data-testid="docafter-edit" aria-label="Edit the summary"
+            <Link to={`/doctor/c/${cid}/summary`} state={{ fromList: true }} data-testid="docafter-edit" aria-label="Edit the summary"
               style={{ height: 44, minWidth: 44, padding: '0 4px', fontSize: 15, fontWeight: 600, color: C.dark, textDecoration: 'underline', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
               Edit
             </Link>
@@ -98,23 +99,44 @@ export default function DocAfter() {
         <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted }}>Written by Aarogya from the call. The patient sees it after you send.</div>
       </div>
 
-      <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16, borderRadius: 20,
-        background: C.tint, border: `1px solid ${C.border}`, minHeight: 280 }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: C.text }}>Now the prescription</h2>
-        <div style={{ fontSize: 14, lineHeight: 1.5, color: C.muted, textAlign: 'center', maxWidth: 270 }}>Say the medicines and doses. I will write them and make the PDF.</div>
-        <MicWaves>
-          <Link to={`/doctor/c/${cid}/rx?listen=1`} aria-label="Speak the prescription" data-testid="docafter-speak"
-            style={{ position: 'relative', width: 96, height: 96, borderRadius: 48, background: C.green, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="mic" size={42} color={C.white} />
-          </Link>
-        </MicWaves>
-        <div style={{ fontSize: 17, fontWeight: 600 }}>Speak the prescription</div>
-      </div>
+      {sent ? (
+        <>
+          <SentLine />
+          <div style={{ flexGrow: 1 }} />
+          <PrimaryButton to={pdfPath(c, cid)} testid="docafter-pdf">See the prescription</PrimaryButton>
+        </>
+      ) : (
+        <>
+          {/* Aarogya listened to the call (each side recorded separately) and already has the medicines you said. */}
+          {c.voice?.record_id && c.rx?.items?.length ? (
+            <div data-testid="docafter-heard" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 16, borderRadius: 16, border: `1px solid ${C.green}`, background: C.white }}>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: C.text }}>Aarogya heard {c.rx.items.length} medicine{c.rx.items.length > 1 ? 's' : ''} on the call</h2>
+              <div style={{ fontSize: 15, lineHeight: 1.5 }}>{c.rx.items.map((it) => [it.name, it.strength].filter(Boolean).join(' ')).join(', ')}</div>
+              {c.rx.items.some((it) => it.unclear) || c.voice.toConfirm?.length ? (
+                <div style={{ fontSize: 14, fontWeight: 600, color: C.dangerText }}>Some of it needs your check before sending.</div>
+              ) : null}
+              <PrimaryButton to={`/doctor/c/${cid}/rx`} testid="docafter-check">Check the prescription</PrimaryButton>
+            </div>
+          ) : null}
+          <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16, borderRadius: 20,
+            background: C.tint, border: `1px solid ${C.border}`, minHeight: c.voice?.record_id && c.rx?.items?.length ? 200 : 280 }}>
+            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: C.text }}>{c.voice?.record_id && c.rx?.items?.length ? 'Or say it again' : 'Now the prescription'}</h2>
+            <div style={{ fontSize: 14, lineHeight: 1.5, color: C.muted, textAlign: 'center', maxWidth: 270 }}>Say the medicines and doses. I will write them and make the PDF.</div>
+            <MicWaves>
+              <Link to={`/doctor/c/${cid}/rx?listen=1`} aria-label="Speak the prescription" data-testid="docafter-speak"
+                style={{ position: 'relative', width: 96, height: 96, borderRadius: 48, background: C.green, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="mic" size={42} color={C.white} />
+              </Link>
+            </MicWaves>
+            <div style={{ fontSize: 17, fontWeight: 600 }}>Speak the prescription</div>
+          </div>
 
-      <div style={{ display: 'flex', gap: 12 }}>
-        <Link to={`/doctor/c/${cid}/type`} data-testid="docafter-type" style={{ ...sideBtn, color: C.dark }}>Type it instead</Link>
-        <Link to={`/doctor/c/${cid}/no-rx`} data-testid="docafter-norx" style={{ ...sideBtn, color: C.muted }}>No medicines</Link>
-      </div>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <Link to={`/doctor/c/${cid}/type`} data-testid="docafter-type" style={{ ...sideBtn, color: C.dark }}>Type it instead</Link>
+            <Link to={`/doctor/c/${cid}/no-rx`} data-testid="docafter-norx" style={{ ...sideBtn, color: C.muted }}>No medicines</Link>
+          </div>
+        </>
+      )}
     </Screen>
   );
 }

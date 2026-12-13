@@ -1,7 +1,7 @@
 // CheckIn (wireframe CheckIn.dc.html): a real QR code of the check-in code (reception scans it at /desk).
 // Advances live to Queue on visit.checked_in.
 import React, { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { C, Screen, TopBar, NurseSays, SecondaryButton, slotLabel } from '../../ui/index.js';
 import { useVisit, useAdvance, Frame, NoteRow, SCAN, firstName } from './common.jsx';
@@ -41,6 +41,7 @@ export function CheckInQr({ code, size = 232 }) {
 
 export default function CheckIn() {
   const { cid } = useParams();
+  const navigate = useNavigate();
   const { data: c, error, loading, refetch } = useVisit(cid);
   useAdvance(c, { checked_in: `/v/${cid}/queue`, turn: `/v/${cid}/turn`, in_room: `/v/${cid}/room` });
 
@@ -48,7 +49,7 @@ export default function CheckIn() {
 
   return (
     <Screen bg={C.tint} testid="checkin">
-      <TopBar back={`/v/${cid}`} title="Check in" />
+      <TopBar back={() => navigate(`/v/${cid}`, { replace: true })} title="Check in" />
       <NurseSays k="CheckIn.show" />
       <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
         {c.checkinCode ? (
@@ -73,7 +74,7 @@ export default function CheckIn() {
         </div>
       </div>
       <NoteRow icon={SCAN} white>Reception scans this. The doctor is told you are here.</NoteRow>
-      <SecondaryButton to={`/v/${cid}/checkin-help`} testid="checkin-help">I can't find the reception</SecondaryButton>
+      <SecondaryButton to={`/v/${cid}/checkin-help`} replace testid="checkin-help">I can't find the reception</SecondaryButton>
     </Screen>
   );
 }

@@ -20,6 +20,20 @@ async function setup(page, request) {
 }
 
 const getConsult = (request, token, id) => apiCall(request, 'GET', `/api/consults/${id}`, { token });
+const simSpeed = (request, v) => apiCall(request, 'POST', '/api/demo/config', { data: { simSpeed: v } });
+
+/** Ids of Ravi's visits that are still open (fixtures from other tests left out). */
+async function openVisits(request, token) {
+  const { consults } = await apiCall(request, 'GET', '/api/consults', { token });
+  return consults.filter((x) => x.type === 'visit' && !x.fixture && !['cancelled', 'ended', 'drafting', 'sent'].includes(x.status)).map((x) => x.id);
+}
+
+/** Make GPS fail the way a phone without signal does (code 3 = timed out). */
+async function gpsTimesOut(page) {
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (ok, fail) => setTimeout(() => fail({ code: 3, message: 'Timeout expired' }), 200);
+  });
+}
 
 /** A fresh intake consult for Ravi (as Talk would make it). */
 async function newIntake(request, token) {
@@ -154,7 +168,7 @@ test.describe('hospital visit', () => {
     expect(w.errors, w.errors.join('\n')).toEqual([]);
   });
 
-  test('VisitPending: not confirmed yet note; Pick another hospital cancels and re-requests', async ({ page, request }) => {
+  test('VisitPending: not confirmed yet note; Pick another hospital re-points the same request', async ({ page, request }) => {
     const { fx, token, w } = await setup(page, request);
     const id = fx.consults.visit.pending; // fixture: no sim timer, stays pending
     await page.goto(`/v/${id}/pending`);
@@ -172,8 +186,9 @@ test.describe('hospital visit', () => {
     await expect(page.getByTestId('visit-pending-note')).toContainText('has not confirmed yet');
     await page.getByTestId('visit-pending-another').click();
     await expect(page).toHaveURL(new RegExp(`/visit/hospitals\\?cid=${id}$`));
-    expect((await getConsult(request, token, id)).status).toBe('cancelled');
-    // Request again at another hospital: same consult, re-requested, confirmed by the sim.
+    // Nothing is cancelled on the way: the request stays open until another hospital is picked (was: cancelled here).
+    expect((await getConsult(request, token, id)).status).toBe('pending');
+    // Request again at another hospital: same consult, re-pointed, confirmed by the sim.
     await page.getByTestId('hospital-pick-1').click();
     await page.getByTestId('hospital-request').click();
     await expect(page).toHaveURL(new RegExp(`/v/${id}$`), { timeout: 15000 });
@@ -237,7 +252,7 @@ test.describe('hospital visit', () => {
     await expect(page.getByText('Ee QR reception lo chupinchandi.')).toBeVisible();
     await expect(page.getByTestId('checkin-code')).toHaveText(v.checkinCode);
     await expect(page.getByText('Reception scans this. The doctor is told you are here.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', `/v/${id}`);
+    await expect(page.getByRole('button', { name: 'Back' })).toBeVisible(); // → VisitBooked, replacing this entry
     await shot(page, 'CheckIn');
     // Decode the QR from the rendered pixels: it must carry the check-in code.
     const qr = page.getByTestId('checkin-qr');
@@ -270,7 +285,7 @@ test.describe('hospital visit', () => {
     await page.getByTestId('checkin-help-back').click();
     await expect(page).toHaveURL(new RegExp(`/v/${id}/checkin$`));
     await page.getByTestId('checkin-help').click();
-    await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/v/${id}/checkin$`));
 
     // Reception scans the code → the patient's phone moves to Queue, then Turn when the doctor is ready.
@@ -418,6 +433,149 @@ test.describe('hospital visit', () => {
     await expect(page.getByTestId('invisit-status')).toHaveText('Recording is off');
     await page.reload();
     await expect(page.getByTestId('invisit-status')).toHaveText('Recording is off');
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
+  });
+  // ---- history, consent and recording safety
+
+  /** Book a visit for a fresh intake through the API, then check in at the desk with the turn kept far away. */
+  async function checkedInVisit(request, token) {
+    const c = await newIntake(request, token);
+    await apiCall(request, 'POST', '/api/visits', { token, data: { consultId: c.id, hospitalId: 'h_yashoda' } });
+    await expect.poll(async () => (await getConsult(request, token, c.id)).status, { timeout: 15000 }).toBe('booked');
+    await simSpeed(request, 0.05); // the sim turn is minutes away now
+    const v = await getConsult(request, token, c.id);
+    await apiCall(request, 'POST', '/api/desk/checkin', { data: { code: v.checkinCode } });
+    return c.id;
+  }
+
+  test('Back from Queue leaves the visit flow and does not bounce forward', async ({ page, request }) => {
+    const { token, w } = await setup(page, request);
+    try {
+      const c = await newIntake(request, token);
+      await page.goto('/');
+      await page.goto(`/visit/hospitals?cid=${c.id}`);
+      await page.getByTestId('hospital-request').click();
+      await expect(page).toHaveURL(new RegExp(`/v/${c.id}$`), { timeout: 15000 });
+      await page.getByTestId('visit-booked-reached').click();
+      await expect(page).toHaveURL(new RegExp(`/v/${c.id}/checkin$`));
+      await simSpeed(request, 0.05);
+      const v = await getConsult(request, token, c.id);
+      await apiCall(request, 'POST', '/api/desk/checkin', { data: { code: v.checkinCode } });
+      await expect(page).toHaveURL(new RegExp(`/v/${c.id}/queue$`));
+      await page.goBack();
+      // One Back leaves the whole visit (no VisitBooked → Queue bounce, no hospital list to re-book from).
+      await expect(page).not.toHaveURL(/\/v\//);
+      await page.waitForTimeout(1500);
+      expect(new URL(page.url()).pathname).toBe('/');
+      // Forward comes back to the visit at its real step.
+      await page.goForward();
+      await expect(page).toHaveURL(new RegExp(`/v/${c.id}/queue$`));
+      expect(w.errors, w.errors.join('\n')).toEqual([]);
+    } finally {
+      await simSpeed(request, 50);
+    }
+  });
+
+  test('Back then "Request visit" again (same or another hospital) leaves exactly one visit', async ({ page, request }) => {
+    const { token, w } = await setup(page, request);
+    const before = await openVisits(request, token); // left by earlier tests
+    const newVisits = async () => (await openVisits(request, token)).filter((x) => !before.includes(x));
+    const c = await newIntake(request, token);
+    await page.goto(`/visit/location?cid=${c.id}`);
+    await page.getByTestId('hlocation-allow').click();
+    await expect(page).toHaveURL(/\/visit\/hospitals\?/);
+    await page.getByTestId('hospital-request').click();
+    await expect(page).toHaveURL(new RegExp(`/v/${c.id}$`), { timeout: 15000 });
+    // Back leaves the visit: the location step, never a screen that bounces.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/visit\/location\?/);
+    await page.getByTestId('hlocation-allow').click();
+    await page.getByTestId('hospital-request').click(); // same hospital: the open booking is kept as it is
+    await expect(page).toHaveURL(new RegExp(`/v/${c.id}$`), { timeout: 15000 });
+    expect(await newVisits()).toEqual([c.id]);
+    const first = await getConsult(request, token, c.id);
+    expect(first.hospitalId).toBe('h_yashoda');
+    // Booked, Back, another hospital: the same visit moves there.
+    await page.goBack();
+    await page.getByTestId('hlocation-allow').click();
+    await page.getByTestId('hospital-pick-1').click();
+    await page.getByTestId('hospital-request').click();
+    await expect(page).toHaveURL(new RegExp(`/v/${c.id}$`), { timeout: 15000 });
+    const moved = await getConsult(request, token, c.id);
+    expect(moved.hospitalId).not.toBe('h_yashoda');
+    expect(moved.status).toBe('booked');
+    expect(await newVisits()).toEqual([c.id]);
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
+  });
+
+  test('Doctor opens the room before the patient answered: the patient is asked first and nothing records', async ({ page, request }) => {
+    const { token, w } = await setup(page, request);
+    try {
+      const id = await checkedInVisit(request, token);
+      expect((await getConsult(request, token, id)).consent.record).toBeNull();
+      await page.goto(`/v/${id}/queue`);
+      await expect(page.getByTestId('queue-ring')).toBeVisible();
+      const doc = await apiCall(request, 'POST', '/api/auth/verify', { data: { phone: '9000000101', code: '123456', role: 'doctor' } });
+      await apiCall(request, 'POST', `/api/doctor/consults/${id}/room-start`, { token: doc.token, data: { notes: true } });
+      // Queue → Turn (not the room): the question is on screen and the phone is not recording.
+      await expect(page).toHaveURL(new RegExp(`/v/${id}/turn$`));
+      await expect(page.getByText('May I record the visit?')).toBeVisible();
+      await page.waitForTimeout(1500);
+      await expect(page).toHaveURL(new RegExp(`/v/${id}/turn$`)); // Turn does not jump on in_room
+      expect(await page.evaluate(() => window.__aarogyaVisitRecorder?.() ?? null)).toBeNull();
+      // Opening the room screen directly (a push link, a reload) also goes back to the question.
+      await page.goto(`/v/${id}/room`);
+      await expect(page).toHaveURL(new RegExp(`/v/${id}/turn$`));
+      expect(await page.evaluate(() => window.__aarogyaVisitRecorder?.() ?? null)).toBeNull();
+      // The answer decides: "Don't record" → in the room, recording off.
+      await page.getByTestId('turn-no-record').click();
+      await expect(page).toHaveURL(new RegExp(`/v/${id}/room$`));
+      await expect(page.getByTestId('invisit-status')).toHaveText('Recording is off');
+      expect(await page.evaluate(() => window.__aarogyaVisitRecorder?.() ?? null)).toBeNull();
+      expect((await getConsult(request, token, id)).consent.record).toBe(false);
+      expect(w.errors, w.errors.join('\n')).toEqual([]);
+    } finally {
+      await simSpeed(request, 50);
+    }
+  });
+
+  test('InVisit: the recording so far is uploaded while the visit goes on and when the page is reloaded', async ({ page, request }) => {
+    const { fx, token, w } = await setup(page, request);
+    const id = fx.consults.visit.turn;
+    await page.goto(`/v/${id}/turn`);
+    await page.getByTestId('turn-record').click();
+    await expect(page).toHaveURL(new RegExp(`/v/${id}/room$`));
+    await expect.poll(() => page.evaluate(() => window.__aarogyaVisitRecorder?.()?.chunks)).toBeGreaterThan(1);
+    expect((await getConsult(request, token, id)).patientRecordingUrl).toBeFalsy();
+    // The 30 s save, run now.
+    await page.evaluate(() => window.__aarogyaVisitSaveNow());
+    await expect.poll(async () => (await getConsult(request, token, id)).patientRecordingUrl).toMatch(/^\/api\/files\/recording-/);
+    const first = (await getConsult(request, token, id)).patientRecordingUrl;
+    // More recorded, then a reload: the page sends what it has as it goes away.
+    await page.waitForTimeout(2500);
+    await page.reload();
+    await expect.poll(async () => (await getConsult(request, token, id)).patientRecordingUrl).not.toBe(first);
+    await expect(page.getByTestId('invisit-status')).toContainText('Aarogya is taking notes');
+    expect(w.errors, w.errors.join('\n')).toEqual([]);
+  });
+
+  test('GPS timeout is not a refusal: HLocation says so, offers Try again and stays', async ({ page, request }) => {
+    await gpsTimesOut(page);
+    const { token, w } = await setup(page, request);
+    const c = await newIntake(request, token);
+    await page.goto(`/visit/location?cid=${c.id}`);
+    await page.getByTestId('hlocation-allow').click();
+    await expect(page.getByTestId('hlocation-error')).toHaveText('Could not find your location.');
+    await expect(page).toHaveURL(new RegExp(`/visit/location\\?cid=${c.id}$`));
+    await page.waitForTimeout(800);
+    await expect(page).toHaveURL(new RegExp(`/visit/location\\?cid=${c.id}$`));
+    await expect(page.getByTestId('hlocation-retry')).toHaveText('Try again');
+    await page.getByTestId('hlocation-retry').click();
+    await expect(page.getByTestId('hlocation-error')).toBeVisible();
+    await expect(page).toHaveURL(/\/visit\/location\?/);
+    // The way out is still there.
+    await page.getByTestId('hlocation-type-area').click();
+    await expect(page).toHaveURL(new RegExp(`/visit/area\\?cid=${c.id}$`));
     expect(w.errors, w.errors.join('\n')).toEqual([]);
   });
 });

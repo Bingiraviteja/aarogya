@@ -7,7 +7,7 @@ import { Screen, TopBar, NurseSays, PrimaryButton, ErrorBox, ListeningBars, Spin
 import { api } from '../../api.js';
 import { learnLanguage } from '../../i18n/index.js';
 import { useVoiceInput } from '../../voice/useVoiceInput.js';
-import { useBuyConsult } from './Location.jsx';
+import { useBuyConsult, orderStart } from './Location.jsx';
 
 function Field({ id, label, value, onChange, placeholder, testid, invalid }) {
   return (
@@ -80,11 +80,11 @@ export default function Address() {
         navigate(back);
       } else if (oid) {
         await api.put(`/api/orders/${oid}/address`, { ...a, area: areaOnly, label: a.area, fromLocation: false });
-        navigate(back);
+        navigate(back, { replace: true });
       } else {
         if (!cid) throw new Error('Open this from your prescription.');
         const o = await api.post('/api/orders', { consultId: cid, address: { ...a, area: areaOnly, label: a.area } });
-        navigate(`/o/${o.id}/finding`);
+        navigate(...orderStart(o));
       }
     } catch (e) {
       setError(e);

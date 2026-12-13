@@ -3,6 +3,17 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Screen, TopBar, NurseSays, PermissionPrompt, TextButton, ErrorBox, C } from '../../ui/index.js';
 import { api } from '../../api.js';
+import { orderLink } from '../../links.js';
+
+/**
+ * Where to go once POST /api/orders answered: Finding while the store is being called (and Finding may move on
+ * by itself, because the order was seen in `finding`), else the order's own step (the open order came back).
+ * replace: the order is one history entry, so Back leaves it instead of replaying it.
+ */
+export function orderStart(o) {
+  if (o.status === 'finding') return [`/o/${o.id}/finding`, { replace: true, state: { sawFinding: true } }];
+  return [orderLink(o), { replace: true }];
+}
 
 /** The consult this purchase is for: ?cid=, else the latest result on Home. */
 export function useBuyConsult() {
@@ -36,7 +47,7 @@ export default function Location() {
         consultId: cid,
         location: { lat: loc.lat, lng: loc.lng, label: loc.label, area: loc.area, pincode: loc.pincode },
       });
-      navigate(`/o/${o.id}/finding`);
+      navigate(...orderStart(o));
     } catch (e) {
       setError(e);
       setBusy(false);

@@ -23,7 +23,7 @@ export default defineConfig({
       manifest: {
         name: 'Aarogya',
         short_name: 'Aarogya',
-        description: 'Talk to a nurse in your language, see the right doctor, get your medicines.',
+        description: 'Talk to Aarogya in your language, see the right doctor, get your medicines.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -41,7 +41,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/voice/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/voice/, /^\/interpret/],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, // the mic noise cleaner is 1.9 MB
         importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'],
         // Only Vite's hashed build files skip the revision check (public/assets/dr-suresh-rao.jpg is not hashed).
@@ -60,6 +61,7 @@ export default defineConfig({
       '/api': { target, changeOrigin: true },
       '/ws': { target: target.replace('http', 'ws'), ws: true },
       '/voice': { target: target.replace('http', 'ws'), ws: true },
+      '/interpret': { target: target.replace('http', 'ws'), ws: true },
     },
   },
   preview: { port: Number(process.env.WEB_PORT || 4173) },

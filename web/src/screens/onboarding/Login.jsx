@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-route
 import { Screen, Spacer, BackButton, PrimaryButton, SecondaryButton, C, T, inputStyle } from '../../ui/index.js';
 import { api, auth } from '../../api.js';
 import { useLang, syncLangFromUser } from '../../i18n/index.js';
-import { langChosen, clearLangChosen, rememberPhone, rememberedPhone, askForNotifications } from './session.js';
+import { langChosen, clearLangChosen, rememberPhone, rememberedPhone, askForNotifications, loadAboutDraft, saveAboutDraft } from './session.js';
 
 const SEXES = ['Male', 'Female', 'Other'];
 
@@ -51,16 +51,23 @@ export default function Login() {
   const [resent, setResent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [name, setName] = useState(me?.name || '');
-  const [age, setAge] = useState(me?.age ? String(me.age) : '');
-  const [sex, setSex] = useState(me?.sex || null);
+  // What was typed on About survives a reload (kept on this device until it is saved).
+  const draft = loadAboutDraft();
+  const [name, setNameState] = useState(draft?.name ?? (me?.name || ''));
+  const [age, setAgeState] = useState(draft?.age ?? (me?.age ? String(me.age) : ''));
+  const [sex, setSexState] = useState(draft?.sex !== undefined ? draft.sex : me?.sex || null);
+  const keep = (patch) => saveAboutDraft({ name, age, sex, ...patch });
+  const setName = (v) => { setNameState(v); keep({ name: v }); };
+  const setAge = (v) => { setAgeState(v); keep({ age: v }); };
+  const setSex = (v) => { setSexState(v); keep({ sex: v }); };
   const codeRef = useRef(null);
 
   const go = (s) => {
     setError(null);
     const next = new URLSearchParams(params);
     if (s === 'phone') next.delete('step'); else next.set('step', s);
-    setParams(next, { replace: s === 'phone', state: loc.state });
+    // Steps replace each other: Back from Home after signing in never walks back through phone → code → language.
+    setParams(next, { replace: true, state: loc.state });
   };
 
   useEffect(() => { setError(null); if (step === 'code') codeRef.current?.focus(); }, [step]);
@@ -120,9 +127,10 @@ export default function Login() {
       }
       clearLangChosen();
       rememberPhone(null);
-      setName(user.name || '');
-      setAge(user.age ? String(user.age) : '');
-      setSex(user.sex || null);
+      setNameState(user.name || '');
+      setAgeState(user.age ? String(user.age) : '');
+      setSexState(user.sex || null);
+      saveAboutDraft(null);
       if (r.isNew || !user.name) {
         go('about');
       } else {
@@ -145,6 +153,7 @@ export default function Login() {
     try {
       const r = await api.put('/api/me', { name: name.trim(), age: a, sex }, { role: 'patient' });
       auth.setUser('patient', r.user);
+      saveAboutDraft(null);
       askForNotifications();
       navigate(loc.state?.from || '/', { replace: true });
     } catch (e) {

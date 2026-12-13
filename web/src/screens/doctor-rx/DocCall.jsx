@@ -6,6 +6,7 @@ import { C, SHADOW, Screen, Icon, ErrorBox, clock } from '../../ui/index.js';
 import { api, useResource } from '../../api.js';
 import { CONSULT_LIVE, CallBrand, Gate, concernLine, who } from './common.jsx';
 import { startCall, getCall, finishCall, dropCall, onCallChange, setMuted, setSpeaker } from './callSession.js';
+import InterpretBar, { endInterpreter } from '../../voice/InterpretBar.jsx';
 
 const RING_SECONDS = 30;
 
@@ -31,7 +32,7 @@ function Control({ label, sub, icon, onClick, to, pressed, testid, danger }) {
 export default function DocCall() {
   const { cid } = useParams();
   const navigate = useNavigate();
-  const { data: c, error, refetch } = useResource(`/api/consults/${cid}`, { live: CONSULT_LIVE });
+  const { data: c, error, loading, refetch } = useResource(`/api/consults/${cid}`, { live: CONSULT_LIVE });
   const [now, setNow] = useState(Date.now());
   const [, force] = useState(0);
   const [ending, setEnding] = useState(false);
@@ -47,33 +48,52 @@ export default function DocCall() {
 
   const status = c?.status;
 
-  // Follow the server: answered → start audio + recording; missed/declined → DocNoAnswer; ended → DocAfter.
+  // Follow the server, only for the statuses named here (anything else keeps this screen):
+  // answered → start audio + recording; missed/declined → DocNoAnswer; ended → DocAfter; cancelled → the request.
+  // Never move on a half-loaded or refetching consult: the stale data keeps showing until the fresh read lands.
   useEffect(() => {
-    if (!c) return;
+    if (!c || loading || !status) return;
     if (status === 'in_call') startCall({ cid, patientId: c.patientId });
     else if (status === 'missed') { dropCall(cid); navigate(`/doctor/c/${cid}/no-answer`, { replace: true }); }
     else if (['ended', 'drafting', 'sent'].includes(status)) {
       if (getCall(cid)) finishCall(cid);
       navigate(`/doctor/c/${cid}/after`, { replace: true });
-    } else if (status && status !== 'ringing') { dropCall(cid); navigate(`/doctor/c/${cid}`, { replace: true }); }
-  }, [c, status, cid, navigate]);
+    } else if (['cancelled', 'intake', 'requested', 'suggested'].includes(status)) {
+      // The patient cancelled, or no call is going: the request screen is where the doctor can act.
+      dropCall(cid);
+      navigate(`/doctor/c/${cid}`, { replace: true });
+    }
+  }, [c, loading, status, cid, navigate]);
 
-  // Nobody answers in 30 seconds → no answer.
-  const ringAt = c?.call?.ringAt ? new Date(c.call.ringAt).getTime() : null;
+  // Ring timeout, timed on this phone from the moment this screen first saw "ringing" (never from the server's
+  // ringAt: a phone clock that runs fast or slow would end the ring at once or never). The server has its own
+  // 60 s safety net that arrives as a status change.
   const ringing = status === 'ringing';
-  const ringSecs = ringing && ringAt ? Math.floor((now - ringAt) / 1000) : 0;
+  const ringSeen = useRef(null);
+  if (ringing && ringSeen.current === null) ringSeen.current = now;
+  if (!ringing && status) ringSeen.current = null;
+  const ringSecs = ringing && ringSeen.current !== null ? Math.max(0, Math.floor((now - ringSeen.current) / 1000)) : 0;
   useEffect(() => {
     if (!ringing || missedSent.current || ringSecs < RING_SECONDS) return;
     missedSent.current = true;
     api.post(`/api/doctor/consults/${cid}/no-answer`).then(refetch).catch(() => refetch());
   }, [ringing, ringSecs, cid, refetch]);
 
+  // In-call timer: when this screen saw the answer happen, count from that local moment; when it opened mid-call
+  // (reload), use the server's start time, never below zero.
+  const callSeen = useRef(null);
+  const sawRinging = useRef(false);
+  if (ringing) sawRinging.current = true;
+  if (status === 'in_call' && callSeen.current === null) {
+    const serverStart = c?.call?.startedAt ? new Date(c.call.startedAt).getTime() : null;
+    callSeen.current = sawRinging.current || !serverStart ? now : Math.min(now, serverStart);
+  }
+
   if (!c) return <Gate c={c} error={error} refetch={refetch} back={`/doctor/c/${cid}`} bg={C.tint} />;
 
   const p = c.patient;
   const call = getCall(cid);
-  const started = c.call?.startedAt ? new Date(c.call.startedAt).getTime() : null;
-  const secs = status === 'in_call' && started ? Math.max(0, Math.floor((now - started) / 1000)) : 0;
+  const secs = status === 'in_call' && callSeen.current !== null ? Math.max(0, Math.floor((now - callSeen.current) / 1000)) : 0;
   const conn = call?.conn;
 
   const end = async () => {
@@ -86,6 +106,7 @@ export default function DocCall() {
         navigate(`/doctor/c/${cid}/no-answer`, { replace: true });
         return;
       }
+      endInterpreter(cid);
       finishCall(cid);
       navigate(`/doctor/c/${cid}/after`, { replace: true });
     } catch (e) {
@@ -113,6 +134,7 @@ export default function DocCall() {
         </span>
       </div>
 
+      {!ringing ? <InterpretBar c={c} role="doctor" setCallVolume={(v) => getCall(cid)?.rtc?.setVolume?.(v)} /> : null}
       {ringing ? (
         <div data-testid="doccall-ringing" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderRadius: 28, background: C.white, border: `1px solid ${C.border}` }}>
           <Icon name="phone" size={20} color={C.green} />

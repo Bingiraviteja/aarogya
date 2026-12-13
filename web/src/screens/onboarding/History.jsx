@@ -4,6 +4,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Screen, Spacer, BackButton, Icon, DoctorPhoto, Loading, ErrorBox, PrimaryButton, C, T, isToday } from '../../ui/index.js';
 import { useResource } from '../../api.js';
+import { startFreshIntake } from '../consult-request/intakeStore.js';
 
 const KIND_ICON = { visit: 'building', order: 'cart', call: 'phone' };
 
@@ -91,7 +92,7 @@ export default function History() {
       {doctors.length ? doctors.map((e, i) => <DoctorCard key={e.doctor?.id || i} entry={e} index={i} />) : (
         <div data-testid="history-empty" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 15, lineHeight: 1.5, color: C.muted }}>No consultations yet. Tell Aarogya what is bothering you and it will find you a doctor.</div>
-          <PrimaryButton to="/talk" icon="mic" size="md" testid="history-talk">Talk to Aarogya</PrimaryButton>
+          <PrimaryButton to="/talk" onClick={startFreshIntake} icon="mic" size="md" testid="history-talk">Talk to Aarogya</PrimaryButton>
         </div>
       )}
       <Spacer />

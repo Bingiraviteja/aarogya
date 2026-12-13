@@ -1,6 +1,6 @@
 // Shared bits for the hospital-visit screens (owner: hospital builder).
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useResource } from '../../api.js';
 import { C, Screen, Loading, ErrorBox, TopBar } from '../../ui/index.js';
 
@@ -17,11 +17,21 @@ export function useVisit(cid) {
  */
 export function useAdvance(consult, moves) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const status = consult?.status;
-  const target = status ? moves[status] : null;
+  let target = status ? moves[status] : null;
+  // The doctor can open the room before the patient answered "May I record the visit?": ask first, never skip it.
+  if (target && status === 'in_room' && !consentAnswered(consult)) target = `/v/${consult.id}/turn`;
+  if (target === pathname) target = null;
   useEffect(() => {
+    // replace: the visit is one history entry, so Back leaves it instead of landing on a step that bounces forward.
     if (target) navigate(target, { replace: true });
   }, [target, navigate]);
+}
+
+/** True once the patient answered the recording question for this visit (Turn, or the InVisit toggle). */
+export function consentAnswered(c) {
+  return !!c?.consent && c.consent.record !== null && c.consent.record !== undefined && !!c.consent.at;
 }
 
 /** Loading / error frame with the screen's own background so nothing flashes. */

@@ -8,6 +8,7 @@ import { buildPrescriptionPdf } from './pdf.js';
 import { saveFile } from './files.js';
 import { formatTime, slotLabel, medName } from '../web/src/ui/format.js';
 import { MEDICINE_PRICES, DELIVERY_FEE, earliestSlot } from './seed.js';
+import { afterSent, noteVisit } from './voice-clinic.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -133,6 +134,7 @@ export function applyDraft(c, draft) {
   c.call = { ...(c.call || {}), transcript: draft.transcript || c.call?.transcript || [] };
   c.summary = { text: draft.summary, patientText: draft.summaryPatient || draft.summary, approved: false, editedAt: null, source: draft.source };
   c.rx = { items: draft.rx?.items || [], advice: draft.rx?.advice || '', noMedicines: false, signedAt: null, pdfUrl: null, source: draft.source };
+  if (draft.voice) c.voice = draft.voice; // the voice backend's record behind this draft (signed in memory on send)
   touch(c);
   emitConsult(c, 'consult.updated', { drafted: true });
   return c;
@@ -175,6 +177,8 @@ export async function sendConsult(c, { followUp = null } = {}) {
     title: 'Your prescription is ready', body: `${doctor?.name || 'The doctor'} sent your summary${c.rx.noMedicines ? '' : ' and prescription'}.`,
     url: `/c/${c.id}`, tag: `rx-${c.id}`, kind: 'rx',
   });
+  // Memory learns the signed prescription (with the doctor's edits); reminders start from it. Not waited for.
+  afterSent(c).catch(() => {});
   return c;
 }
 
@@ -195,6 +199,7 @@ export function confirmVisit(c) {
   const h = getHospital(c.hospitalId);
   emitConsult(c, 'visit.confirmed', { checkinCode: c.checkinCode });
   emit([c.doctorId], { type: 'doctor.queue', consultId: c.id, data: { status: c.status } });
+  noteVisit(c).catch(() => {}); // memory knows the visit is coming
   sendPush(c.patientId, {
     title: 'Your visit is booked', body: `${h?.name || 'Hospital'} · ${slotLabel(c.slot)}`, url: `/v/${c.id}`, tag: `visit-${c.id}`, kind: 'visit',
   });

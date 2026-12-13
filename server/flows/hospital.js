@@ -8,7 +8,7 @@
 // Also runs a small ticker that sends the "visit in one hour" push (VisitBooked: "Reminder set for 5:30 PM").
 import { db, save, getConsult, getHospital, nowIso, emitConsult } from '../store.js';
 import { consultView, HttpError } from '../domain.js';
-import { saveFile } from '../files.js';
+import { saveFile, deleteFile, fileNameFromUrl } from '../files.js';
 import { sendPush } from '../push.js';
 import { slotLabel } from '../../web/src/ui/format.js';
 
@@ -83,10 +83,17 @@ export default function hospitalFlow(r, ctx) {
     const c = mine(req);
     if (!req.file) throw new HttpError(400, 'attach the recording');
     const f = saveFile({ buffer: req.file.buffer, mime: req.file.mimetype, consultId: c.id, kind: 'recording' });
+    // The phone sends the recording so far every 30 seconds (and as the page closes), so a reload loses little.
+    // Each upload replaces the last one of the same segment; a reload starts a new segment, and the older one is kept.
+    const prev = c.patientRecordingUrl;
+    const seg = String(req.body.segment || '1');
+    const old = (c.patientRecordingSegments || []).find((x) => x.segment === seg);
+    if (old && old.url !== f.url) { const n = fileNameFromUrl(old.url); if (n) deleteFile(n); }
+    c.patientRecordingSegments = [...(c.patientRecordingSegments || []).filter((x) => x.segment !== seg), { segment: seg, url: f.url, at: nowIso() }];
     c.patientRecordingUrl = f.url;
     c.call = { ...(c.call || {}) };
-    if (!c.call.recordingUrl) c.call.recordingUrl = f.url;
-    if (req.body.durationSec && !c.call.durationSec) c.call.durationSec = Number(req.body.durationSec);
+    if (!c.call.recordingUrl || c.call.recordingUrl === prev) c.call.recordingUrl = f.url;
+    if (req.body.durationSec && (!c.call.durationSec || c.call.recordingUrl === f.url)) c.call.durationSec = Number(req.body.durationSec);
     save();
     emitConsult(c, 'consult.updated', { recording: true });
     res.json(consultView(c));

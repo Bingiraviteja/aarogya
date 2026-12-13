@@ -61,7 +61,11 @@ function MissedView({ c }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 12, background: C.tint }}>
         <Icon name="clock" size={22} color={C.green} />
         <div style={{ flexGrow: 1, fontSize: 15, lineHeight: 1.4 }}>
-          {missed && !c.autoRetried ? 'If you do nothing, the doctor tries once more in 5 minutes.' : missed ? 'The doctor already tried again. Ask for a call when you are free.' : 'The doctor will call you soon.'}
+          {/* Only the stand-in (no doctor on the line) calls again by itself; a real doctor calls back when free. */}
+          {!missed ? 'The doctor will call you soon.'
+            : c.autoRetried ? 'The doctor already tried again. Ask for a call when you are free.'
+              : c.standIn ? 'If you do nothing, the doctor tries once more in 5 minutes.'
+                : 'The doctor will call you again when free. Or ask for a call now.'}
         </div>
       </div>
       <Spacer />

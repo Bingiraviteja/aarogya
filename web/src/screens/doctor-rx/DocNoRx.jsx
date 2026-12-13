@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { C, Screen, Spacer, PrimaryButton, SecondaryButton, ErrorBox, Spinner, formatTime } from '../../ui/index.js';
 import { api, useResource } from '../../api.js';
-import { CONSULT_LIVE, FollowToggle, Gate, Header, SentBar, afterPath, firstName, isVisit, labelStyle, noteStyle, textareaStyle, who } from './common.jsx';
+import { CONSULT_LIVE, FollowToggle, Gate, Header, SentBar, SentLine, afterPath, firstName, isVisit, labelStyle, noteStyle, textareaStyle, who } from './common.jsx';
 
 export default function DocNoRx() {
   const { cid } = useParams();
@@ -25,6 +25,7 @@ export default function DocNoRx() {
   const sub = `${who(c.patient)}${ended ? ` · ${isVisit(c) ? 'visit' : 'call'} ended ${formatTime(ended)}` : ''}`;
 
   const send = async () => {
+    if (sent) return;
     setBusy(true);
     setErr(null);
     try {
@@ -66,6 +67,7 @@ export default function DocNoRx() {
           </>
         ) : (
           <>
+            <SentLine />
             <SentBar name={name} />
             <SecondaryButton to="/doctor/requests" testid="docnorx-next">Next patient</SecondaryButton>
           </>

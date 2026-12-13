@@ -566,3 +566,111 @@ test.describe('RoomPdf', () => {
     await expect(page.getByTestId('pdf-send')).toBeEnabled();
   });
 });
+
+test.describe('navigation fixes', () => {
+  test('a phone clock 45 s ahead still rings normally; the call timer starts at zero', async ({ page, request }) => {
+    const { cid, pt, dt } = await liveCall(request);
+    await apiCall(request, 'POST', `/api/doctor/consults/${cid}/call`, { token: dt });
+    await signIn(page, request, { role: 'doctor', phone: '9000000100' });
+    await page.clock.install({ time: new Date(Date.now() + 45_000) });
+    await page.goto(`/doctor/c/${cid}/call`);
+    await expect(page.getByTestId('doccall-time')).toHaveText('Ringing…');
+    await page.waitForTimeout(3000);
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/call$`));
+    await expect(page.getByTestId('doccall-time')).toHaveText('Ringing…');
+    expect((await getConsult(request, cid, dt)).status).toBe('ringing');
+    await apiCall(request, 'POST', `/api/consults/${cid}/answer`, { token: pt });
+    await expect(page.getByTestId('doccall-notes')).toBeVisible();
+    await expect(page.getByTestId('doccall-time')).toHaveText(/^00:0[0-9]$/);
+    // and the ring still times out 30 s after this phone first saw it
+    await page.getByTestId('doccall-end').click();
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/after$`));
+  });
+
+  test('a phone clock 45 s ahead: the ring times out 30 s after this screen saw it, not at once', async ({ page, request }) => {
+    const { cid, dt } = await liveCall(request);
+    await apiCall(request, 'POST', `/api/doctor/consults/${cid}/call`, { token: dt });
+    await signIn(page, request, { role: 'doctor', phone: '9000000100' });
+    await page.clock.install({ time: new Date(Date.now() + 45_000) });
+    await page.goto(`/doctor/c/${cid}/call`);
+    await expect(page.getByTestId('doccall-time')).toHaveText('Ringing…');
+    await page.clock.fastForward(20_000);
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/call$`));
+    await page.clock.fastForward(11_000);
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/no-answer$`));
+  });
+
+  test('after Send: no edit, add or voice controls; the edit routes open the PDF', async ({ page, request }) => {
+    const f = await fixtures(request);
+    const cid = f.consults.call.drafting;
+    await apiCall(request, 'POST', `/api/doctor/consults/${cid}/send`, { token: f.tokens.suresh, data: {} });
+    await signIn(page, request, { role: 'doctor', phone: '9000000100' });
+
+    await page.goto(`/doctor/c/${cid}/rx`);
+    await expect(page.getByTestId('docrx-item-0')).toBeVisible();
+    await expect(page.getByTestId('sent-line')).toHaveText('Already sent to the patient');
+    await expect(page.getByTestId('docrx-item-0-edit')).toHaveCount(0);
+    await expect(page.getByTestId('docrx-add')).toHaveCount(0);
+    await expect(page.getByTestId('docrx-again')).toHaveCount(0);
+
+    await page.goto(`/doctor/c/${cid}/type`);
+    await expect(page.getByTestId('doctype-item-0')).toBeVisible();
+    await expect(page.getByTestId('sent-line')).toBeVisible();
+    await expect(page.getByTestId('doctype-item-0-edit')).toHaveCount(0);
+    await expect(page.getByTestId('doctype-add')).toHaveCount(0);
+    await expect(page.getByTestId('doctype-speak')).toHaveCount(0);
+    await expect(page.getByTestId('doctype-advice')).toHaveAttribute('readonly', '');
+
+    await page.goto(`/doctor/c/${cid}/after`);
+    await expect(page.getByTestId('sent-line')).toBeVisible();
+    await expect(page.getByTestId('docafter-speak')).toHaveCount(0);
+    await expect(page.getByTestId('docafter-edit')).toHaveCount(0);
+
+    for (const path of ['rx/0', 'rx/new', 'summary']) {
+      await page.goto(`/doctor/c/${cid}/${path}`);
+      await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/pdf$`));
+      await expect(page.getByTestId('sent-status')).toBeVisible();
+    }
+    // the redirect replaced the form: Back does not land on it again
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/summary$/);
+  });
+
+  test('save in DocRxEdit, then Back, does not re-open the form (no duplicate medicine)', async ({ page, request }) => {
+    const f = await fixtures(request);
+    const cid = f.consults.call.drafting;
+    const before = (await getConsult(request, cid, f.tokens.suresh)).rx.items.length;
+    await signIn(page, request, { role: 'doctor', phone: '9000000100' });
+
+    // From the list: Add → Save → back on the list; Back leaves the list, never to the form.
+    await page.goto(`/doctor/c/${cid}/after`);
+    await page.goto(`/doctor/c/${cid}/rx`);
+    await page.getByTestId('docrx-add').click();
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/rx/new`));
+    await page.getByTestId('docrxedit-name').fill('Pantoprazole 40 mg');
+    await page.getByTestId('docrxedit-save').click();
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/rx$`));
+    await expect(page.getByTestId(`docrx-item-${before}`)).toContainText('Pantoprazole');
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/after$`));
+
+    // Opened directly (no list behind it): Save replaces the form.
+    await page.goto(`/doctor/c/${cid}/rx/0?back=${encodeURIComponent(`/doctor/c/${cid}/rx`)}`);
+    await page.getByTestId('docrxedit-days-2').click();
+    await page.getByTestId('docrxedit-save').click();
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/rx$`));
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/rx\/0/);
+
+    // Cancel (Back on the form) does not leave the form in history either.
+    await page.goto(`/doctor/c/${cid}/type`);
+    await page.getByTestId('doctype-item-0-edit').click();
+    await page.getByRole('link', { name: 'Back' }).click();
+    await expect(page).toHaveURL(new RegExp(`/doctor/c/${cid}/type$`));
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/rx\/0/);
+
+    expect((await getConsult(request, cid, f.tokens.suresh)).rx.items.length).toBe(before + 1);
+  });
+});
