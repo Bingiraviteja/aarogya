@@ -61,7 +61,7 @@ function appTools(session, state) {
       session.emit('booking', { mode: 'next', department: dep });
       return {
         status: 'ok',
-        message: 'Say only these few words, nothing else, no goodbye: "Opening the best doctors for you now." The screen opens by itself; do not call any other tool.',
+        message: `In their language, the way you have been speaking, say one short warm sentence: you are opening the best ${dep} doctors near them now, and on the next screen they can choose a call or a visit in person. Nothing more, no goodbye, no other tool. The screen opens by itself as you finish.`,
       };
     }
     const out = original(name, args);
@@ -326,7 +326,7 @@ export function attachVoice(server, { resolveToken, store }) {
       }
     });
     // Fallback: it called find_slots but the turn never closed cleanly.
-    s.on('booking', () => setTimeout(() => { if (!state.closingForNext && !s.closing) { state.closingForNext = true; s.close('next_screen'); } }, 3000));
+    s.on('booking', () => setTimeout(() => { if (!state.closingForNext && !s.closing) { state.closingForNext = true; s.close('next_screen'); } }, 7000));
     s.on('ended', () => {
       setFiling(vid, s.record); // the next conversation waits for this one to be remembered
       if (!gone) finish();

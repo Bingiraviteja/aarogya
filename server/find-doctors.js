@@ -187,9 +187,13 @@ export function book({ searchId, placeId, doctorName }, { department, mode = 'ho
  * clinic whose doctor is named (waits up to 10 s for the clinics' pages when none is named yet). The patient then
  * chooses a call back from this doctor or a visit in person. Returns { doctorId } or null when the search is off.
  */
-export async function suggest({ department, departmentId, lat, lng, area }) {
+export async function suggest({ department, departmentId, lat, lng, area, not = [] }) {
   const found = await search({ department, departmentId, lat, lng, area });
   if (!found.available || !found.clinics?.length) return null;
+  // "Find another doctor": skip the clinic of the doctor they were shown.
+  const skip = new Set(not.map((id) => db.doctors.find((d) => d.id === id)?.hospitalId).filter(Boolean));
+  found.clinics = found.clinics.filter((k) => !skip.has(`h_g_${slug(k.placeId)}`));
+  if (!found.clinics.length) return null;
   const named = () => found.clinics.find((k) => k.doctors?.length);
   if (!named()) await Promise.race([searches.get(found.searchId)?.details, new Promise((r) => setTimeout(r, 10000))]);
   const c = named() || found.clinics[0];

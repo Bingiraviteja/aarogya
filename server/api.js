@@ -496,22 +496,41 @@ export function buildApi() {
 
   r.get('/consults/:id', auth(['patient', 'doctor']), (req, res) => res.json(consultView(loadConsult(req))));
 
-  // Right after the talk: the best rated doctor of the department Aarogya named, near the patient, becomes this
-  // consultation's doctor (server/find-doctors.js). Handoff shows them; the patient picks a call back or a visit.
+  // Right after the talk, the doctor this consultation goes to (Handoff shows them; the patient picks a call back or a
+  // visit). In order: a doctor they named in the talk whom they have seen before; else the doctor who last saw
+  // them for this kind of problem; else the best rated doctor of that kind near them (server/find-doctors.js).
+  // { another: true } (Handoff "Find another doctor") skips their past doctors and searches.
+  const bare = (s) => String(s || '').toLowerCase().replace(/^dr\.?\s*/, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  function previousDoctorFor(c) {
+    const past = db.consults.filter((x) => x.patientId === c.patientId && x.id !== c.id && x.status === 'sent' && x.doctorId && !x.fixture)
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const seen = [...new Set(past.map((x) => x.doctorId))].map(getDoctor).filter(Boolean);
+    const said = (c.intake?.transcript || []).filter((t) => t.who === 'patient').map((t) => ` ${bare(t.text)} `).join(' ');
+    const named = seen.find((d) => bare(d.name).split(' ').filter((w) => w.length > 2).some((w) => said.includes(` ${w} `)));
+    if (named) return { doctorId: named.id, why: 'named' };
+    const dep = String(c.intake?.department || '').toLowerCase();
+    const same = dep && past.find((x) => String(getDoctor(x.doctorId)?.specialty || x.intake?.department || '').toLowerCase() === dep);
+    return same ? { doctorId: same.doctorId, why: 'seen before' } : null;
+  }
   r.post('/consults/:id/suggest', auth('patient'), wrap(async (req, res) => {
     const c = loadConsult(req);
-    if (c.suggested || c.status !== 'intake' || !findDoctors.findDoctorsOn()) return res.json(consultView(c));
+    const another = req.body?.another === true;
+    if ((c.suggested && !another) || c.status !== 'intake') return res.json(consultView(c));
+    const setDoctor = (doctorId, suggested) => {
+      const prev = c.doctorId;
+      c.doctorId = doctorId;
+      c.suggested = { at: nowIso(), ...suggested };
+      save();
+      if (prev && prev !== c.doctorId) emit([prev], { type: 'doctor.queue', consultId: c.id, data: { status: 'moved' } });
+      emitConsult(c, 'consult.updated');
+    };
+    const before = another ? null : previousDoctorFor(c);
+    if (before) { setDoctor(before.doctorId, { previous: before.why }); return res.json(consultView(c)); }
+    if (!findDoctors.findDoctorsOn()) { if (another) setDoctor(c.doctorId, { another: true }); return res.json(consultView(c)); }
     try {
       const out = await findDoctors.suggest({ department: c.intake?.department || 'General Medicine', departmentId: c.intake?.departmentId,
-        lat: Number(req.body?.lat), lng: Number(req.body?.lng), area: String(req.body?.area || '') });
-      if (out) {
-        const prev = c.doctorId;
-        c.doctorId = out.doctorId;
-        c.suggested = { at: nowIso(), searchId: out.searchId };
-        save();
-        if (prev && prev !== c.doctorId) emit([prev], { type: 'doctor.queue', consultId: c.id, data: { status: 'moved' } });
-        emitConsult(c, 'consult.updated');
-      }
+        lat: Number(req.body?.lat), lng: Number(req.body?.lng), area: String(req.body?.area || ''), not: another ? [c.doctorId] : [] });
+      if (out) setDoctor(out.doctorId, { searchId: out.searchId });
     } catch (e) { console.error('[find-doctors] suggest failed:', e.message); }
     res.json(consultView(c));
   }));
@@ -787,7 +806,10 @@ export function buildApi() {
     c.type = 'visit';
     c.hospitalId = h.id;
     // The doctor the patient picked; else the kind of doctor Aarogya suggested, at this hospital.
-    c.doctorId = picked ? picked.doctorId : doctorFor(c.intake?.department, { hospitalId: h.id }) || h.doctorId;
+    // The doctor the patient picked (a search, or the doctor shown on Handoff at their own clinic); else the kind of
+    // doctor Aarogya suggested, at this hospital.
+    const shown = req.body.doctorId ? getDoctor(String(req.body.doctorId)) : null;
+    c.doctorId = picked ? picked.doctorId : shown && shown.hospitalId === h.id ? shown.id : doctorFor(c.intake?.department, { hospitalId: h.id }) || h.doctorId;
     c.room = h.room;
     c.fee = h.fee;
     c.slot = req.body.slot || earliestSlot(h).toISOString();

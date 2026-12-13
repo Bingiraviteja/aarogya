@@ -1,7 +1,7 @@
 // Handoff (/c/:cid/doctor): the doctor the nurse picked, after the intake. Wireframe: wireframes/Handoff.dc.html
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Screen, TopBar, NurseSays, PrimaryButton, Icon, Avatar, C, SHADOW } from '../../ui/index.js';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Screen, TopBar, NurseSays, PrimaryButton, TextButton, Icon, Avatar, C, SHADOW } from '../../ui/index.js';
 import { api, auth } from '../../api.js';
 import { consultLink } from '../../links.js';
 import { useConsult, Pending, summaryLine, andList } from './shared.jsx';
@@ -56,6 +56,21 @@ export default function Handoff() {
     setFinding(true);
     whereAmI().then((pos) => api.post(`/api/consults/${cid}/suggest`, pos)).then(() => res.refetch()).catch(() => {}).finally(() => setFinding(false));
   }, [c0, cid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const navigate = useNavigate();
+  const [visitErr, setVisitErr] = useState(null);
+  // "Find another doctor": not the one shown (nor the one they saw before), the best rated other one near them.
+  const another = () => {
+    setFinding(true);
+    whereAmI().then((pos) => api.post(`/api/consults/${cid}/suggest`, { ...pos, another: true })).then(() => res.refetch()).catch(() => {}).finally(() => setFinding(false));
+  };
+  // In person with the doctor shown, at their own clinic: booked straight away, no list in between.
+  const visitThem = async (d) => {
+    setVisitErr(null);
+    try {
+      const v = await api.post('/api/visits', { consultId: cid, hospitalId: d.hospitalId, doctorId: d.id });
+      navigate(`/v/${v.id}/pending`, { replace: true });
+    } catch (e) { setVisitErr(e.message); }
+  };
   // Back goes Home: going back into Talk would start a second talk and a second consultation.
   if (!res.data || finding) return <Pending res={res} title="Your doctor" back="/" />;
   const c = res.data;
@@ -85,6 +100,7 @@ export default function Handoff() {
             </div>
             <div style={{ fontSize: 15, fontWeight: 600, color: C.dark }}>{d.specialty}</div>
             <div style={{ fontSize: 14, color: C.muted }}>{d.quals}</div>
+            {c.suggested?.previous ? <div data-testid="handoff-previous" style={{ fontSize: 14, fontWeight: 600, color: C.green }}>You have seen this doctor before</div> : null}
             {d.clinic ? <div style={{ fontSize: 14, color: C.muted }} data-testid="handoff-clinic">{d.clinic}{Number.isFinite(d.distanceKm) ? ` · ${d.distanceKm < 1 ? `${Math.max(100, Math.round(d.distanceKm * 10) * 100)} m` : `${d.distanceKm.toFixed(1)} km`} away` : ''}</div> : null}
             {d.rating ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
@@ -118,15 +134,29 @@ export default function Handoff() {
         <span style={{ fontSize: 15, fontWeight: 600, color: C.dark, textDecoration: 'underline' }}>View</span>
       </Link>
       <div style={{ flexGrow: 1 }} />
-      <Link to={`/visit/location?cid=${cid}`} data-testid="handoff-visit"
-        style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, boxSizing: 'border-box', padding: '10px 16px', borderRadius: 12, background: C.tint, color: C.text, textDecoration: 'none' }}>
-        <Icon name="building" size={26} color={C.green} />
-        <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 14, color: C.muted }}>Want to meet a doctor in person?</span>
-          <span style={{ fontSize: 16, fontWeight: 600, color: C.dark }}>Visit a hospital</span>
-        </span>
-        <Icon name="chevron" size={20} color={C.dark} />
-      </Link>
+      {visitErr ? <div role="alert" style={{ fontSize: 14, color: C.dangerText, textAlign: 'center' }}>{visitErr}</div> : null}
+      {d.hospitalId ? (
+        <button type="button" onClick={() => visitThem(d)} data-testid="handoff-visit"
+          style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, width: '100%', boxSizing: 'border-box', padding: '10px 16px', borderRadius: 12, border: 0, background: C.tint, color: C.text, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
+          <Icon name="building" size={26} color={C.green} />
+          <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ fontSize: 14, color: C.muted }}>Want to meet {d.name} in person?</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: C.dark }}>Visit {d.clinic || 'the hospital'}</span>
+          </span>
+          <Icon name="chevron" size={20} color={C.dark} />
+        </button>
+      ) : (
+        <Link to={`/visit/location?cid=${cid}`} data-testid="handoff-visit"
+          style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, boxSizing: 'border-box', padding: '10px 16px', borderRadius: 12, background: C.tint, color: C.text, textDecoration: 'none' }}>
+          <Icon name="building" size={26} color={C.green} />
+          <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ fontSize: 14, color: C.muted }}>Want to meet a doctor in person?</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: C.dark }}>Visit a hospital</span>
+          </span>
+          <Icon name="chevron" size={20} color={C.dark} />
+        </Link>
+      )}
+      {c.status === 'intake' ? <TextButton onClick={another} size={15} testid="handoff-another">Find another doctor</TextButton> : null}
     </Screen>
   );
 }
