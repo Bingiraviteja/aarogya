@@ -3,7 +3,8 @@
 // voice on, else a scripted conversation. Live adds, beyond the wireframe: a "turn on sound" button when the phone
 // has kept the sound asleep, "Hold to talk" for a very loud room, a line saying what the microphone is doing, and
 // a way to finish with what was said if the connection drops.
-// When the intake is done: POST /api/consults {type:'call', intake} → Handoff (/c/:cid/doctor).
+// When the intake is done: POST /api/consults {type:'call', intake} → MySummary (/c/:cid/summary): department +
+// the choice of in person (real doctors near them) or online (Handoff).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Screen, BackButton, ChatLine, ListeningBars, Icon, ErrorBox, Spinner, C } from '../../ui/index.js';
@@ -64,7 +65,8 @@ export default function Talk() {
       }
       const c = await createConsultFromIntake(rest);
       clearIntake('talk');
-      navigate(mode === 'visit' ? `/visit/location?cid=${c.id}` : `/c/${c.id}/doctor`, { replace: true });
+      // Next: what Aarogya understood and the department it suggests, then the choice of in person or online.
+      navigate(`/c/${c.id}/summary${mode === 'visit' ? '?next=visit' : ''}`, { replace: true });
     } catch (e) {
       setError(e);
       setBusy(false);

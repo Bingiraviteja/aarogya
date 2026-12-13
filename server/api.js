@@ -27,6 +27,7 @@ import { isToday, slotLabel, formatTime, minutesSince, nextSlot, tomorrowAt, for
 import { ONLINE_FEE, earliestSlot } from './seed.js';
 import { ensureVoiceUser } from './voice.js';
 import { doctorFor } from './doctors.js';
+import * as findDoctors from './find-doctors.js';
 import { draftFor, prewarm } from './voice-clinic.js';
 import { interpretedDraft } from './voice-interpret.js';
 import { readReport } from './flows/voice.js';
@@ -299,13 +300,13 @@ export function buildApi() {
   });
 
   // The doctor app's first screen in the demo: every doctor, with how many patients are waiting for each.
-  const WAITING = ['requested', 'suggested', 'missed', 'ringing', 'checked_in', 'turn', 'in_room', 'ended', 'drafting'];
+  const WAITING = ['requested', 'suggested', 'missed', 'ringing', 'pending', 'booked', 'checked_in', 'turn', 'in_room', 'ended', 'drafting'];
   r.get('/doctors', (req, res) => {
     if (!config.openDoctors) throw new HttpError(404, 'not found');
     res.json({ doctors: db.doctors.filter((d) => d.name).map((d) => {
       const mine = db.consults.filter((c) => c.doctorId === d.id && !c.fixture && WAITING.includes(c.status));
       const h = d.hospitalId ? getHospital(d.hospitalId) : null;
-      return { id: d.id, name: d.name, specialty: d.specialty, mode: d.mode, hospital: h?.name || null, room: d.room || h?.room || null, languages: d.languages || [],
+      return { id: d.id, name: d.name, briefLanguage: d.briefLanguage || '', specialty: d.specialty, mode: d.mode, hospital: h?.name || null, room: d.room || h?.room || null, languages: d.languages || [],
         waiting: mine.length, patients: mine.slice(0, 3).map((c) => getPatient(c.patientId)?.name || 'Patient') };
     }) });
   });
@@ -315,7 +316,11 @@ export function buildApi() {
     const d = getDoctor(String(req.body.doctorId || ''));
     if (!d) throw new HttpError(400, 'pick a doctor');
     d.online = true; // joined = there
+    // The language this doctor picked on the join screen: their briefs (read and heard) and their side of the interpreter.
+    const lang = String(req.body.language || '').replace(/[^A-Za-z ]/g, '').slice(0, 30);
+    if (lang) d.briefLanguage = lang;
     save();
+    for (const c of db.consults) if (c.doctorId === d.id && ['requested', 'suggested', 'missed', 'pending', 'booked', 'checked_in', 'turn'].includes(c.status)) prewarm(c);
     const token = createSession('doctor', d.id);
     emit([d.id], { type: 'doctor.queue', data: { online: true } });
     res.json({ token, user: publicDoctor(d), role: 'doctor' });
@@ -707,14 +712,42 @@ export function buildApi() {
   r.post('/doctor/consults/:id/end', auth(['patient', 'doctor']), endH);
 
   // ---- visits
+  // Real doctors near the patient for the department Aarogya suggested (server/find-doctors.js). The screen shows
+  // the clinics at once and fills in who practises there from /details. { available:false } = use /api/hospitals.
+  const searchedBy = new Map(); // patient id -> times of recent searches (each new one is a paid map search)
+  r.get('/visits/doctors', auth('patient'), wrap(async (req, res) => {
+    if (!findDoctors.findDoctorsOn()) return res.json({ available: false });
+    const c = req.query.cid ? getConsult(String(req.query.cid)) : null;
+    if (c && c.patientId !== req.userId) throw new HttpError(403, 'not your consultation');
+    const mine = (searchedBy.get(req.userId) || []).filter((t) => Date.now() - t < 3600e3);
+    if (mine.length >= 30) throw new HttpError(429, 'Too many searches. Try again in a while.');
+    searchedBy.set(req.userId, [...mine, Date.now()]);
+    const department = c?.intake?.department || 'General Medicine';
+    try {
+      const out = await findDoctors.search({ department, departmentId: c?.intake?.departmentId, lat: Number(req.query.lat), lng: Number(req.query.lng), area: String(req.query.area || '') });
+      res.json({ ...out, department, departmentReason: c?.intake?.departmentReason || '' });
+    } catch (e) {
+      console.error('[find-doctors] search failed:', e.message);
+      res.json({ available: false, error: 'search failed' });
+    }
+  }));
+  r.get('/visits/doctors/:searchId', auth('patient'), wrap(async (req, res) => {
+    const out = await findDoctors.details(req.params.searchId);
+    if (!out) throw new HttpError(410, 'This search has expired. Search again.');
+    res.json(out);
+  }));
+
   r.post('/visits', auth('patient'), (req, res) => {
-    const h = getHospital(req.body.hospitalId);
-    if (!h) throw new HttpError(400, 'pick a hospital');
     let c = req.body.consultId ? getConsult(req.body.consultId) : null;
     if (c && c.patientId !== req.userId) throw new HttpError(403, 'not your consultation');
+    // A doctor picked from the real search: their clinic and they become a hospital and a doctor in the store.
+    const picked = req.body.pick ? findDoctors.book(req.body.pick, { department: c?.intake?.department }) : null;
+    if (req.body.pick && !picked) throw new HttpError(410, 'This search has expired. Search again.');
+    const h = getHospital(picked ? picked.hospitalId : req.body.hospitalId);
+    if (!h) throw new HttpError(400, 'pick a hospital');
     // An open visit request (back button, "pick another hospital") is re-pointed, never booked a second time.
     const openVisit = c && c.type === 'visit' && ['pending', 'booked'].includes(c.status);
-    if (openVisit && c.hospitalId === h.id) return res.status(200).json(consultView(c));
+    if (openVisit && c.hospitalId === h.id && (!picked || c.doctorId === picked.doctorId)) return res.status(200).json(consultView(c));
     if (openVisit) { sim.cancel(`visit:${c.id}`); c.checkinCode = null; c.bookedAt = null; c.arrivedAt = null; }
     const reusable = c && (openVisit || (['intake', 'requested', 'suggested', 'missed', 'cancelled'].includes(c.status) && !c.call?.startedAt));
     if (c && !reusable) c = followUpConsult(c, 'visit');
@@ -731,7 +764,8 @@ export function buildApi() {
     const prevDoctor = c.doctorId;
     c.type = 'visit';
     c.hospitalId = h.id;
-    c.doctorId = doctorFor(c.intake?.department, { hospitalId: h.id }) || h.doctorId; // the kind of doctor Aarogya suggested, at this hospital
+    // The doctor the patient picked; else the kind of doctor Aarogya suggested, at this hospital.
+    c.doctorId = picked ? picked.doctorId : doctorFor(c.intake?.department, { hospitalId: h.id }) || h.doctorId;
     c.room = h.room;
     c.fee = h.fee;
     c.slot = req.body.slot || earliestSlot(h).toISOString();

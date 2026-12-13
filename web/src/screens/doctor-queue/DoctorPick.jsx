@@ -6,6 +6,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { api, auth, useResource } from '../../api.js';
 import { C, Screen, Logo, Icon, Loading, ErrorBox, T } from '../../ui/index.js';
 
+const LANGS = ['English', 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati', 'Punjabi', 'Urdu', 'Odia'];
+
 export default function DoctorPick() {
   const navigate = useNavigate();
   const loc = useLocation();
@@ -13,11 +15,15 @@ export default function DoctorPick() {
   const [busy, setBusy] = useState(null);
   const [err, setErr] = useState(null);
   const me = auth.user('doctor');
+  // The doctor's own language, picked here before joining: the brief is written and spoken in it, and it is the
+  // doctor's side when Aarogya interprets. Remembered on this phone.
+  const [language, setLanguage] = useState(() => { try { return localStorage.getItem('aarogya.doctorLanguage') || me?.briefLanguage || 'English'; } catch { return 'English'; } });
+  const pickLanguage = (l) => { setLanguage(l); try { localStorage.setItem('aarogya.doctorLanguage', l); } catch { /* private mode */ } };
 
   const join = async (d) => {
     setBusy(d.id); setErr(null);
     try {
-      const out = await api.post('/api/auth/doctor-join', { doctorId: d.id });
+      const out = await api.post('/api/auth/doctor-join', { doctorId: d.id, language });
       auth.set('doctor', out.token, out.user);
       const from = loc.state?.from;
       navigate(from && from.startsWith('/doctor') && !from.startsWith('/doctor/login') && me?.id === d.id ? from : '/doctor/requests', { replace: true });
@@ -35,6 +41,14 @@ export default function DoctorPick() {
         <h1 style={T.h1Big}>Join as a doctor</h1>
         <div style={T.body}>Pick the doctor the patient is waiting for.</div>
       </div>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 14, borderRadius: 14, background: C.tint, fontSize: 15, fontWeight: 600 }}>
+        My language
+        <select value={language} onChange={(e) => pickLanguage(e.target.value)} data-testid="doctor-pick-language"
+          style={{ minHeight: 48, padding: '0 12px', borderRadius: 12, border: `1px solid ${C.input}`, background: C.white, fontFamily: 'inherit', fontSize: 17, color: C.text }}>
+          {LANGS.map((l) => <option key={l} value={l}>{l}</option>)}
+        </select>
+        <span style={{ fontSize: 13, fontWeight: 400, color: C.muted, lineHeight: 1.4 }}>The patient's summary is written and read to you in this language. You can change it later.</span>
+      </label>
       {!data && !error ? <Loading /> : null}
       {error && !data ? <ErrorBox error={error} onRetry={refetch} /> : null}
       {err ? <ErrorBox error={err} /> : null}

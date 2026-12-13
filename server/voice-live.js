@@ -145,7 +145,7 @@ export function withRecord(intake, rec) {
     inTheirWords: c.main_concern_in_their_words || '',
     briefText: c.doctor_brief || intake.briefText,
     points: c.history_points || [], tried: c.already_tried || [], worry: c.their_worry || '', notCovered: c.not_covered || [],
-    department: c.department?.name || '', urgency: c.urgency || '', sensitive: !!c.sensitive,
+    department: c.department?.name || '', departmentId: c.department?.id || '', departmentReason: c.department?.reason || '', urgency: c.urgency || '', sensitive: !!c.sensitive,
   };
 }
 
@@ -212,6 +212,12 @@ export function attachVoice(server, { resolveToken, store }) {
       ]);
       const intake = withRecord(card, rec);
       if (state.mode) intake.noDoctor = false; // they asked for a doctor or a visit
+      // The department Aarogya worked out during the talk (its consult card), when the record is late or named none:
+      // the next screens and the doctor search follow it, and it is the one Aarogya said out loud.
+      const live = s.tools.state.department;
+      if (live?.name && !intake.department) Object.assign(intake, { department: live.name, departmentId: live.id || '', departmentReason: live.reason || '' });
+      if (live?.reason && !intake.departmentReason && live.name === intake.department) intake.departmentReason = live.reason;
+      if (live?.see_today) intake.seeToday = true;
       send({ type: 'intake', intake, mode: state.mode || 'call' });
       setTimeout(() => sock.close(), 300);
     };

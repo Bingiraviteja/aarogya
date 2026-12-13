@@ -84,9 +84,9 @@ export const NURSE_LINES = {
     hi: { latin: 'Paas mein medical store dhoondh rahi hoon.', native: 'पास में मेडिकल स्टोर ढूँढ रही हूँ.' },
   },
   'HLocation.ask': {
-    en: 'I will show hospitals near you. I need your location.',
-    te: { latin: 'Daggarlo hospitals chupisthanu. Mee location kavali.', native: 'దగ్గర్లో హాస్పిటల్స్ చూపిస్తాను. మీ లొకేషన్ కావాలి.' },
-    hi: { latin: 'Paas ke hospitals dikhati hoon. Aapki location chahiye.', native: 'पास के हॉस्पिटल्स दिखाती हूँ. आपकी लोकेशन चाहिए.' },
+    en: 'I will find doctors near you. I need your location.',
+    te: { latin: 'Daggarlo doctors ni vethukuthanu. Mee location kavali.', native: 'దగ్గర్లో డాక్టర్లను వెతుకుతాను. మీ లొకేషన్ కావాలి.' },
+    hi: { latin: 'Paas ke doctors dhoondhti hoon. Aapki location chahiye.', native: 'पास के डॉक्टर ढूँढती हूँ. आपकी लोकेशन चाहिए.' },
   },
   'Handoff.meet': {
     en: 'Okay {name}. Please talk to this doctor.',
