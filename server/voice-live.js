@@ -277,7 +277,9 @@ export function attachVoice(server, { resolveToken, store }) {
         Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 8000))]), // the card has its own brief; do not keep the patient waiting for the record
       ]).then(([card, rec]) => withLive(withRecord(card, rec)));
 
-      if (state.goNext || (live?.name && transcript.some((t) => t.who === 'patient' && t.text))) {
+      // Only when Aarogya handed off to the doctors. A talk the person ended themselves waits for the record, which
+      // tells a question (back to Home) from a problem that needs a doctor.
+      if (state.goNext) {
         // Aarogya said "opening the best doctors": the next screen opens now, with what is already known. The written
         // card (summary, short facts, the doctor's brief) lands on the consultation a few seconds later.
         const quick = withLive({ concern: state.reason || live?.name || 'Not said', since: 'Not said', fever: 'Not said', also: 'Nothing else', bpSugar: 'None',
