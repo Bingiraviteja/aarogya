@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Screen, Spacer, BackButton, Logo, FactsGrid, Card, PrimaryButton, SecondaryButton, Loading, ErrorBox, C, T, formatTime } from '../../ui/index.js';
 import { api, auth, useResource, fileUrl } from '../../api.js';
+import { useSay } from '../../voice/say.js';
 import { doctorConsultLink } from '../../links.js';
 import { RowLink, speaks, who, useNow, waitMin, waitedFrom, note } from './common.jsx';
 
@@ -14,75 +15,6 @@ function briefSeconds(text) {
 }
 
 const BRIEF_LANGS = ['English', 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati'];
-
-// The brief is spoken by Aarogya's own voice, in the language the doctor chose, a quarter faster than speech
-// (GET /api/doctor/consults/:id/brief-audio). It is made the first time it is asked for (about 15 seconds) and
-// kept. Without the voice backend, or if that fails, the phone's own reading voice reads the English text.
-function useBrief(c, kase) {
-  const [playing, setPlaying] = useState(false);
-  const [preparing, setPreparing] = useState(false);
-  const audio = useRef(null);
-  const stop = () => {
-    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-    if (audio.current) { audio.current.pause(); audio.current = null; }
-    setPlaying(false);
-    setPreparing(false);
-  };
-  useEffect(() => stop, []);
-  const speakText = () => {
-    const text = c?.intake?.briefText;
-    if (!text || !('speechSynthesis' in window)) { setPlaying(false); return; }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-IN';
-    const voices = window.speechSynthesis.getVoices?.() || [];
-    const v = voices.find((x) => x.lang === 'en-IN') || voices.find((x) => /^en/i.test(x.lang));
-    if (v) u.voice = v;
-    u.onend = () => setPlaying(false);
-    u.onerror = () => setPlaying(false);
-    window.speechSynthesis.cancel();
-    setPlaying(true);
-    window.speechSynthesis.speak(u);
-  };
-  const play = () => {
-    if (playing || preparing) return stop();
-    if (kase?.on && kase.case?.consultation && c?.id) {
-      const q = new URLSearchParams({ speed: '1.25', lang: kase.language || 'English', t: auth.token('doctor') || '' });
-      const a = new Audio(`/api/doctor/consults/${c.id}/brief-audio?${q}`);
-      audio.current = a;
-      setPreparing(true);
-      a.onplaying = () => { setPreparing(false); setPlaying(true); };
-      a.onended = () => setPlaying(false);
-      a.onerror = () => { if (audio.current !== a) return; audio.current = null; setPreparing(false); speakText(); };
-      a.play().catch(() => { if (audio.current === a) { audio.current = null; setPreparing(false); speakText(); } });
-      return undefined;
-    }
-    const url = c?.intake?.briefAudioUrl;
-    if (url) {
-      const a = new Audio(fileUrl(url));
-      audio.current = a;
-      a.onended = () => setPlaying(false);
-      a.onerror = () => setPlaying(false);
-      setPlaying(true);
-      a.play().catch(() => setPlaying(false));
-      return undefined;
-    }
-    const text = c?.intake?.briefText;
-    if (!text || !('speechSynthesis' in window)) return undefined;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-IN';
-    u.rate = 1;
-    const voices = window.speechSynthesis.getVoices?.() || [];
-    const v = voices.find((x) => x.lang === 'en-IN') || voices.find((x) => /^en/i.test(x.lang));
-    if (v) u.voice = v;
-    u.onend = () => setPlaying(false);
-    u.onerror = () => setPlaying(false);
-    window.speechSynthesis.cancel();
-    setPlaying(true);
-    window.speechSynthesis.speak(u);
-    return undefined;
-  };
-  return { playing, preparing, play };
-}
 
 function headline(c) {
   switch (c.status) {
@@ -117,7 +49,8 @@ export default function Doctor() {
   // What Aarogya's memory holds for this patient: the brief in this doctor's language, what was not asked, the record.
   const kaseRes = useResource(`/api/doctor/consults/${cid}/case`);
   const kase = kaseRes.data;
-  const brief = useBrief(c, kase);
+  const say = useSay(`/api/doctor/consults/${cid}/brief-audio?speed=1.25&lang=${encodeURIComponent(kase?.language || '')}`, { role: 'doctor', fallbackText: c?.intake?.briefText || '' });
+  const brief = { playing: say.playing, preparing: say.preparing, play: say.toggle, error: say.error };
   const k = kase?.on ? kase.case : null;
   const setLang = async (language) => {
     try { await api.put('/api/doctor/brief-language', { language }); kaseRes.refetch(); } catch { /* keeps the old one */ }
@@ -169,8 +102,8 @@ export default function Doctor() {
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 17, fontWeight: 600 }}>{brief.preparing ? 'Getting the brief ready…' : brief.playing ? 'Playing the brief' : 'Play the brief'}</span>
-          <span style={{ fontSize: 14, color: C.muted }}>{brief.preparing ? 'About 15 seconds the first time' : brief.playing ? 'Tap to stop'
-            : `Spoken summary${k?.consultation ? ` in ${kase.language}` : ''} · ${briefSeconds(c.intake?.briefText)} seconds`}</span>
+          <span style={{ fontSize: 14, color: C.muted }}>{brief.error ? brief.error : brief.preparing ? 'About 15 seconds the first time' : brief.playing ? 'Tap to stop'
+            : `${say.voiceOn ? 'Spoken by Aarogya' : 'Spoken summary'}${kase?.on ? ` in ${kase.language}` : ''} · ${briefSeconds(c.intake?.briefText)} seconds`}</span>
         </span>
       </button>
       {k ? (

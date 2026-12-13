@@ -36,7 +36,7 @@ export async function interpretedDraft(consult, waitMs = 45000) {
   return kept;
 }
 
-async function openRoom(c, dl) {
+async function openRoom(c, dl, pl) {
   const patient = getPatient(c.patientId);
   const doctor = getDoctor(c.doctorId);
   const voice = await mods();
@@ -45,7 +45,7 @@ async function openRoom(c, dl) {
   const cfg = {
     setup: c.type === 'visit' ? 'clinic' : 'online',
     doctorLanguage: dl || doctor?.briefLanguage || 'English',
-    patientLanguage: languageName(patient.language),
+    patientLanguage: pl || languageName(patient.language),
     engine: 'live',
   };
   // What Aarogya already knows about this patient and this visit: it helps it understand, never to add anything.
@@ -117,7 +117,7 @@ export function attachInterpreter(server, { resolveToken }) {
     let room = rooms.get(c.id);
     if (!room) {
       if (!starting.has(c.id)) {
-        const p = openRoom(c, q.get('dl') || '').then((r) => { rooms.set(c.id, r); return r; }).finally(() => starting.delete(c.id));
+        const p = openRoom(c, (q.get('dl') || '').replace(/[^A-Za-z ]/g, '').slice(0, 30), (q.get('pl') || '').replace(/[^A-Za-z ]/g, '').slice(0, 30)).then((r) => { rooms.set(c.id, r); return r; }).finally(() => starting.delete(c.id));
         starting.set(c.id, p);
       }
       room = await starting.get(c.id);

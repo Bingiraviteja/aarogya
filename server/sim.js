@@ -7,6 +7,8 @@ import {
   ring, noAnswer, applyDraft, sendConsult, confirmVisit, yourTurn, quoteFor, setOrderStatus,
 } from './domain.js';
 import { draftFromRecording } from './ai.js';
+import { draftFor } from './voice-clinic.js';
+import { readFile, fileNameFromUrl } from './files.js';
 import { sendPush } from './push.js';
 import { memoryReminders } from './voice.js';
 import { interpretedDraft } from './voice-interpret.js';
@@ -115,13 +117,18 @@ export async function afterConsultEnded(c) {
   if (!auto(c)) return;
   const patient = getPatient(c.patientId);
   // A visit Aarogya interpreted has its draft already, from what the doctor and the patient actually said.
-  const draft = (await interpretedDraft(c).catch(() => null)) || await draftFromRecording({ audio: null, consult: c, patient });
+  // Then: if the patient's phone recorded the room, Aarogya listens to that and writes only what was said.
+  // With nothing said or captured, the result says so and has no medicines (see ai.js nothingHeard).
+  const room = c.patientRecordingUrl ? readFile(fileNameFromUrl(c.patientRecordingUrl))?.buffer : null;
+  const heard = (await interpretedDraft(c).catch(() => null)) || (room ? await draftFor(c, { room }) : null);
+  const draft = heard && !heard.nothing ? heard : await draftFromRecording({ audio: null, consult: c, patient, heardNothing: !!heard?.nothing });
   const cur = getConsult(c.id);
   if (!cur || !['ended', 'in_room'].includes(cur.status)) return;
   applyDraft(cur, draft);
   later(`sign:${c.id}`, DELAYS.autoSign, async () => {
     const now = getConsult(c.id);
     if (!now || now.status !== 'drafting' || !auto(now)) return;
+    now.autoSigned = true; // no doctor looked at this
     await sendConsult(now);
   });
 }

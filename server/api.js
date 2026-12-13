@@ -151,17 +151,20 @@ function requestRow(c, now = new Date()) {
   const waitedFrom = c.type === 'visit' ? c.checkedInAt || c.createdAt : c.requestedAt || c.createdAt;
   const wait = minutesSince(waitedFrom, now);
   let kind;
-  if (c.type === 'visit') kind = c.status === 'checked_in' ? `At the hospital · checked in ${wait < 2 ? 'just now' : `${wait} min ago`}` : 'At the hospital';
+  const done = ['ended', 'drafting'].includes(c.status);
+  if (done) kind = `${c.type === 'visit' ? 'Visit' : 'Call'} over · check and send the prescription`;
+  else if (c.type === 'visit') kind = c.status === 'checked_in' ? `At the hospital · ${config.desk ? 'checked in' : 'reached'} ${wait < 2 ? 'just now' : `${wait} min ago`}` : 'At the hospital';
   else kind = c.status === 'suggested' ? `Callback · new time ${formatTime(c.suggestedTime)}` : c.status === 'missed' ? 'Callback · missed your call' : `Callback · waiting ${wait} min`;
   return {
     id: c.id, type: c.type, status: c.status, patient: publicPatient(p), name: p?.name, age: p?.age,
     concern: c.intake?.concern, since: c.intake?.since, line: `${c.intake?.concern || ''} for ${c.intake?.since || ''}`.trim(),
-    waitMin: wait, kind, to: c.type === 'visit' ? `/doctor/room/${c.id}` : `/doctor/c/${c.id}`,
+    waitMin: wait, kind, to: c.type === 'visit' ? `/doctor/room/${c.id}${c.status === 'ended' ? '/live' : c.status === 'drafting' ? '/pdf' : ''}` : done ? `/doctor/c/${c.id}/after` : `/doctor/c/${c.id}`,
   };
 }
 
 function doctorRequests(doctorId) {
-  const statuses = ['requested', 'suggested', 'missed', 'ringing', 'checked_in', 'turn', 'in_room'];
+  // Without the stand-in, a consultation that is over still needs its doctor: it stays in the list until sent.
+  const statuses = ['requested', 'suggested', 'missed', 'ringing', 'checked_in', 'turn', 'in_room', ...(config.autoDoctor ? [] : ['ended', 'drafting'])];
   const now = new Date();
   return db.consults
     .filter((c) => c.doctorId === doctorId && statuses.includes(c.status))
@@ -292,6 +295,29 @@ export function buildApi() {
     }
     const token = createSession(role, user.id);
     res.json({ token, user: role === 'doctor' ? publicDoctor(user) : publicPatient(user), isNew, role });
+  });
+
+  // The doctor app's first screen in the demo: every doctor, with how many patients are waiting for each.
+  const WAITING = ['requested', 'suggested', 'missed', 'ringing', 'checked_in', 'turn', 'in_room', 'ended', 'drafting'];
+  r.get('/doctors', (req, res) => {
+    if (!config.openDoctors) throw new HttpError(404, 'not found');
+    res.json({ doctors: db.doctors.filter((d) => d.name).map((d) => {
+      const mine = db.consults.filter((c) => c.doctorId === d.id && !c.fixture && WAITING.includes(c.status));
+      const h = d.hospitalId ? getHospital(d.hospitalId) : null;
+      return { id: d.id, name: d.name, specialty: d.specialty, mode: d.mode, hospital: h?.name || null, room: d.room || h?.room || null, languages: d.languages || [],
+        waiting: mine.length, patients: mine.slice(0, 3).map((c) => getPatient(c.patientId)?.name || 'Patient') };
+    }) });
+  });
+
+  r.post('/auth/doctor-join', (req, res) => {
+    if (!config.openDoctors) throw new HttpError(404, 'not found');
+    const d = getDoctor(String(req.body.doctorId || ''));
+    if (!d) throw new HttpError(400, 'pick a doctor');
+    d.online = true; // joined = there
+    save();
+    const token = createSession('doctor', d.id);
+    emit([d.id], { type: 'doctor.queue', data: { online: true } });
+    res.json({ token, user: publicDoctor(d), role: 'doctor' });
   });
 
   r.post('/auth/signout', (req, res) => {
@@ -717,6 +743,9 @@ export function buildApi() {
     const c = loadConsult(req);
     c.arrivedAt = nowIso();
     save();
+    // No reception desk: reaching the hospital is the check-in. The patient shows in the doctor's list as waiting,
+    // and the doctor calls them in ("Start notes" on the doctor's room screen).
+    if (!config.desk && c.status === 'booked') checkIn(c);
     emitConsult(c, 'consult.updated', { arrived: true });
     res.json(consultView(c));
   });
@@ -1008,9 +1037,10 @@ export function buildApi() {
     // The voice backend listens first (who spoke, medicine names checked, filed into memory). If it is off, heard
     // nothing or fails, the app's own writer drafts as before.
     // A consultation Aarogya interpreted live already has its draft, from each person's own words.
-    const draft = await interpretedDraft(c)
-      || await draftFor(c, { doctor: part('audio_doctor')?.buffer, patient: part('audio_patient')?.buffer, room: part('audio')?.buffer })
-      || await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: getPatient(c.patientId) });
+    const heard = await interpretedDraft(c)
+      || await draftFor(c, { doctor: part('audio_doctor')?.buffer, patient: part('audio_patient')?.buffer, room: part('audio')?.buffer });
+    const draft = heard && !heard.nothing ? heard
+      : await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: getPatient(c.patientId), heardNothing: !!heard?.nothing });
     const cur = getConsult(c.id);
     if (!cur || ['sent', 'cancelled'].includes(cur.status)) return res.json(consultView(cur || c));
     applyDraft(cur, draft);

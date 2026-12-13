@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Screen, Logo, FactsCard, PrimaryButton, SecondaryButton, ErrorBox, Loading, Icon, formatTime, C } from '../../ui/index.js';
 import { api, useResource, fileUrl } from '../../api.js';
+import { useSay } from '../../voice/say.js';
+import { DoctorLanguage } from '../../voice/ClinicInterpret.jsx';
 import { langName } from '../../i18n/index.js';
 
 const LIVE = ['consult.updated', 'visit.checked_in', 'visit.turn', 'visit.confirmed'];
@@ -15,58 +17,15 @@ function pronoun(sex) {
   return 'their';
 }
 
-/** Play the nurse's recorded brief, or read the brief aloud with the phone's voice. */
-function useBrief(intake) {
-  const [playing, setPlaying] = useState(false);
-  const [secs, setSecs] = useState(null);
-  const audio = useRef(null);
-  const url = intake?.briefAudioUrl ? fileUrl(intake.briefAudioUrl) : null;
-  const text = intake?.briefText || '';
-  useEffect(() => {
-    if (!url) {
-      const words = text.split(/\s+/).filter(Boolean).length;
-      setSecs(Math.max(5, Math.round(words / 2.4)));
-      return undefined;
-    }
-    const a = new Audio(url);
-    audio.current = a;
-    a.preload = 'metadata';
-    a.onloadedmetadata = () => { if (Number.isFinite(a.duration)) setSecs(Math.round(a.duration)); };
-    a.onended = () => setPlaying(false);
-    a.onpause = () => setPlaying(false);
-    return () => { a.pause(); audio.current = null; };
-  }, [url, text]);
-  useEffect(() => () => { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } }, []);
-  const toggle = () => {
-    if (playing) {
-      audio.current?.pause();
-      try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-      setPlaying(false);
-      return;
-    }
-    if (audio.current) {
-      audio.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-      return;
-    }
-    if (!text || !('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-IN';
-    u.rate = 0.95;
-    u.onend = () => setPlaying(false);
-    u.onerror = () => setPlaying(false);
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-    setPlaying(true);
-  };
-  return { playing, toggle, secs, recorded: !!url, available: !!url || !!text };
-}
-
 export default function Room() {
   const { cid } = useParams();
   const navigate = useNavigate();
   const { data: c, error, refetch } = useResource(`/api/consults/${cid}`, { live: LIVE });
   const { data: pastRes } = useResource(`/api/doctor/consults/${cid}/past`, { live: ['consult.updated'] });
-  const brief = useBrief(c?.intake);
+  // The brief is spoken by Aarogya, in this doctor's language, a quarter faster than speech.
+  const say = useSay(`/api/doctor/consults/${cid}/brief-audio?speed=1.25`, { role: 'doctor', fallbackText: c?.intake?.briefText || '' });
+  const features = useResource('/api/features').data || {};
+  const brief = { playing: say.playing, preparing: say.preparing, toggle: say.toggle, available: !!c?.intake?.briefText, error: say.error };
   const [busy, setBusy] = useState(null);
   const [err, setErr] = useState(null);
 
@@ -121,10 +80,11 @@ export default function Room() {
           {brief.playing ? <Icon name="pause" size={20} color="#FFFFFF" /> : <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>}
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 17, fontWeight: 600 }}>{brief.playing ? 'Playing… tap to stop' : `Hear ${pronoun(p.sex)} concern`}</span>
-          <span style={{ fontSize: 14, color: C.muted }}>{brief.recorded ? 'Recording from the Aarogya chat' : 'Summary from the Aarogya chat, read aloud'}{brief.secs ? ` · ${brief.secs} seconds` : ''}</span>
+          <span style={{ fontSize: 17, fontWeight: 600 }}>{brief.preparing ? 'Getting it ready…' : brief.playing ? 'Playing… tap to stop' : `Hear ${pronoun(p.sex)} concern`}</span>
+          <span style={{ fontSize: 14, color: C.muted }}>{brief.error || (brief.preparing ? 'About 15 seconds the first time' : 'From their talk with Aarogya, in your language')}</span>
         </span>
       </button>
+      <DoctorLanguage onChange={() => refetch()} />
       <FactsCard intake={c.intake} title="Summary from Aarogya" />
       <Link to={`/doctor/c/${cid}/past`} data-testid="room-past" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '10px 16px', border: `1px solid ${C.border}`,
         borderRadius: 12, background: C.white, color: C.text, boxSizing: 'border-box', textDecoration: 'none' }}>
@@ -135,12 +95,14 @@ export default function Room() {
       {err ? <ErrorBox error={err} /> : null}
       <div style={{ flexGrow: 1 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {over ? (
+        {over && st === 'ended' && !c.summary?.text ? (
+          <PrimaryButton to={`/doctor/room/${cid}/live`} testid="room-finish">Write the notes and prescription</PrimaryButton>
+        ) : over ? (
           <PrimaryButton to={`/doctor/room/${cid}/pdf`} testid="room-pdf">Check the prescription</PrimaryButton>
         ) : (
           <>
             <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>
-              {here ? 'Tell the patient before you start. Aarogya records the visit and takes notes for you.' : 'The reception checks the patient in when they arrive.'}
+              {here ? 'Tell the patient before you start. Aarogya records the visit and takes notes for you.' : (features.desk === false ? 'The patient has not reached the hospital yet. They show here as waiting when they tap "I have reached".' : 'The reception checks the patient in when they arrive.')}
             </div>
             <PrimaryButton onClick={() => start(true)} loading={busy === 'notes'} disabled={!here || !!busy} testid="room-start-notes">
               <Icon name="mic" size={22} color="#FFFFFF" />

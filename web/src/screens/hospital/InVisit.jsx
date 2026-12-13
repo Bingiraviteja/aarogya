@@ -9,9 +9,9 @@ import { recorderMime } from '../../call/rtc.js';
 import { consultLink } from '../../links.js';
 import { C, SHADOW, Screen, PrimaryButton, SecondaryButton, Logo } from '../../ui/index.js';
 import { useVisit, Frame, HospitalStyles, withQuery, consentAnswered } from './common.jsx';
-import { langName } from '../../i18n/index.js';
 import { useResource } from '../../api.js';
 import { startInterpreter } from '../../voice/interpret.js';
+import { LangPair, suggestPair } from '../../voice/InterpretBar.jsx';
 
 // In the room, one phone on the table: Aarogya can interpret between the doctor and the patient when they do not
 // share a language (the in-clinic set-up; an online call uses a different one, see voice/interpret.js). The app
@@ -129,12 +129,15 @@ export default function InVisit() {
   const features = useResource('/api/features').data || {};
   const [terp, setTerp] = useState(() => (interp?.cid === cid ? { on: true, ready: true } : {}));
   const [caps, setCaps] = useState([]);
+  const [pair, setPair] = useState({ doctor: 'English', patient: 'Hindi' });
+  const paired = useRef(false);
+  useEffect(() => { if (c && !paired.current) { paired.current = true; setPair(suggestPair(c)); } }, [c]);
 
-  const startTerp = (doctorLanguage) => {
+  const startTerp = () => {
     if (interp) return;
     setCaps([]);
     const it = startInterpreter({
-      cid, role: 'patient', setup: 'clinic', doctorLanguage,
+      cid, role: 'patient', setup: 'clinic', doctorLanguage: pair.doctor, patientLanguage: pair.patient,
       onState: (s) => setTerp((t) => ({ ...t, on: !s.ended, ...s })),
       onCaption: (m) => setCaps((list) => {
         const text = String(m.text || '').replace(/<[^>]*>|\{[^}]*\}/g, '').trim();
@@ -255,25 +258,21 @@ export default function InVisit() {
       <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: 'center' }}>
         {on && micError ? `${micError} The doctor's app is still taking notes.` : 'Keep the phone on the table. You do not need to touch it.'}
       </div>
-      {(() => {
-        const mine = langName(c.patient?.language || 'en');
-        const theirs = c.doctor?.languages || [];
-        const shared = theirs.some((l) => String(l).toLowerCase() === String(mine).toLowerCase());
-        const ask = new URLSearchParams(window.location.search).get('interpret') === '1';
-        if (!features.voice || (shared && !ask && !terp.on)) return null;
-        const doctorLanguage = theirs.find((l) => String(l).toLowerCase() !== String(mine).toLowerCase()) || 'English';
-        return terp.on ? (
-          <div data-testid="invisit-interpreting" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 14, background: C.white, border: `1px solid ${C.green}` }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: C.dark }}>
-              {terp.error ? terp.error : terp.connecting ? 'Aarogya is getting ready to interpret…' : terp.speaking ? 'Aarogya is speaking' : `Aarogya is interpreting · ${terp.patientLanguage || mine} and ${terp.doctorLanguage || doctorLanguage}`}
-            </div>
-            {caps.map((x) => <div key={x.key} style={{ fontSize: 14, lineHeight: 1.4, color: x.who === 'Aarogya' ? C.dark : C.text }}>{x.who ? <b>{x.who}: </b> : null}{x.text}</div>)}
-            <button type="button" data-testid="invisit-interpret-stop" onClick={() => endTerp()} style={{ alignSelf: 'flex-start', minHeight: 44, border: 0, background: 'none', padding: 0, color: C.dangerText, fontFamily: 'inherit', fontSize: 14, fontWeight: 600 }}>Stop interpreting</button>
+      {!features.voice ? null : terp.on ? (
+        <div data-testid="invisit-interpreting" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 14, background: C.white, border: `1px solid ${C.green}` }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: C.dark }}>
+            {terp.error ? terp.error : terp.connecting ? 'Aarogya is getting ready to interpret…' : terp.speaking ? 'Aarogya is speaking' : `Aarogya is interpreting · ${terp.patientLanguage || pair.patient} and ${terp.doctorLanguage || pair.doctor}`}
           </div>
-        ) : (
-          <SecondaryButton onClick={() => startTerp(doctorLanguage)} testid="invisit-interpret">Ask Aarogya to interpret ({mine} and {doctorLanguage})</SecondaryButton>
-        );
-      })()}
+          {caps.map((x) => <div key={x.key} style={{ fontSize: 14, lineHeight: 1.4, color: x.who === 'Aarogya' ? C.dark : C.text }}>{x.who ? <b>{x.who}: </b> : null}{x.text}</div>)}
+          <button type="button" data-testid="invisit-interpret-stop" onClick={() => endTerp()} style={{ alignSelf: 'flex-start', minHeight: 44, border: 0, background: 'none', padding: 0, color: C.dangerText, fontFamily: 'inherit', fontSize: 14, fontWeight: 600 }}>Stop interpreting</button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 14, background: C.white, border: `1px solid ${C.border}` }}>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>Doctor and patient speak different languages?</div>
+          <LangPair doctor={pair.doctor} patient={pair.patient} onChange={(doctor, patient) => setPair({ doctor, patient })} />
+          <SecondaryButton onClick={() => startTerp()} disabled={pair.doctor === pair.patient} testid="invisit-interpret">Ask Aarogya to interpret</SecondaryButton>
+        </div>
+      )}
       <div style={{ display: 'flex', gap: 12 }}>
         <SecondaryButton onClick={toggle} disabled={busy === 'over'} pressed={on} testid="invisit-toggle" style={{ flex: 1, color: C.dangerText }}>
           {on ? 'Stop recording' : 'Record again'}

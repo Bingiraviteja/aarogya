@@ -68,9 +68,9 @@ export function mods() {
     ensureVoiceHome();
     const at = (f) => import(`../voice-agent/server/${f}`);
     loaded = Promise.all([at('session.js'), at('doctor.js'), at('memory/memory.js'), at('memory/nudges.js'), at('memory/prescription.js'),
-      at('plugins.js'), at('records.js'), at('memory/views.js'), at('interpreter.js'), at('gcp.js'), at('time.js'), at('prompt.js'), at('users.js')])
-      .then(([session, doctor, memory, nudges, prescription, plugins, records, views, interpreter, gcp, time, prompt, users]) =>
-        ({ session, doctor, memory, nudges, prescription, plugins, records, views, interpreter, gcp, time, prompt, users }))
+      at('plugins.js'), at('records.js'), at('memory/views.js'), at('interpreter.js'), at('gcp.js'), at('time.js'), at('prompt.js'), at('users.js'), at('speak.js'), at('flash.js')])
+      .then(([session, doctor, memory, nudges, prescription, plugins, records, views, interpreter, gcp, time, prompt, users, speak, flash]) =>
+        ({ session, doctor, memory, nudges, prescription, plugins, records, views, interpreter, gcp, time, prompt, users, speak, flash }))
       .catch((e) => { loaded = null; console.error('[voice] could not load voice-agent:', e.message); throw e; });
   }
   return loaded;
@@ -98,7 +98,9 @@ function profileFor(patient) {
     likes_to_speak: lang ? (lang === 'English' ? ['English'] : [lang, 'English']) : [],
     conditions: [], medicines: [], allergies: [], lifestyle: {}, cares_for: [], visits: [], reports: [], notes: [],
     // Consults from before voice memory existed, brought in once by the voice code's own import.
-    conversations: past.map((c) => ({ date: day(c.createdAt), summary: `${c.intake.concern}${c.intake.since ? `, ${c.intake.since}` : ''}. ${c.summary?.patientText || ''}`.trim() })),
+    // Earlier app consults are NOT brought into memory: before 13 Dec their results were written by the stand-in
+    // doctor from sample text, and Aarogya then asked people about illnesses they never had.
+    conversations: [],
   };
 }
 
@@ -109,7 +111,10 @@ function profileFor(patient) {
 export async function ensureVoiceUser(patient, { language } = {}) {
   if (!voiceOn()) return null; // AI off (tests, a laptop without Google sign-in): nothing is written anywhere
   const home = ensureVoiceHome();
-  const user = profileFor(language ? { ...patient, language } : patient);
+  // The language picked for one conversation shapes that conversation only (the file the voice code reads). What
+  // memory is told is always the app's own profile, so a language chip is never filed as a change to the person.
+  const saved = profileFor(patient);
+  const user = language ? profileFor({ ...patient, language }) : saved;
   const file = path.join(home, 'users', `${user.user_id}.json`);
   const next = JSON.stringify(user, null, 1);
   let prev = null;
@@ -118,7 +123,7 @@ export async function ensureVoiceUser(patient, { language } = {}) {
   if (prev && prev !== next && voiceOn()) {
     try {
       const { memory } = await mods();
-      memory.noteIdentity(user.user_id, { name: user.name, called: user.likes_to_be_called, age: user.age, sex: user.sex, city: user.city, language: user.likes_to_speak.join(', ') });
+      memory.noteIdentity(saved.user_id, { name: saved.name, called: saved.likes_to_be_called, age: saved.age, sex: saved.sex, city: saved.city, language: saved.likes_to_speak.join(', ') });
     } catch (e) { console.error('[voice] profile change not filed:', e.message); }
   }
   return user;

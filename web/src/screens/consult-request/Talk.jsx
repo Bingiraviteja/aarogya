@@ -46,6 +46,13 @@ export default function Talk() {
     setError(null);
     try {
       const { mode, ...rest } = intake || {};
+      // They only talked or asked something (Aarogya's own record says it was not a consultation, and they did
+      // not ask for a doctor): nothing is sent to a doctor. Aarogya remembers it; back to Home.
+      if (rest.noDoctor && !cid) {
+        clearIntake('talk');
+        navigate('/', { replace: true, state: { talked: rest.said || true } });
+        return;
+      }
       // Lines from before a return (Add report, Emergency, language, reload) belong in the transcript too.
       if (linesRef.current.some((l) => l.prior)) rest.transcript = linesRef.current.filter((l) => !l.partial).map(({ who, text }) => ({ who, text }));
       rest.via = 'talk';

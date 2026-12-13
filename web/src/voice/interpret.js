@@ -20,7 +20,7 @@ import { primeAudio, loadWorklets } from './live.js';
 
 const TABLE_GATE = { voiceWindowDb: 60, marginDb: 6, lowMarginDb: 4, hangMs: 700 };
 
-export function startInterpreter({ cid, role, setup = 'clinic', doctorLanguage = '', onState, onCaption, onTranslating, onEnded }) {
+export function startInterpreter({ cid, role, setup = 'clinic', doctorLanguage = '', patientLanguage = '', onState, onCaption, onTranslating, onEnded }) {
   let ws = null;
   let ctx = null;
   let stream = null;
@@ -66,7 +66,7 @@ export function startInterpreter({ cid, role, setup = 'clinic', doctorLanguage =
       onTranslating && onTranslating(!!d.playing);
     };
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const q = new URLSearchParams({ token: auth.token(role) || '', cid, ...(doctorLanguage ? { dl: doctorLanguage } : {}) });
+    const q = new URLSearchParams({ token: auth.token(role) || '', cid, ...(doctorLanguage ? { dl: doctorLanguage } : {}), ...(patientLanguage ? { pl: patientLanguage } : {}) });
     ws = new WebSocket(`${proto}://${location.host}/interpret?${q}`);
     ws.binaryType = 'arraybuffer';
     micNode.port.onmessage = (e) => { if (e.data instanceof ArrayBuffer && live && ws.readyState === 1) ws.send(e.data); };

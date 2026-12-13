@@ -14,7 +14,7 @@
     "start": "NODE_ENV=production node server/index.js",
     "icons": "node scripts/make-icons.js",
     "test": "npm run test:server && npm run test:e2e",
-    "test:server": "node --test \"tests/server/**/*.test.js\"",
+    "test:server": "AUTO_DOCTOR=on node --test \"tests/server/**/*.test.js\"",
     "test:e2e": "playwright test",
     "test:smoke": "playwright test tests/e2e/smoke.spec.js"
   },

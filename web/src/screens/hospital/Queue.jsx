@@ -40,7 +40,9 @@ export default function Queue() {
   if (!c) return <Frame loading={loading} error={error} refetch={refetch} />;
 
   const ahead = q.data?.ahead ?? 0;
-  const soon = left <= 0;
+  const features = useResource('/api/features').data || {};
+  const noDesk = features.desk === false; // the doctor calls the patient in; there is no timer to count down
+  const soon = left <= 0 || noDesk;
   return (
     <Screen testid="queue">
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -48,8 +50,8 @@ export default function Queue() {
           <circle cx="12" cy="12" r="10" fill="#0B9E3A" /><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: C.text }}>You are checked in</h1>
-          <div style={{ fontSize: 13, color: C.muted }}>{c.hospital?.name}{c.checkedInAt ? ` · scanned at ${formatTime(c.checkedInAt)}` : ''}</div>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: C.text }}>{noDesk ? 'The doctor knows you are here' : 'You are checked in'}</h1>
+          <div style={{ fontSize: 13, color: C.muted }}>{c.hospital?.name}{c.checkedInAt ? ` · ${noDesk ? 'reached' : 'scanned'} at ${formatTime(c.checkedInAt)}` : ''}</div>
         </div>
       </div>
       <div role="timer" aria-label="Time until the doctor sees you" data-testid="queue-ring"
@@ -60,7 +62,7 @@ export default function Queue() {
             style={{ strokeDasharray: CIRC, strokeDashoffset: (CIRC * (1 - left / TOTAL)).toFixed(2), transition: 'stroke-dashoffset 1s linear' }} />
         </svg>
         <span style={{ position: 'relative', fontSize: 13, color: C.muted }}>Doctor sees you {soon ? '' : 'in'}</span>
-        <span data-testid="queue-time" style={{ position: 'relative', fontSize: soon ? 28 : 38, fontWeight: 600, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>{soon ? 'very soon' : String(left)}</span>
+        <span data-testid="queue-time" style={{ position: 'relative', fontSize: soon ? 28 : 38, fontWeight: 600, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>{noDesk ? 'when ready' : soon ? 'very soon' : String(left)}</span>
         <span style={{ position: 'relative', fontSize: 13, color: C.muted }}>{soon ? 'stay close to the room' : 'seconds'}</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
@@ -76,7 +78,7 @@ export default function Queue() {
           <div style={{ fontSize: 14, color: C.muted }}>Knows you are here · has your summary</div>
         </div>
       </div>
-      <NoteRow icon={BELL} tint>I will ring your phone when it is your turn.</NoteRow>
+      <NoteRow icon={BELL} tint>{noDesk ? 'This screen moves on by itself when the doctor calls you in.' : 'I will ring your phone when it is your turn.'}</NoteRow>
       <Spacer />
       <SecondaryButton to={withQuery('/reports/add', { cid, back: `/v/${cid}/queue` })} testid="queue-add-report">Add a report for the doctor</SecondaryButton>
     </Screen>

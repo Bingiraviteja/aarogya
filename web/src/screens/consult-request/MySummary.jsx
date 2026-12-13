@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Screen, TopBar, NurseSays, FactsCard, PrimaryButton, SecondaryButton, Icon, C } from '../../ui/index.js';
 import { fileUrl } from '../../api.js';
+import { useSay } from '../../voice/say.js';
 import { useLang, nurse } from '../../i18n/index.js';
 import { useConsult, Pending } from './shared.jsx';
 
@@ -30,58 +31,17 @@ export default function MySummary() {
   const { cid } = useParams();
   const res = useConsult(cid);
   const { lang, name: langName } = useLang();
-  const [playing, setPlaying] = useState(false);
   const [note, setNote] = useState(null);
-  const audio = useRef(null);
-
-  useEffect(() => () => {
-    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-    audio.current?.pause();
-  }, []);
+  // "Hear it": Aarogya's own voice, in the patient's language (never the phone's reading voice when voice is on).
+  const say = useSay(`/api/consults/${cid}/summary-audio?lang=${lang}`, { role: 'patient', fallbackText: spokenText(res.data?.intake), fallbackLang: BCP47[lang] || 'en-IN' });
+  const playing = say.playing;
 
   if (!res.data) return <Pending res={res} title="Your summary" back={`/c/${cid}/doctor`} />;
   const c = res.data;
   const text = spokenText(c.intake);
   const reports = c.reports || [];
 
-  const stop = () => {
-    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-    audio.current?.pause();
-    setPlaying(false);
-  };
-
-  const speak = () => {
-    const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
-    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-      setNote('This phone cannot read aloud. The summary is written below.');
-      setPlaying(false);
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = BCP47[lang] || 'en-IN';
-    const v = synth.getVoices().find((x) => x.lang === u.lang) || synth.getVoices().find((x) => x.lang?.startsWith(lang));
-    if (v) u.voice = v;
-    u.rate = 0.95;
-    u.onend = () => setPlaying(false);
-    u.onerror = () => setPlaying(false);
-    synth.cancel();
-    synth.speak(u);
-    setPlaying(true);
-  };
-
-  const hear = () => {
-    setNote(null);
-    if (playing) return stop();
-    if (c.intake?.briefAudioUrl) {
-      const a = new Audio(fileUrl(c.intake.briefAudioUrl));
-      audio.current = a;
-      a.onended = () => setPlaying(false);
-      a.play().then(() => setPlaying(true)).catch(() => speak());
-      return undefined;
-    }
-    speak();
-    return undefined;
-  };
+  const hear = () => { setNote(null); say.toggle(); };
 
   return (
     <Screen testid="mysummary">
@@ -94,8 +54,8 @@ export default function MySummary() {
           {playing ? <Icon name="pause" size={18} color="#FFFFFF" fill="#FFFFFF" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>}
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 17, fontWeight: 600 }}>{playing ? 'Playing…' : `Hear it in ${langName}`}</span>
-          <span style={{ fontSize: 14, color: C.muted }}>{playing ? 'Tap to stop' : `${seconds(text)} seconds`}</span>
+          <span style={{ fontSize: 17, fontWeight: 600 }}>{say.preparing ? 'Getting it ready…' : playing ? 'Playing…' : `Hear it in ${langName}`}</span>
+          <span style={{ fontSize: 14, color: C.muted }}>{say.error || (say.preparing ? 'About 15 seconds the first time' : playing ? 'Tap to stop' : `${seconds(text)} seconds`)}</span>
         </span>
       </button>
       {note ? <div role="status" style={{ fontSize: 14, color: C.muted }}>{note}</div> : null}

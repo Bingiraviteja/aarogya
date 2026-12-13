@@ -34,6 +34,7 @@ const badge = (dark) => ({
 });
 
 export default function DocHome() {
+  const features = useResource('/api/features').data || {};
   const now = useNow(15000);
   const home = useResource('/api/doctor/home', { live: LIVE });
   const queue = useResource('/api/doctor/queue', { live: LIVE });
@@ -126,6 +127,7 @@ export default function DocHome() {
       </div>
       <Spacer />
       <DocTabs current="home" />
+      {features.doctorPick ? <Link to="/doctor/login" data-testid="dochome-switch" style={{ minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 600, color: C.dark }}>Join as another doctor</Link> : null}
     </Screen>
   );
 }

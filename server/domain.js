@@ -133,7 +133,7 @@ export function applyDraft(c, draft) {
   c.status = 'drafting';
   c.call = { ...(c.call || {}), transcript: draft.transcript || c.call?.transcript || [] };
   c.summary = { text: draft.summary, patientText: draft.summaryPatient || draft.summary, approved: false, editedAt: null, source: draft.source };
-  c.rx = { items: draft.rx?.items || [], advice: draft.rx?.advice || '', noMedicines: false, signedAt: null, pdfUrl: null, source: draft.source };
+  c.rx = { items: draft.rx?.items || [], advice: draft.rx?.advice || '', noMedicines: draft.source === 'nothing', signedAt: null, pdfUrl: null, source: draft.source };
   if (draft.voice) c.voice = draft.voice; // the voice backend's record behind this draft (signed in memory on send)
   touch(c);
   emitConsult(c, 'consult.updated', { drafted: true });
@@ -174,7 +174,7 @@ export async function sendConsult(c, { followUp = null } = {}) {
   emitConsult(c, 'rx.ready', { pdfUrl: c.rx.pdfUrl });
   emitConsult(c, 'consult.updated');
   sendPush(c.patientId, {
-    title: 'Your prescription is ready', body: `${doctor?.name || 'The doctor'} sent your summary${c.rx.noMedicines ? '' : ' and prescription'}.`,
+    title: c.rx.noMedicines ? 'Your summary is ready' : 'Your prescription is ready', body: `${doctor?.name || 'The doctor'} sent your summary${c.rx.noMedicines ? '' : ' and prescription'}.`,
     url: `/c/${c.id}`, tag: `rx-${c.id}`, kind: 'rx',
   });
   // Memory learns the signed prescription (with the doctor's edits); reminders start from it. Not waited for.

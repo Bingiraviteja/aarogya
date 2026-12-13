@@ -86,7 +86,7 @@ async function romanize(text) {
 export async function intakeFrom(transcript, reason, language, name) {
   const lines = (transcript || []).filter((t) => t.text?.trim());
   const text = lines.map((t) => `${t.who === 'patient' ? 'patient' : 'Aarogya'}: ${t.text}`).join('\n');
-  const base = { concern: reason || SAMPLE_INTAKE.concern, since: 'Not said', fever: 'Not said', also: 'Nothing else', bpSugar: 'None' };
+  const base = { concern: reason || 'Not said', since: 'Not said', fever: 'Not said', also: 'Nothing else', bpSugar: 'None' };
   let fields = base;
   if (config.ai && lines.some((l) => l.who === 'patient')) {
     try {
@@ -110,7 +110,8 @@ Use only what the patient said. Return JSON {concern, since, fever, also, bpSuga
 /** Put what the voice backend's own record says on top of the card: its brief is the one the doctor hears. */
 export function withRecord(intake, rec) {
   if (!rec) return intake;
-  const out = { ...intake, voiceRecordId: rec.record_id, voiceKind: rec.kind };
+  // kind 'conversation': they asked something or just talked; there is nothing to take to a doctor.
+  const out = { ...intake, voiceRecordId: rec.record_id, voiceKind: rec.kind, noDoctor: rec.kind !== 'aarogya_consultation' && !rec.booking, said: rec.summary || '' };
   const c = rec.consultation;
   if (rec.kind !== 'aarogya_consultation' || !c) return out;
   return {
@@ -184,7 +185,9 @@ export function attachVoice(server, { resolveToken, store }) {
         intakeFrom(transcript, state.reason, language, patient.name),
         Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 25000))]),
       ]);
-      send({ type: 'intake', intake: withRecord(card, rec), mode: state.mode || 'call' });
+      const intake = withRecord(card, rec);
+      if (state.mode) intake.noDoctor = false; // they asked for a doctor or a visit
+      send({ type: 'intake', intake, mode: state.mode || 'call' });
       setTimeout(() => sock.close(), 300);
     };
 

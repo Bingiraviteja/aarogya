@@ -105,7 +105,8 @@ const RX_SHAPE = `items: [{name, strength, amount ("Half tablet"|"1 tablet"|"2 t
 
 // ---------------------------------------------------------------------------------------------
 // 1. Call / room recording → transcript + summary + prescription draft
-export async function draftFromRecording({ audio, mime, consult, patient }) {
+export async function draftFromRecording({ audio, mime, consult, patient, heardNothing = false }) {
+  if (heardNothing) return nothingHeard(consult);
   const fallback = () => ({
     transcript: SAMPLE_CALL_TRANSCRIPT.map((l) => ({ ...l, text: l.text.replace(/Ravi/g, patient?.name || 'Ravi') })),
     summary: SAMPLE_SUMMARY_DOCTOR,
@@ -115,7 +116,10 @@ export async function draftFromRecording({ audio, mime, consult, patient }) {
   if (!audio?.length) {
     // Stand-in doctor (nobody real on the call): write what a general physician would typically advise for what the
     // patient told the nurse, so the result matches their complaint. No transcript: nothing was said on the call.
-    if (!config.ai || !consult?.intake?.concern) return { ...fallback(), transcript: consult?.standIn ? [] : fallback().transcript, source: 'fallback' };
+    if (!config.ai) return { ...fallback(), transcript: consult?.standIn ? [] : fallback().transcript, source: 'fallback' };
+    // With AI on (the real app) nothing is made up: no doctor spoke, so there is no advice and no prescription.
+    // (INVENT_RX=1 brings back the old demo behaviour: a typical prescription written from the intake alone.)
+    if (process.env.INVENT_RX !== '1' || !consult?.intake?.concern) return nothingHeard(consult);
     return withFallback('draftFromIntake', async () => {
       const i = consult.intake;
       const out = await gemini({
@@ -156,6 +160,20 @@ Patient intake taken by Aarogya (context): ${JSON.stringify(consult?.intake ? { 
       rx: normaliseRx(out.rx),
     };
   }, fallback);
+}
+
+/** No doctor's words to write from: say so plainly, with no medicines. */
+export function nothingHeard(consult) {
+  const visit = consult?.type === 'visit';
+  const told = consult?.intake?.concern && !/not said/i.test(consult.intake.concern) ? ` You told Aarogya: ${String(consult.intake.concern).toLowerCase()}.` : '';
+  const why = visit ? 'Nothing the doctor said was captured in this visit' : 'No doctor was on this call';
+  return {
+    transcript: [],
+    summary: `${why}, so there is no doctor's advice and no prescription.${told}`,
+    summaryPatient: `${why}, so there is no advice or prescription from a doctor yet.${told} Ask for a callback or visit a hospital to see a doctor.`,
+    rx: { items: [], advice: '' },
+    source: 'nothing',
+  };
 }
 
 function normaliseRx(rx) {

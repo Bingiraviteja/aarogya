@@ -12,9 +12,17 @@
 //   noteVisit(consult)                    a hospital visit was confirmed: memory gets the appointment
 import { getPatient, getDoctor, getHospital, save } from './store.js';
 import { voiceOn, mods, ensureVoiceUser, voiceUserId, languageName, touchBackup } from './voice.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { voiceHome } from './voice.js';
 import { medName } from '../web/src/ui/format.js';
 
 const ok = () => voiceOn();
+
+/** draftFor's answer when the recording had no words in it. */
+export const NOTHING = { nothing: true };
 
 async function ready(consult) {
   const patient = getPatient(consult.patientId);
@@ -31,6 +39,8 @@ export async function caseFor(consult, doctor, lang) {
   try {
     const { vid, voice } = await ready(consult);
     const out = await voice.doctor.doctorCase(vid, { doctor: doctor?.name || '', language: briefLanguage(doctor, lang) });
+    // doctorCase shows the person's LATEST talk. If that is not the talk behind this consult, it is not this visit's brief.
+    if (out.consultation && out.consultation.record_id !== consult.intake?.voiceRecordId) out.consultation = null;
     touchBackup();
     return out;
   } catch (e) {
@@ -43,14 +53,48 @@ export async function briefAudioFor(consult, doctor, { lang, speed = 1 } = {}) {
   if (!ok()) return null;
   const { vid, voice } = await ready(consult);
   let recordId = consult.intake?.voiceRecordId;
-  if (!recordId || consult.intake?.voiceKind !== 'aarogya_consultation') {
-    const kase = await voice.doctor.doctorCase(vid, { doctor: doctor?.name || '', language: 'English' });
-    recordId = kase.consultation?.record_id;
-  }
-  if (!recordId) return null;
+  if (consult.intake?.voiceKind !== 'aarogya_consultation') recordId = null; // never an older conversation's brief
+  // No consultation record behind this consult (typed, or the talk was not a consultation): the app's own brief
+  // is still spoken by Aarogya, in the doctor's language.
+  if (!recordId) return sayFor(consult, { text: consult.intake?.briefText, language: briefLanguage(doctor, lang), speed, listener: 'a doctor' });
   const out = await voice.doctor.briefAudio(vid, recordId, briefLanguage(doctor, lang), speed);
   touchBackup();
   return out; // { file, … }
+}
+
+/**
+ * Anything the app says aloud is said by Aarogya's own voice, in the listener's language: never by the phone's
+ * built-in reading voice. text is English; it is put into `language` first (kept beside the audio), spoken once,
+ * and served from disk after that. speed 1.25 = a quarter faster with the pitch kept (needs ffmpeg).
+ */
+export async function sayFor(consult, { text, language = 'English', speed = 1, listener = 'a patient' }) {
+  if (!ok() || !String(text || '').trim()) return null;
+  const { vid, voice } = await ready(consult);
+  const dir = path.join(voiceHome(), 'records', vid, 'files');
+  fs.mkdirSync(dir, { recursive: true });
+  const key = crypto.createHash('sha1').update(`${language}|${text}`).digest('hex').slice(0, 14);
+  const base = path.join(dir, `say_${key}.wav`);
+  if (!fs.existsSync(base)) {
+    let words = text;
+    if (!/^english$/i.test(language)) {
+      const r = await voice.flash.flash({ temperature: 0, noThinking: true,
+        system: `You put a short note into ${language}, to be read aloud to ${listener} in India. Keep every fact. Use the everyday spoken ${language} people really use, keeping the English medical words they would use. Medicine names, numbers and quoted words stay exactly as they are. Return only the ${language} text.`,
+        prompt: text });
+      words = (r.text || '').trim() || text;
+    }
+    const s = await voice.speak.speak(words, language);
+    if (!s.pcm.length) throw new Error('no audio came back');
+    fs.writeFileSync(base, voice.speak.wav24(s.pcm));
+    touchBackup();
+  }
+  speed = Math.min(2, Math.max(0.75, Number(speed) || 1));
+  if (speed === 1) return { file: base };
+  const fast = base.replace(/\.wav$/, `_x${speed.toFixed(2)}.wav`);
+  if (!fs.existsSync(fast)) {
+    try { execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', base, '-filter:a', `atempo=${speed}`, fast]); }
+    catch { return { file: base }; }
+  }
+  return { file: fast };
 }
 
 // ---------------------------------------------------------------- the draft, in the app's shape
@@ -141,7 +185,8 @@ export async function draftFor(consult, audio = {}) {
       ? { setup: 'online', doctorAudio: audio.doctor, patientAudio: audio.patient, languages, doctor: doctor?.name || '', callId: consult.id }
       : { setup: 'clinic', room, languages, doctor: doctor?.name || '', callId: consult.id });
     touchBackup();
-    if (!d.summary_for_record && !(d.medicines || []).length) return null; // nothing was heard: let the caller fall back
+    // Nothing was said (or nothing could be heard): say so. Callers must not ask another model to fill the gap.
+    if (!(d.transcript || []).some((l) => l.text && l.text.trim()) || (!d.summary_for_record && !(d.medicines || []).length)) return NOTHING;
     return fromVoiceDraft(d);
   } catch (e) {
     console.error('[voice] draft from recording:', e.message);
@@ -201,6 +246,8 @@ function linesFromResult(consult) {
 const inFlight = new Set();
 export async function afterSent(consult) {
   if (!ok() || consult.fixture || inFlight.has(consult.id) || consult.voice?.signedAt) return null;
+  // A result no doctor looked at (the stand-in sent it) goes into memory only if it came from a real recording.
+  if (consult.autoSigned && !consult.voice?.record_id) return null;
   inFlight.add(consult.id);
   try {
     const { vid, voice } = await ready(consult);

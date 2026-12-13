@@ -1,7 +1,7 @@
 // Home (/): Main (nothing to do today) or MainActive ("Things to do today" from reminders + the doctor's advice).
 // Wireframes: wireframes/Main.dc.html, wireframes/MainActive.dc.html
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Screen, Brand, Icon, Loading, ErrorBox, C, dayKey } from '../../ui/index.js';
 import { useResource } from '../../api.js';
 import { loadTicks, saveTicks } from './session.js';
@@ -190,6 +190,7 @@ export default function Home() {
     live: ['consult.updated', 'rx.ready', 'order.updated', 'visit.confirmed', 'call.ended', 'call.ringing', 'call.missed'],
   });
 
+  const talked = !!useLocation().state?.talked;
   const features = useResource('/api/features').data || {};
   const today = useResource(features.voice ? '/api/today' : null, { live: ['nudge.sent', 'rx.ready', 'report.added'] }).data;
   const fromMemory = !!(today && today.on && today.items.length);
@@ -223,6 +224,11 @@ export default function Home() {
         <h1 data-testid="home-greeting" style={{ margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.3, color: C.text }}>Namaste, {firstName}</h1>
         <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: C.muted }}>How are you feeling today?</p>
       </div>
+      {talked ? (
+        <div role="status" data-testid="home-talked" style={{ padding: '12px 14px', borderRadius: 14, background: C.tint, fontSize: 15, lineHeight: 1.5 }}>
+          Good talking to you. Nothing was sent to a doctor. I will remember what you told me.
+        </div>
+      ) : null}
       {data.ongoing?.length ? <Ongoing items={data.ongoing} /> : null}
       {fromMemory ? <TodayCard today={today} /> : active ? <ThingsToDo todo={data.todo} /> : null}
       <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>

@@ -21,15 +21,17 @@ export default function doctorQueue(r, ctx) {
       id: c.id, type: c.type, status: c.status, name: p?.name || 'Patient', age: p?.age ?? null, who: who(p),
       concern: c.intake?.concern || '', since: c.intake?.since || '',
       waitedFrom, waitMin: minutesSince(waitedFrom, now), suggestedTime: c.suggestedTime || null, slot: c.slot || null,
-      to: c.type === 'visit' ? `/doctor/room/${c.id}` : `/doctor/c/${c.id}`,
+      to: c.type === 'visit' ? `/doctor/room/${c.id}${c.status === 'ended' ? '/live' : c.status === 'drafting' ? '/pdf' : ''}`
+        : ['ended', 'drafting'].includes(c.status) ? `/doctor/c/${c.id}/after` : `/doctor/c/${c.id}`,
     };
   }
 
   r.get('/doctor/queue', auth('doctor'), (req, res) => {
     const now = new Date();
     const d = store.getDoctor(req.userId);
+    const statuses = ctx.config.autoDoctor ? QUEUE_STATUSES : [...QUEUE_STATUSES, 'ended', 'drafting']; // over, not yet sent
     const rows = db().consults
-      .filter((c) => c.doctorId === req.userId && QUEUE_STATUSES.includes(c.status))
+      .filter((c) => c.doctorId === req.userId && statuses.includes(c.status))
       .map((c) => queueRow(c, now))
       .sort((a, b) => new Date(a.waitedFrom) - new Date(b.waitedFrom));
     res.json({ now: now.toISOString(), online: !!d?.online, requests: rows });

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Screen, Logo, PrimaryButton, ErrorBox, Loading, clock, medName, rxWhen, C } from '../../ui/index.js';
 import { api, useResource } from '../../api.js';
+import ClinicInterpret, { endClinicInterpreter } from '../../voice/ClinicInterpret.jsx';
 import { recordMic, recorderMime } from '../../call/rtc.js';
 import { FlowStyles } from './common.jsx';
 
@@ -115,6 +116,7 @@ export default function RoomLive() {
       rec.current = null;
       const blob = r ? await r.stop() : null;
       const since = c?.inRoomAt ? Math.round((Date.now() - new Date(c.inRoomAt).getTime()) / 1000) : undefined;
+      await endClinicInterpreter(cid); // its lines become the record; the server then skips listening again
       await api.upload(`/api/doctor/room/${cid}/end`, { audio: blob || undefined, segment: segment.current, durationSec: since });
       navigate(`/doctor/room/${cid}/pdf`);
     } catch (e) {
@@ -159,6 +161,7 @@ export default function RoomLive() {
         ) : null}
         <div style={{ fontSize: 14, fontWeight: 600, color: C.dark }}>{drafting ? 'Writing…' : 'Taking notes'}</div>
       </div>
+      {!over ? <ClinicInterpret c={c} role="doctor" /> : null}
       {micState === 'off' ? <div role="status" style={{ fontSize: 13, color: C.muted, marginTop: -6 }}>The mic is not allowed on this phone. Notes come from Aarogya's summary; edit them before sending.</div> : null}
       <Box title="Notes so far" editTo={`/doctor/c/${cid}/summary?back=${back}`} editTestid="roomlive-edit-notes">
         {notes.length ? (

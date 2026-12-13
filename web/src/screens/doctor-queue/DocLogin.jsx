@@ -1,8 +1,9 @@
 // DocLogin (wireframe DocLogin): phone → code → registration → DocHome. Known doctors skip registration.
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Screen, Spacer, Logo, PrimaryButton, SecondaryButton, C, T, inputStyle } from '../../ui/index.js';
-import { api, auth } from '../../api.js';
+import { Screen, Spacer, Logo, PrimaryButton, SecondaryButton, Loading, C, T, inputStyle } from '../../ui/index.js';
+import { api, auth, useResource } from '../../api.js';
+import DoctorPick from './DoctorPick.jsx';
 import { note } from './common.jsx';
 
 function Field({ id, label, ...p }) {
@@ -43,6 +44,15 @@ function rememberPhone(p) {
 const STEP_NUM = { phone: 1, code: 2, profile: 3 };
 
 export default function DocLogin() {
+  // The demo's doctor app opens on a list of doctors to join as (server: OPEN_DOCTORS). The phone + code +
+  // registration steps below are the full sign-in, used when that is off.
+  const features = useResource('/api/features');
+  if (!features.data && !features.error) return <Screen><Loading /></Screen>;
+  if (features.data?.doctorPick) return <DoctorPick />;
+  return <DocLoginSteps />;
+}
+
+function DocLoginSteps() {
   const navigate = useNavigate();
   const loc = useLocation();
   const [params, setParams] = useSearchParams();

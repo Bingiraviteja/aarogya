@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, enablePush, fileUrl } from '../../api.js';
+import { useSay } from '../../voice/say.js';
 import { useLang } from '../../i18n/index.js';
 import { C, SHADOW, Screen, Spacer, PrimaryButton, SecondaryButton, slotLabel, formatTime, rupees } from '../../ui/index.js';
 import { useVisit, useAdvance, Frame, NoteRow, BELL, HospitalTile, haversineKm, farLabel, concernShort, mapsUrl } from './common.jsx';
@@ -10,46 +11,12 @@ import { useVisit, useAdvance, Frame, NoteRow, BELL, HospitalTile, haversineKm, 
 const HOUR = 3600000;
 const SPEECH_LANG = { te: 'te-IN', hi: 'hi-IN', en: 'en-IN', ta: 'ta-IN', kn: 'kn-IN', bn: 'bn-IN', mr: 'mr-IN' };
 
-/** Play the patient's summary: the recorded brief if there is one, else read the brief text aloud. */
+/** The patient's own summary, said by Aarogya in the patient's language. */
 function useSummaryPlayer(c) {
-  const [playing, setPlaying] = useState(false);
-  const audio = useRef(null);
   const { lang } = useLang();
-  useEffect(() => () => {
-    audio.current?.pause();
-    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-  }, []);
-  const stop = () => {
-    audio.current?.pause();
-    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-    setPlaying(false);
-  };
-  const play = () => {
-    if (playing) return stop();
-    const url = c?.intake?.briefAudioUrl;
-    if (url) {
-      const a = new Audio(fileUrl(url));
-      audio.current = a;
-      a.onended = () => setPlaying(false);
-      a.onerror = () => setPlaying(false);
-      a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-      return undefined;
-    }
-    const text = c?.intake?.briefText || `The doctor has your summary: ${concernShort(c?.intake)}`;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = SPEECH_LANG[lang] || 'en-IN';
-      u.onend = () => setPlaying(false);
-      u.onerror = () => setPlaying(false);
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-      setPlaying(true);
-    } catch {
-      setPlaying(false);
-    }
-    return undefined;
-  };
-  return { playing, play };
+  const say = useSay(c ? `/api/consults/${c.id}/summary-audio` : null, { role: 'patient', fallbackLang: SPEECH_LANG[lang] || 'en-IN',
+    fallbackText: c?.intake?.briefText || `The doctor has your summary: ${concernShort(c?.intake)}` });
+  return { playing: say.playing || say.preparing, play: say.toggle };
 }
 
 export default function VisitBooked() {

@@ -81,11 +81,9 @@ export default function pharmacyDesk(r, ctx) {
     // a record into the patient's memory each time, so it is not run on every 30-second segment). The room recording
     // is the doctor's; if there is none, the one made on the patient's phone is used.
     const patientSide = c.patientRecordingUrl ? files.readFile(files.fileNameFromUrl(c.patientRecordingUrl))?.buffer : null;
-    const draft = needDraft
-      ? await interpretedDraft(c)
-        || await draftFor(c, { room: req.file?.buffer || patientSide })
-        || await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId) })
-      : null;
+    const heard = needDraft ? await interpretedDraft(c) || await draftFor(c, { room: req.file?.buffer || patientSide }) : null;
+    const draft = !needDraft ? null : heard && !heard.nothing ? heard
+      : await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId), heardNothing: !!heard?.nothing });
     const cur = store.getConsult(c.id);
     if (!cur || cur.status === 'sent' || cur.status === 'cancelled') return res.json(consultView(cur));
     if (draft) applyLiveDraft(cur, draft);

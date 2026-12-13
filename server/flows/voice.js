@@ -19,7 +19,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { voiceOn, mods, ensureVoiceUser, voiceUserId, patientIdOf, voiceHome, waitForFiling, touchBackup, oneAtATime, memoryReminders as medPlans } from '../voice.js';
-import { caseFor, briefAudioFor, briefLanguage } from '../voice-clinic.js';
+import { caseFor, briefAudioFor, briefLanguage, sayFor } from '../voice-clinic.js';
+import { languageName } from '../voice.js';
 import { intakeFrom, withRecord } from '../voice-live.js';
 
 const nearbyOn = () => (process.env.NEARBY || 'off').toLowerCase() === 'on';
@@ -169,7 +170,7 @@ export default function voiceRoutes(r, ctx) {
   ctxRef = ctx;
   startNudges();
 
-  r.get('/features', (req, res) => res.json({ voice: voiceOn(), nearby: nearbyOn(), voiceNearby: voiceOn() && voiceNearbyOn() }));
+  r.get('/features', (req, res) => res.json({ voice: voiceOn(), nearby: nearbyOn(), voiceNearby: voiceOn() && voiceNearbyOn(), doctorPick: !!ctx.config.openDoctors, desk: !!ctx.config.desk, standIn: !!ctx.config.autoDoctor }));
 
   r.post('/voice/intake', auth('patient'), wrap(async (req, res) => {
     const p = store.getPatient(req.userId);
@@ -213,6 +214,26 @@ export default function voiceRoutes(r, ctx) {
     try { out = c.fixture ? null : await briefAudioFor(c, d, { lang: req.query.lang ? String(req.query.lang) : '', speed: Number(req.query.speed) || 1 }); }
     catch (e) { console.error('[voice] brief audio:', e.message); }
     if (!out?.file || !fs.existsSync(out.file)) throw new HttpError(404, 'no spoken brief for this patient yet');
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('Cache-Control', 'private, max-age=600');
+    fs.createReadStream(out.file).pipe(res);
+  }));
+
+  // What the PATIENT hears: their own summary ("this is what I will tell the doctor"), or the doctor's result,
+  // in Aarogya's voice and in the patient's language.
+  r.get('/consults/:id/summary-audio', auth('patient'), wrap(async (req, res) => {
+    const c = store.getConsult(req.params.id);
+    if (!c || c.patientId !== req.userId) throw new HttpError(404, 'consultation not found');
+    const p = store.getPatient(req.userId);
+    const i = c.intake || {};
+    const told = i.voiceKind === 'aarogya_consultation' && i.briefText ? i.briefText
+      : [i.concern && `${i.concern}${i.since && !/not said/i.test(i.since) ? `, for ${i.since}` : ''}.`, i.fever && !/not said/i.test(i.fever) && `Fever: ${i.fever}.`,
+        i.also && !/nothing else/i.test(i.also) && `Also: ${i.also}.`, i.bpSugar && !/^none$/i.test(i.bpSugar) && `BP or sugar: ${i.bpSugar}.`].filter(Boolean).join(' ');
+    const text = req.query.what === 'result' ? c.summary?.patientText || c.summary?.text || '' : told ? `This is what I will tell the doctor. ${told} Is that right?` : '';
+    let out = null;
+    try { out = c.fixture ? null : await sayFor(c, { text, language: languageName(req.query.lang || p.language), listener: 'a patient' }); }
+    catch (e) { console.error('[voice] summary audio:', e.message); }
+    if (!out?.file || !fs.existsSync(out.file)) throw new HttpError(404, 'nothing to play yet');
     res.setHeader('Content-Type', 'audio/wav');
     res.setHeader('Cache-Control', 'private, max-age=600');
     fs.createReadStream(out.file).pipe(res);
