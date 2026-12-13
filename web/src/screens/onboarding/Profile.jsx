@@ -130,6 +130,8 @@ export default function Profile() {
         <DetailRow first to="/buy/address?back=/profile" icon="location" label="Delivery address" value={address || 'Add'} testid="profile-address" />
         <DetailRow to="/login?change=1" icon="phone" label="Phone number" value="Change" testid="profile-phone" />
         <DetailRow to="/start" state={langState} icon="globe" label="Language" value={lang} testid="profile-language" />
+        {/* The doctor's side of the app on this phone (demo: join as any doctor). The patient stays signed in. */}
+        <DetailRow to="/doctor/login" icon="hospital" label="Doctor app" value="Open" testid="profile-doctor-app" />
       </div>
       <Spacer />
       <button type="button" onClick={signOut} data-testid="profile-signout"
