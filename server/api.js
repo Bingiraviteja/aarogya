@@ -1029,9 +1029,23 @@ export function buildApi() {
 
   r.get('/doctor/earnings', auth('doctor'), (req, res) => res.json(earningsFor(req.userId)));
 
+  // The doctor's own finished consultations, newest first (DocHome "Previous consultations").
+  r.get('/doctor/past', auth('doctor'), (req, res) => {
+    const mine = db.consults.filter((x) => x.doctorId === req.userId && x.status === 'sent' && !x.fixture)
+      .sort((a, b) => new Date(b.sentAt || b.createdAt) - new Date(a.sentAt || a.createdAt));
+    res.json({ total: mine.length, past: mine.slice(0, Number(req.query.limit) || 5).map((x) => {
+      const p = getPatient(x.patientId);
+      return { id: x.id, type: x.type, date: formatDate(x.sentAt || x.createdAt), name: p?.name || 'Patient', age: p?.age || null,
+        concern: x.intake?.concern || '', medicines: (x.rx?.items || []).map((m) => [m.name, m.strength].filter(Boolean).join(' ')), noMedicines: !!x.rx?.noMedicines };
+    }) });
+  });
+
+  // A patient's history: every finished consultation, with any doctor. ?all=1 includes this one (opened from the
+  // doctor's previous consultations); without it, the earlier ones only (opened for a patient waiting now).
   r.get('/doctor/consults/:id/past', auth('doctor'), (req, res) => {
     const c = loadConsult(req);
-    const past = db.consults.filter((x) => x.patientId === c.patientId && x.id !== c.id && x.status === 'sent')
+    const all = req.query.all === '1';
+    const past = db.consults.filter((x) => x.patientId === c.patientId && (all || x.id !== c.id) && x.status === 'sent')
       .sort((a, b) => new Date(b.sentAt || b.createdAt) - new Date(a.sentAt || a.createdAt))
       .map((x) => ({ ...consultView(x), date: formatDate(x.sentAt || x.createdAt) }));
     res.json({ patient: publicPatient(getPatient(c.patientId)), past });

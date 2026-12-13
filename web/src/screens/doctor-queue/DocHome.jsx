@@ -39,6 +39,7 @@ export default function DocHome() {
   const home = useResource('/api/doctor/home', { live: LIVE });
   const queue = useResource('/api/doctor/queue', { live: LIVE });
   const agenda = useResource('/api/doctor/agenda', { live: LIVE });
+  const past = useResource('/api/doctor/past?limit=5', { live: ['rx.ready', 'consult.updated'] }).data;
   const [busy, setBusy] = useState(false);
   const [toggleErr, setToggleErr] = useState(null);
 
@@ -125,6 +126,16 @@ export default function DocHome() {
         <MenuRow to="/doctor/earnings" icon="rupee" title="Earnings" sub={`${earn.count} consultation${earn.count === 1 ? '' : 's'} today`} testid="dochome-earnings"
           right={<span data-testid="dochome-earnings-total" style={{ fontSize: 17, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{rupees(earn.today)}</span>} />
       </div>
+      {past?.past?.length ? (
+        <div data-testid="dochome-past" style={{ display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
+          <h2 style={{ margin: '4px 0 0', fontSize: 17, fontWeight: 600, color: C.text }}>Previous consultations</h2>
+          {past.past.map((x, i) => (
+            <MenuRow key={x.id} to={`/doctor/c/${x.id}/past?from=home`} icon={x.type === 'visit' ? 'building' : 'phone'} testid={`dochome-past-${i}`}
+              title={`${x.name}${x.age ? `, ${x.age}` : ''}`}
+              sub={[x.date, x.concern, x.medicines.length ? x.medicines.join(', ') : x.noMedicines ? 'no medicines' : ''].filter(Boolean).join(' · ')} />
+          ))}
+        </div>
+      ) : null}
       <Spacer />
       <DocTabs current="home" />
       {features.doctorPick ? <Link to="/doctor/login" data-testid="dochome-switch" style={{ minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 600, color: C.dark }}>Join as another doctor</Link> : null}
