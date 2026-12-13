@@ -138,7 +138,7 @@ const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').re
  * The patient picked a clinic (and a doctor there). Returns { hospitalId, doctorId }, both in the store.
  * pick: { searchId, placeId, doctorName }. The clinic comes from our own search, never from the request body.
  */
-export function book({ searchId, placeId, doctorName }, { department }) {
+export function book({ searchId, placeId, doctorName }, { department, mode = 'hospital' }) {
   const s = searches.get(String(searchId || ''));
   const c = s?.clinics.find((k) => k.placeId === placeId);
   if (!c) return null;
@@ -159,19 +159,22 @@ export function book({ searchId, placeId, doctorName }, { department }) {
     insert('doctors', {
       id: did, name: dname, specialty: department || 'General Medicine', quals: doc?.qualification || '', regNo: '', council: '',
       rating: c.rating, ratings: c.ratings, years, patientsSeen: '', callbackMins: 15, languages: [], photo: null, clinic: c.name, distanceKm: c.km ?? null,
-      mode: 'hospital', hospitalId: hid, room: null, phone: '', online: false, verified: false, source: 'google', experience: doc?.experience || '', fee: doc?.fee || '',
+      mode, hospitalId: hid, room: null, phone: '', online: false, verified: false, source: 'google', experience: doc?.experience || '', fee: doc?.fee || '',
     });
   }
   if (!h.doctorId) h.doctorId = did;
   save();
   // Picked before the clinics' pages were read: the booking goes ahead, and the doctor gets their real name
   // (and qualification) as soon as the read finds who practises there.
-  if (!doc) {
+  // Named from the map listing only: the qualification and experience come with the read too.
+  if (!doc || !doc.qualification) {
     s.details.then(() => {
-      const real = c.doctors[0];
       const d = db.doctors.find((x) => x.id === did);
-      if (!real || !d || d.name !== dname) return;
-      Object.assign(d, { name: real.name, quals: real.qualification || '', experience: real.experience || '', fee: real.fee || '', years: Number(/(\d+)/.exec(real.experience || '')?.[1]) || null });
+      if (!d) return;
+      const real = doc ? c.doctors.find((x) => x.name === d.name) : d.name === dname ? c.doctors[0] : null;
+      if (!real) return;
+      const years = Number(/(\d+)/.exec(real.experience || '')?.[1]) || null;
+      Object.assign(d, { name: real.name, quals: d.quals || real.qualification || '', experience: d.experience || real.experience || '', fee: d.fee || real.fee || '', years: d.years || years });
       save();
       for (const k of db.consults.filter((x) => x.doctorId === did)) emitConsult(k, 'consult.updated');
     }).catch(() => {});
@@ -190,6 +193,6 @@ export async function suggest({ department, departmentId, lat, lng, area }) {
   const named = () => found.clinics.find((k) => k.doctors?.length);
   if (!named()) await Promise.race([searches.get(found.searchId)?.details, new Promise((r) => setTimeout(r, 10000))]);
   const c = named() || found.clinics[0];
-  const out = book({ searchId: found.searchId, placeId: c.placeId, doctorName: c.doctors?.[0]?.name || null }, { department });
+  const out = book({ searchId: found.searchId, placeId: c.placeId, doctorName: c.doctors?.[0]?.name || null }, { department, mode: 'online' });
   return out ? { ...out, searchId: found.searchId } : null;
 }
