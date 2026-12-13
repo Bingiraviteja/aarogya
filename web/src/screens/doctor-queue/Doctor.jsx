@@ -106,7 +106,7 @@ export default function Doctor() {
             : `${say.voiceOn ? 'Spoken by Aarogya' : 'Spoken summary'}${kase?.on ? ` in ${kase.language}` : ''} · ${briefSeconds(c.intake?.briefText)} seconds`}</span>
         </span>
       </button>
-      {k ? (
+      {kase?.language && say.voiceOn ? (
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: C.muted }}>
           Brief language
           <select value={kase.language} onChange={(e) => setLang(e.target.value)} data-testid="doctor-brief-lang"
@@ -129,10 +129,23 @@ export default function Doctor() {
           ) : null}
         </Card>
       ) : null}
-      <Card>
-        <h2 style={T.h2}>Summary from Aarogya</h2>
-        <FactsGrid intake={c.intake} />
-      </Card>
+      {!k?.consultation && kase?.brief ? (
+        <Card>
+          <h2 style={T.h2}>Brief from Aarogya</h2>
+          <div data-testid="doctor-brief-text" style={{ fontSize: 15, lineHeight: 1.6 }}>{kase.brief.text}</div>
+        </Card>
+      ) : null}
+      {kase?.brief ? (
+        <details style={{ border: `1px solid ${C.border}`, borderRadius: 14, padding: '0 14px' }}>
+          <summary style={{ minHeight: 48, display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 600, color: C.dark, cursor: 'pointer' }}>Short facts</summary>
+          <div style={{ paddingBottom: 14 }}><FactsGrid intake={c.intake} /></div>
+        </details>
+      ) : (
+        <Card>
+          <h2 style={T.h2}>Summary from Aarogya</h2>
+          <FactsGrid intake={c.intake} />
+        </Card>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <RowLink to={`/doctor/c/${cid}/past`} icon="clock" testid="doctor-past">Past consultations{pastCount === undefined ? '' : ` (${pastCount})`}</RowLink>
         <RowLink to={`/doctor/c/${cid}/reports`} icon="file" testid="doctor-reports">Reports from the patient ({reports.length})</RowLink>

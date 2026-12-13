@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { voiceOn, mods, ensureVoiceUser, voiceUserId, patientIdOf, voiceHome, waitForFiling, touchBackup, oneAtATime, memoryReminders as medPlans } from '../voice.js';
-import { caseFor, briefAudioFor, briefLanguage, sayFor } from '../voice-clinic.js';
+import { caseFor, briefAudioFor, briefLanguage, sayFor, inLanguage, patientSummaryText, prewarm } from '../voice-clinic.js';
 import { languageName } from '../voice.js';
 import { intakeFrom, withRecord } from '../voice-live.js';
 
@@ -176,7 +176,7 @@ export default function voiceRoutes(r, ctx) {
     const p = store.getPatient(req.userId);
     const lines = (Array.isArray(req.body.lines) ? req.body.lines : []).slice(0, 400)
       .map((l) => ({ who: l.who === 'patient' ? 'patient' : 'nurse', text: String(l.text || '').slice(0, 2000) })).filter((l) => l.text);
-    const card = await intakeFrom(lines, null, req.body.language || p.language, p.name);
+    const card = await intakeFrom(lines, null, req.body.language || p.language, p);
     let rec = null;
     if (voiceOn()) {
       // The dropped conversation still ended on the server and its record is being written: use it if it arrives.
@@ -204,7 +204,11 @@ export default function voiceRoutes(r, ctx) {
     const d = store.getDoctor(req.userId);
     const lang = briefLanguage(d, req.query.lang ? String(req.query.lang) : '');
     const kase = c.fixture ? null : await caseFor(c, d, lang);
-    res.json({ on: !!kase, language: lang, case: kase });
+    // The brief the doctor reads and hears: the paragraph from the patient's talk, in the doctor's language. Always.
+    const english = kase?.consultation?.brief || c.intake?.briefText || '';
+    let shown = kase?.consultation?.brief_in_language || english;
+    if (voiceOn() && !c.fixture && !kase?.consultation && english) { try { shown = await inLanguage(c, english, lang, 'a doctor'); } catch { /* English */ } }
+    res.json({ on: !!kase, language: lang, case: kase, brief: english ? { english, text: shown } : null });
   }));
 
   r.get('/doctor/consults/:id/brief-audio', auth('doctor'), wrap(async (req, res) => {
@@ -225,11 +229,7 @@ export default function voiceRoutes(r, ctx) {
     const c = store.getConsult(req.params.id);
     if (!c || c.patientId !== req.userId) throw new HttpError(404, 'consultation not found');
     const p = store.getPatient(req.userId);
-    const i = c.intake || {};
-    const told = i.voiceKind === 'aarogya_consultation' && i.briefText ? i.briefText
-      : [i.concern && `${i.concern}${i.since && !/not said/i.test(i.since) ? `, for ${i.since}` : ''}.`, i.fever && !/not said/i.test(i.fever) && `Fever: ${i.fever}.`,
-        i.also && !/nothing else/i.test(i.also) && `Also: ${i.also}.`, i.bpSugar && !/^none$/i.test(i.bpSugar) && `BP or sugar: ${i.bpSugar}.`].filter(Boolean).join(' ');
-    const text = req.query.what === 'result' ? c.summary?.patientText || c.summary?.text || '' : told ? `This is what I will tell the doctor. ${told} Is that right?` : '';
+    const text = patientSummaryText(c, req.query.what === 'result' ? 'result' : 'summary');
     let out = null;
     try { out = c.fixture ? null : await sayFor(c, { text, language: languageName(req.query.lang || p.language), listener: 'a patient' }); }
     catch (e) { console.error('[voice] summary audio:', e.message); }
@@ -244,6 +244,8 @@ export default function voiceRoutes(r, ctx) {
     const language = String(req.body.language || 'English').replace(/[^A-Za-z ]/g, '').slice(0, 30) || 'English';
     d.briefLanguage = language;
     store.save();
+    // Their waiting patients' briefs are made ready in the new language straight away.
+    for (const c of store.db.consults) if (c.doctorId === d.id && ['requested', 'suggested', 'missed', 'pending', 'booked', 'checked_in', 'turn'].includes(c.status)) prewarm(c);
     res.json({ briefLanguage: language });
   });
 

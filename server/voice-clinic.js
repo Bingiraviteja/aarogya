@@ -62,12 +62,34 @@ export async function briefAudioFor(consult, doctor, { lang, speed = 1 } = {}) {
   return out; // { file, … }
 }
 
+/** English text put into the listener's language once, and kept: what is shown and what is spoken are the same words. */
+export async function inLanguage(consult, text, language = 'English', listener = 'a patient') {
+  if (!ok() || !String(text || '').trim() || /^english$/i.test(language)) return text;
+  const { vid, voice } = await ready(consult);
+  const dir = path.join(voiceHome(), 'records', vid, 'files');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `text_${crypto.createHash('sha1').update(`${language}|${text}`).digest('hex').slice(0, 14)}.txt`);
+  if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
+  const r = await voice.flash.flash({ temperature: 0, noThinking: true,
+    system: `You put a short note into ${language}, to be read aloud to ${listener} in India. Keep every fact. Use the everyday spoken ${language} people really use, keeping the English medical words they would use. Medicine names, numbers and quoted words stay exactly as they are. Return only the ${language} text.`,
+    prompt: text });
+  const out = (r.text || '').trim() || text;
+  fs.writeFileSync(file, out);
+  return out;
+}
+
 /**
  * Anything the app says aloud is said by Aarogya's own voice, in the listener's language: never by the phone's
  * built-in reading voice. text is English; it is put into `language` first (kept beside the audio), spoken once,
  * and served from disk after that. speed 1.25 = a quarter faster with the pitch kept (needs ffmpeg).
  */
-export async function sayFor(consult, { text, language = 'English', speed = 1, listener = 'a patient' }) {
+const making = new Map(); // audio being made right now: a second ask waits for the first instead of making it twice
+export function sayFor(consult, opts) {
+  const key = `${consult.patientId}|${opts.language || 'English'}|${opts.speed || 1}|${opts.text}`;
+  if (!making.has(key)) making.set(key, sayOnce(consult, opts).finally(() => making.delete(key)));
+  return making.get(key);
+}
+async function sayOnce(consult, { text, language = 'English', speed = 1, listener = 'a patient' }) {
   if (!ok() || !String(text || '').trim()) return null;
   const { vid, voice } = await ready(consult);
   const dir = path.join(voiceHome(), 'records', vid, 'files');
@@ -75,13 +97,7 @@ export async function sayFor(consult, { text, language = 'English', speed = 1, l
   const key = crypto.createHash('sha1').update(`${language}|${text}`).digest('hex').slice(0, 14);
   const base = path.join(dir, `say_${key}.wav`);
   if (!fs.existsSync(base)) {
-    let words = text;
-    if (!/^english$/i.test(language)) {
-      const r = await voice.flash.flash({ temperature: 0, noThinking: true,
-        system: `You put a short note into ${language}, to be read aloud to ${listener} in India. Keep every fact. Use the everyday spoken ${language} people really use, keeping the English medical words they would use. Medicine names, numbers and quoted words stay exactly as they are. Return only the ${language} text.`,
-        prompt: text });
-      words = (r.text || '').trim() || text;
-    }
+    const words = await inLanguage(consult, text, language, listener);
     const s = await voice.speak.speak(words, language);
     if (!s.pcm.length) throw new Error('no audio came back');
     fs.writeFileSync(base, voice.speak.wav24(s.pcm));
@@ -95,6 +111,33 @@ export async function sayFor(consult, { text, language = 'English', speed = 1, l
     catch { return { file: base }; }
   }
   return { file: fast };
+}
+
+/** What the patient hears on "My summary": what Aarogya understood, then the check. English; sayFor puts it in their language. */
+export function patientSummaryText(c, what = 'summary') {
+  const i = c.intake || {};
+  if (what === 'result') return c.summary?.patientText || c.summary?.text || '';
+  if (i.forPatient) return `${i.forPatient} I will tell the doctor this. Is that right?`;
+  const told = [i.concern && !/not said/i.test(i.concern) && `${i.concern}${i.since && !/not said/i.test(i.since) ? `, for ${i.since}` : ''}.`, i.fever && !/not said/i.test(i.fever) && `Fever: ${i.fever}.`,
+    i.also && !/nothing else/i.test(i.also) && `Also: ${i.also}.`, i.bpSugar && !/^none$/i.test(i.bpSugar) && `BP or sugar: ${i.bpSugar}.`].filter(Boolean).join(' ');
+  return told ? `This is what I will tell the doctor. ${told} Is that right?` : '';
+}
+
+/**
+ * Get everything that will be played ready BEFORE anyone taps play: the doctor's brief (their language, a quarter
+ * faster) and the patient's own summary (their language). Saying something the first time takes about 15 seconds;
+ * done here, in the background, the moment the talk is over or the doctor is known, a tap plays at once.
+ */
+export function prewarm(consult) {
+  if (!ok() || consult.fixture) return;
+  (async () => {
+    const patient = getPatient(consult.patientId);
+    const doctor = consult.doctorId ? getDoctor(consult.doctorId) : null;
+    const jobs = [];
+    if (patient) jobs.push(sayFor(consult, { text: patientSummaryText(consult), language: languageName(patient.language), listener: 'a patient' }));
+    if (doctor) jobs.push(briefAudioFor(consult, doctor, { speed: 1.25 }), caseFor(consult, doctor));
+    await Promise.allSettled(jobs);
+  })().catch(() => {});
 }
 
 // ---------------------------------------------------------------- the draft, in the app's shape

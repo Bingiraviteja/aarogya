@@ -27,7 +27,7 @@ import { isToday, slotLabel, formatTime, minutesSince, nextSlot, tomorrowAt, for
 import { ONLINE_FEE, earliestSlot } from './seed.js';
 import { ensureVoiceUser } from './voice.js';
 import { doctorFor } from './doctors.js';
-import { draftFor } from './voice-clinic.js';
+import { draftFor, prewarm } from './voice-clinic.js';
 import { interpretedDraft } from './voice-interpret.js';
 import { readReport } from './flows/voice.js';
 
@@ -484,6 +484,7 @@ export function buildApi() {
       room: null, call: null, summary: null, rx: null, followUp: null, rating: null, fee: type === 'call' ? ONLINE_FEE : null,
       followUpOf: req.body.followUpOf || null,
     });
+    prewarm(c); // the brief and the patient's summary are spoken once now, so a tap on play is instant later
     res.status(201).json(consultView(c));
   });
 
@@ -491,8 +492,11 @@ export function buildApi() {
 
   r.patch('/consults/:id/intake', auth('patient'), (req, res) => {
     const c = loadConsult(req);
+    const sentBrief = req.body?.briefText;
     c.intake = { ...c.intake, ...(req.body || {}) };
-    c.intake.briefText = briefFor(c.intake, getPatient(c.patientId));
+    // A spoken talk carries its own paragraph brief; only a typed form gets the brief built from its fields.
+    if (!(c.intake.source === 'voice' && (sentBrief || c.intake.briefText))) c.intake.briefText = briefFor(c.intake, getPatient(c.patientId));
+    prewarm(c);
     save();
     emitConsult(c, 'consult.updated');
     res.json(consultView(c));
@@ -736,6 +740,7 @@ export function buildApi() {
     c.requestedAt = nowIso();
     save();
     if (prevDoctor && prevDoctor !== c.doctorId) emit([prevDoctor], { type: 'doctor.queue', consultId: c.id, data: { status: 'moved' } });
+    prewarm(c); // the hospital doctor's brief, in that doctor's language
     emitConsult(c, 'consult.updated');
     sim.afterVisitRequested(c);
     res.status(201).json(consultView(c));

@@ -25,6 +25,8 @@ export default function Room() {
   // The brief is spoken by Aarogya, in this doctor's language, a quarter faster than speech.
   const say = useSay(`/api/doctor/consults/${cid}/brief-audio?speed=1.25`, { role: 'doctor', fallbackText: c?.intake?.briefText || '' });
   const features = useResource('/api/features').data || {};
+  const kaseRes = useResource(`/api/doctor/consults/${cid}/case`);
+  const kase = kaseRes.data;
   const brief = { playing: say.playing, preparing: say.preparing, toggle: say.toggle, available: !!c?.intake?.briefText, error: say.error };
   const [busy, setBusy] = useState(null);
   const [err, setErr] = useState(null);
@@ -84,8 +86,20 @@ export default function Room() {
           <span style={{ fontSize: 14, color: C.muted }}>{brief.error || (brief.preparing ? 'About 15 seconds the first time' : 'From their talk with Aarogya, in your language')}</span>
         </span>
       </button>
-      <DoctorLanguage onChange={() => refetch()} />
-      <FactsCard intake={c.intake} title="Summary from Aarogya" />
+      <DoctorLanguage onChange={() => { refetch(); kaseRes.refetch(); }} />
+      {kase?.brief ? (
+        <>
+          <div data-testid="room-brief-text" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16, border: `1px solid ${C.border}`, borderRadius: 16 }}>
+            <div style={{ fontSize: 16, fontWeight: 600 }}>Brief from Aarogya</div>
+            <div style={{ fontSize: 15, lineHeight: 1.6 }}>{kase.brief.text}</div>
+            {kase.case?.consultation?.not_covered?.length ? <div style={{ fontSize: 14, lineHeight: 1.5, color: C.muted }}>Aarogya did not ask about: {kase.case.consultation.not_covered.join('; ')}</div> : null}
+          </div>
+          <details style={{ border: `1px solid ${C.border}`, borderRadius: 14, padding: '0 14px' }}>
+            <summary style={{ minHeight: 48, display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 600, color: C.dark, cursor: 'pointer' }}>Short facts</summary>
+            <div style={{ paddingBottom: 14 }}><FactsCard intake={c.intake} title="" /></div>
+          </details>
+        </>
+      ) : <FactsCard intake={c.intake} title="Summary from Aarogya" />}
       <Link to={`/doctor/c/${cid}/past`} data-testid="room-past" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '10px 16px', border: `1px solid ${C.border}`,
         borderRadius: 12, background: C.white, color: C.text, boxSizing: 'border-box', textDecoration: 'none' }}>
         <Icon name="clock" size={22} color={C.green} />

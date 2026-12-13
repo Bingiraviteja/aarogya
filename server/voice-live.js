@@ -90,29 +90,46 @@ async function romanize(text) {
   }
 }
 
-/** The five lines of the patient's card (MySummary, the doctor's queue), from what was said. */
-export async function intakeFrom(transcript, reason, language, name) {
+/**
+ * From what was said: the paragraph brief the doctor hears (the same specification as the voice backend's own
+ * record, prompt/record_aarogya.md "doctor_brief"), what Aarogya tells the patient it understood, and the short
+ * facts. The backend's record, when it is a consultation, replaces the brief with its own (withRecord below);
+ * this one makes sure a doctor never hears a row of form fields when that record is missing or was filed as
+ * a plain conversation.
+ * patient: { name, age, sex }. known: Aarogya's notes about them before this conversation (may be empty).
+ */
+export async function intakeFrom(transcript, reason, language, patient = {}, known = '') {
+  const who = typeof patient === 'string' ? { name: patient } : patient || {};
   const lines = (transcript || []).filter((t) => t.text?.trim());
   const text = lines.map((t) => `${t.who === 'patient' ? 'patient' : 'Aarogya'}: ${t.text}`).join('\n');
   const base = { concern: reason || 'Not said', since: 'Not said', fever: 'Not said', also: 'Nothing else', bpSugar: 'None' };
   let fields = base;
+  let brief = '';
+  let forPatient = '';
   if (config.ai && lines.some((l) => l.who === 'patient')) {
     try {
       const out = await gemini({
-        system: `You read a conversation between Aarogya (a health app's assistant) and a patient, and fill a short card for the doctor in plain English.
-Fields: concern (the main problem, a few words), since (how long), fever (temperature if said, else "No fever" or "Not measured"),
-also (other symptoms in a few words, or "Nothing else"), bpSugar (BP, sugar or regular medicines, or "None").
-Use only what the patient said. Return JSON {concern, since, fever, also, bpSugar}.`,
-        parts: [{ text }],
+        system: `You read a conversation between Aarogya (a health app's assistant) and a patient in India, and write three things in plain English. Use only what was said and the saved context given; never add or guess.
+
+brief: what the doctor will hear before the consultation. Plain spoken English, at most 90 words, one paragraph, no headings or lists, written to be listened to. Order: who the patient is (age, sex, and the long-term conditions and regular medicines from the saved context that matter here), the problem in a line with the person's key phrase quoted, since when, what stands out from the history, what they have tried, what worries them. Facts only. If something important was not asked, say it was not covered. If they described no health problem at all, say that in one sentence.
+
+forPatient: what Aarogya says back to the patient to check it understood, two or three short warm sentences that start with "You told me". No advice, no diagnosis.
+
+Short facts: concern (the main problem, a few words), since (how long), fever (temperature if said, else "No fever" or "Not measured"), also (other symptoms in a few words, or "Nothing else"), bpSugar (BP, sugar or regular medicines, or "None").
+
+Return JSON {brief, forPatient, concern, since, fever, also, bpSugar}.`,
+        parts: [{ text: `Patient: ${[who.name, who.age && `${who.age} years`, who.sex].filter(Boolean).join(', ') || 'name not known'}\n\nSaved context:\n${known || 'Nothing saved yet.'}\n\nConversation:\n${text}` }],
         temperature: 0,
         timeoutMs: 20000,
       });
-      if (out?.concern) fields = { ...base, ...out };
+      if (out?.concern) fields = { ...base, concern: out.concern, since: out.since || base.since, fever: out.fever || base.fever, also: out.also || base.also, bpSugar: out.bpSugar || base.bpSugar };
+      brief = String(out?.brief || '').trim();
+      forPatient = String(out?.forPatient || '').trim();
     } catch (e) {
       console.error('[voice] intake card failed:', e.message);
     }
   }
-  return { ...fields, language, transcript: lines, briefText: briefFor(fields, { name }), briefAudioUrl: null, source: 'voice' };
+  return { ...fields, language, transcript: lines, briefText: brief || briefFor(fields, { name: who.name }), forPatient, briefAudioUrl: null, source: 'voice' };
 }
 
 /** Put what the voice backend's own record says on top of the card: its brief is the one the doctor hears. */
@@ -190,8 +207,8 @@ export function attachVoice(server, { resolveToken, store }) {
       const transcript = s.log.transcript.map((t) => ({ who: t.role === 'user' ? 'patient' : 'nurse', text: clean(t.text) }));
       // The card's five lines and the backend's own record are written side by side; the record's brief wins.
       const [card, rec] = await Promise.all([
-        intakeFrom(transcript, state.reason, language, patient.name),
-        Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 25000))]),
+        intakeFrom(transcript, state.reason, language, patient, s.known?.text || ''),
+        Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 8000))]), // the card has its own brief; do not keep the patient waiting for the record
       ]);
       const intake = withRecord(card, rec);
       if (state.mode) intake.noDoctor = false; // they asked for a doctor or a visit

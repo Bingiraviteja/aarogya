@@ -59,7 +59,15 @@ export default function MySummary() {
         </span>
       </button>
       {note ? <div role="status" style={{ fontSize: 14, color: C.muted }}>{note}</div> : null}
-      <FactsCard intake={c.intake} />
+      {c.intake?.forPatient ? (
+        <div data-testid="summary-paragraph" style={{ padding: 16, borderRadius: 16, background: C.tint, fontSize: 16, lineHeight: 1.6 }}>{c.intake.forPatient}</div>
+      ) : null}
+      {c.intake?.forPatient ? (
+        <details style={{ border: `1px solid ${C.border}`, borderRadius: 14, padding: '0 14px' }}>
+          <summary style={{ minHeight: 48, display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 600, color: C.dark, cursor: 'pointer' }}>Short facts the doctor also sees</summary>
+          <div style={{ paddingBottom: 14 }}><FactsCard intake={c.intake} title="" /></div>
+        </details>
+      ) : <FactsCard intake={c.intake} />}
       <Link to={`/reports/add?cid=${cid}&back=/c/${cid}/summary`} data-testid="summary-reports"
         style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, boxSizing: 'border-box', padding: '10px 16px', border: `1px solid ${C.border}`, background: C.white,
           borderRadius: 12, color: C.text, textDecoration: 'none' }}>
