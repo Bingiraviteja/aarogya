@@ -48,6 +48,7 @@ export function startLiveIntake({ language, script, onLine, onListening, onDone,
   let stopped = false; // this conversation is over (finished, left, or could not start)
   let started = false; // the server said ready at least once
   let dropped = false; // the connection went away mid-conversation
+  let sessionId = null; // this talk's id on the server, so finishing uses this talk's write-up and no other
   let holdMode = false;
   let index = 0;
   const open = { user: null, agent: null }; // the caption line being spoken, per side
@@ -179,6 +180,7 @@ export function startLiveIntake({ language, script, onLine, onListening, onDone,
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.type === 'ready') {
         started = true; live = true;
+        sessionId = m.session_id || sessionId;
         onListening && onListening(true);
         status({ ready: true });
         // Only when the nearby tools are switched on for the voice agent (off by default). The location prompt can
@@ -216,7 +218,7 @@ export function startLiveIntake({ language, script, onLine, onListening, onDone,
     status({ finishing: true });
     const lines = [...said.values()];
     try {
-      const out = await api.post('/api/voice/intake', { lines, language }, { role: 'patient' });
+      const out = await api.post('/api/voice/intake', { lines, language, sessionId }, { role: 'patient' });
       onDone && onDone({ ...out.intake, mode: out.mode || 'call' });
     } catch (e) {
       status({ error: e.message || 'Could not finish. Try again.' });

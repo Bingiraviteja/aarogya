@@ -21,7 +21,7 @@ import crypto from 'node:crypto';
 import { voiceOn, mods, ensureVoiceUser, voiceUserId, patientIdOf, voiceHome, waitForFiling, touchBackup, oneAtATime, memoryReminders as medPlans } from '../voice.js';
 import { caseFor, briefAudioFor, briefLanguage, sayFor, inLanguage, patientSummaryText, prewarm } from '../voice-clinic.js';
 import { languageName } from '../voice.js';
-import { intakeFrom, withRecord } from '../voice-live.js';
+import { intakeFrom, withRecord, noProblem } from '../voice-live.js';
 
 const nearbyOn = () => (process.env.NEARBY || 'off').toLowerCase() === 'on';
 const voiceNearbyOn = () => (process.env.VOICE_PLUGINS || '').split(',').map((s) => s.trim()).includes('nearby');
@@ -184,19 +184,26 @@ export default function voiceRoutes(r, ctx) {
     const p = store.getPatient(req.userId);
     const lines = (Array.isArray(req.body.lines) ? req.body.lines : []).slice(0, 400)
       .map((l) => ({ who: l.who === 'patient' ? 'patient' : 'nurse', text: String(l.text || '').slice(0, 2000) })).filter((l) => l.text);
+    // Nothing said by the person: there is nothing for a doctor. Back to Home, no consultation.
+    if (!lines.some((l) => l.who === 'patient')) return res.json({ intake: { noDoctor: true, said: '' }, mode: 'call' });
     const card = await intakeFrom(lines, null, req.body.language || p.language, p);
     let rec = null;
-    if (voiceOn()) {
+    const sessionId = String(req.body.sessionId || '');
+    // Only this talk's own write-up (by its session id). Never one from an earlier talk: a talk that never reached
+    // the server has no write-up.
+    if (voiceOn() && sessionId) {
       // The dropped conversation still ended on the server and its record is being written: use it if it arrives.
       try {
         const vid = voiceUserId(p);
         await waitForFiling(vid, 20000);
         const { records } = await mods();
-        rec = records.listRecords(vid).filter((x) => ['aarogya_consultation', 'conversation'].includes(x.kind) && Date.now() - new Date(x.created_at) < 5 * 60000)
-          .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] || null;
+        rec = records.listRecords(vid).find((x) => ['aarogya_consultation', 'conversation'].includes(x.kind) && x.session_id === sessionId) || null;
       } catch { /* the card alone */ }
     }
-    res.json({ intake: withRecord(card, rec), mode: 'call' });
+    const intake = withRecord(card, rec);
+    // No write-up to say whether a doctor is needed: the card decides. No health problem described → Home.
+    if (!rec && noProblem(intake)) intake.noDoctor = true;
+    res.json({ intake, mode: 'call' });
   }));
 
   // ---- the doctor, before the consultation

@@ -54,6 +54,12 @@ function appTools(session, state) {
   const original = session.tools.run.bind(session.tools);
   session.tools.run = (name, args = {}) => {
     if (name === 'find_slots' || name === 'book_visit') {
+      // The department it names here, when neither its card nor the reader gave one ("neurologist" → Neurology).
+      if (!departmentOf(session)) {
+        const id = String(args.department_id || '').toLowerCase().replace(/[^a-z]/g, '');
+        const d = Object.values(departmentById).find((x) => { const k = x.id.replace(/_/g, ''); return id && (k === id || id.startsWith(k.slice(0, 6)) || k.startsWith(id.slice(0, 6))); });
+        if (d) session.tools.state.department = { id: d.id, name: d.name, reason: '', see_today: false };
+      }
       const dep = departmentOf(session)?.name || 'General Medicine';
       state.mode = 'call'; // the next screen offers both
       state.reason = args.reason || state.reason;
@@ -76,7 +82,7 @@ function appTools(session, state) {
 // as soon as the person asks for a doctor, a quiet note (never shown, never a turn of its own) tells it to wrap up
 // on its next reply.
 const MAX_QUESTIONS = Number(process.env.TALK_MAX_QUESTIONS || 3);
-const WRAP_NOTE = '(A note from the app, not from the person. Do not read it out or mention it.) Stop asking questions now, apart from an urgent danger sign they have just raised. You already have what you need: do not call consult_card again. In your next reply, straight away: say back what you understood in two short sentences, tell them the kind of doctor and why in one line, and ask if they would like to see the best doctors for this. When they agree, call find_slots.';
+const WRAP_NOTE = '(A note from the app, not from the person. Do not read it out or mention it.) Stop asking questions now, apart from an urgent danger sign they have just raised. If you have not called consult_card in this conversation yet, call it once now for the kind of doctor; otherwise do not call it again. In your next reply: say back what you understood in two short sentences, tell them the kind of doctor and why in one line, and ask if they would like to see the best doctors for this. When they agree, call find_slots.';
 function quietNote(s, text) {
   s.sendRaw({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: false } });
   s.log.events.push({ kind: 'app_note', at: new Date().toISOString(), text: text.slice(0, 120) });
@@ -152,19 +158,29 @@ forPatient: what Aarogya says back to the patient to check it understood, two or
 
 Short facts: concern (the main problem, a few words), since (how long), fever (temperature if said, else "No fever" or "Not measured"), also (other symptoms in a few words, or "Nothing else"), bpSugar (BP, sugar or regular medicines, or "None").
 
-Return JSON {brief, forPatient, concern, since, fever, also, bpSugar}.`,
+healthProblem: true if they described a health problem, symptom or worry that a doctor should look at. False if they only asked something (a reminder, which medicine to take, a report), set a reminder, chatted, or said nothing about their health.
+
+Return JSON {brief, forPatient, concern, since, fever, also, bpSugar, healthProblem}.`,
         parts: [{ text: `Patient: ${[who.name, who.age && `${who.age} years`, who.sex].filter(Boolean).join(', ') || 'name not known'}\n\nSaved context:\n${known || 'Nothing saved yet.'}\n\nConversation:\n${text}` }],
         temperature: 0,
         timeoutMs: 20000,
+        thinkingLevel: 'LOW', // with the default long thinking this card took 6-20 s and sometimes timed out
       });
       if (out?.concern) fields = { ...base, concern: out.concern, since: out.since || base.since, fever: out.fever || base.fever, also: out.also || base.also, bpSugar: out.bpSugar || base.bpSugar };
       brief = String(out?.brief || '').trim();
+      if (typeof out?.healthProblem === 'boolean') fields = { ...fields, healthProblem: out.healthProblem };
       forPatient = String(out?.forPatient || '').trim();
     } catch (e) {
       console.error('[voice] intake card failed:', e.message);
     }
   }
   return { ...fields, language, transcript: lines, briefText: brief || briefFor(fields, { name: who.name }), forPatient, briefAudioUrl: null, source: 'voice' };
+}
+
+/** The card says there is nothing for a doctor: they only asked something, set a reminder or chatted. */
+// Only a clear "no" counts: if the card could not be written, the doctor page is shown as before.
+export function noProblem(intake) {
+  return intake?.healthProblem === false;
 }
 
 /** Put what the voice backend's own record says on top of the card: its brief is the one the doctor hears. */
@@ -272,7 +288,7 @@ export function attachVoice(server, { resolveToken, store }) {
         return intake;
       };
       // The card's five lines and the backend's own record are written side by side; the record's brief wins.
-      const written = Promise.all([
+      const writeCard = () => Promise.all([
         intakeFrom(transcript, state.reason, language, patient, s.known?.text || ''),
         Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 8000))]), // the card has its own brief; do not keep the patient waiting for the record
       ]).then(([card, rec]) => withLive(withRecord(card, rec)));
@@ -286,10 +302,22 @@ export function attachVoice(server, { resolveToken, store }) {
           language, transcript: transcript.filter((t) => t.text), briefText: '', briefAudioUrl: null, source: 'voice', voiceSessionId: s.id, writing: true });
         send({ type: 'intake', intake: quick, mode: state.mode || 'call' });
         setTimeout(() => sock.close(), 300);
-        written.then((full) => fillLater(s.id, full)).catch((e) => console.error('[voice] card after the talk:', e.message));
+        writeCard().then((full) => fillLater(s.id, full)).catch((e) => console.error('[voice] card after the talk:', e.message));
         return;
       }
-      const intake = await written;
+      // They ended it themselves. Nothing said by them: nothing for a doctor. Else wait for this talk's write-up
+      // (it says whether it was a consultation or a question), and without it let the card decide.
+      if (!transcript.some((t) => t.who === 'patient' && t.text)) {
+        send({ type: 'intake', intake: { noDoctor: true, said: '' }, mode: 'call' });
+        setTimeout(() => sock.close(), 300);
+        return;
+      }
+      const [card2, rec2] = await Promise.all([
+        intakeFrom(transcript, state.reason, language, patient, s.known?.text || ''),
+        Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 20000))]),
+      ]);
+      const intake = withLive(withRecord(card2, rec2));
+      if (!rec2 && !state.mode && noProblem(intake)) intake.noDoctor = true;
       send({ type: 'intake', intake, mode: state.mode || 'call' });
       setTimeout(() => sock.close(), 300);
     };
@@ -321,7 +349,8 @@ export function attachVoice(server, { resolveToken, store }) {
       // Count Aarogya's questions from the first one after the greeting; wrap up after MAX_QUESTIONS.
       const agentLines = s.log.transcript.filter((t) => t.role === 'agent');
       const last = agentLines.at(-1);
-      if (agentLines.length > 1 && last && last !== state.lastCounted && /\?\s*$/.test(clean(last.text))) {
+      const greeting = /I'?m Aarogya|good to hear from you|what'?s troubling you|what brings you/i.test(clean(last?.text || ''));
+      if (agentLines.length > 1 && last && last !== state.lastCounted && !greeting && /\?\s*$/.test(clean(last.text))) {
         state.lastCounted = last;
         state.questions = (state.questions || 0) + 1;
         if (state.questions >= MAX_QUESTIONS) wrapUp(s, state, `${state.questions} questions`);
