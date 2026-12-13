@@ -20,7 +20,8 @@ export function PdfScreen({ visit = false }) {
   const [previewAt] = useState(() => new Date().toISOString());
 
   const needsDraft = !!c && !c.rx && !c.summary?.text && ['ended', 'in_room'].includes(c.status);
-  const writing = !!c?.writingDraft; // the server is writing the final draft from the whole recording
+  const writing = !!c?.writingDraft && c?.status !== 'sent'; // the server is writing the final draft from the whole recording
+  const loading = needsDraft || writing; // show "writing…" instead of a placeholder; Send waits for it
 
   // Visit ended but nothing drafted yet (RoomLive upload lost / other device): ask the server to draft.
   useEffect(() => {
@@ -72,9 +73,9 @@ export function PdfScreen({ visit = false }) {
   return (
     <Screen testid={visit ? 'roompdf' : 'docpdf'} bg={C.tint} gap={14}>
       <SentToast show={toast} title={`Sent to ${name}`} sub={sentSub} onHide={() => setToast(false)} />
-      <Header back={back} title="Prescription.pdf" sub={sent ? '1 page · sent' : needsDraft ? 'Being written…' : writing ? 'Updating from the whole visit…' : '1 page · ready to send'} testid="pdf-back" />
+      <Header back={back} title="Prescription.pdf" sub={sent ? '1 page · sent' : loading ? 'Being written…' : '1 page · ready to send'} testid="pdf-back" />
 
-      {needsDraft ? (
+      {loading ? (
         <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20, borderRadius: 6, background: C.white, border: `1px solid ${C.border}` }}>
           {draftErr ? <ErrorBox error={draftErr} onRetry={() => { asked.current = false; setDraftErr(null); refetch(); }} /> : (
             <div role="status" data-testid="pdf-drafting" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, color: C.muted }}><Spinner size={24} />Aarogya is writing the prescription…</div>
@@ -88,7 +89,7 @@ export function PdfScreen({ visit = false }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {err ? <ErrorBox error={err} /> : null}
         {cancelled ? <div role="status" style={{ fontSize: 15, color: C.dangerText, textAlign: 'center' }}>This consultation was cancelled.</div> : null}
-        {!sent && !cancelled ? <PrimaryButton onClick={send} loading={busy} disabled={needsDraft} testid="pdf-send">Send to {name}</PrimaryButton> : null}
+        {!sent && !cancelled ? <PrimaryButton onClick={send} loading={busy} disabled={loading} testid="pdf-send">Send to {name}</PrimaryButton> : null}
         {sent ? <SentBar name={name} /> : null}
         {sent ? <SecondaryButton to="/doctor/requests" testid="pdf-next">Next patient</SecondaryButton> : null}
         {!sent && !cancelled ? <SecondaryButton to={back} testid="pdf-change">Change something</SecondaryButton> : null}

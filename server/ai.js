@@ -143,7 +143,7 @@ Intake: ${JSON.stringify({ concern: i.concern, since: i.since, fever: i.fever, a
     const out = await gemini({
       // Low thinking: about 4 s for a two-minute visit instead of 6-10 s (up to 45 s when several ran at once), and on
       // Harshitha's visit it kept what the doctor actually said where the default left it out.
-      thinkingLevel: 'LOW',
+      thinkingLevel: 'MINIMAL', // the least thinking: the prescription must come quickly
       system: CLINIC_SYSTEM,
       parts: [
         { text: `Task: this is a recording of a consultation between a doctor and a patient (who may speak Telugu, Hindi or another Indian language mixed with English).
