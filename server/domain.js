@@ -9,6 +9,7 @@ import { saveFile } from './files.js';
 import { formatTime, slotLabel, medName } from '../web/src/ui/format.js';
 import { MEDICINE_PRICES, DELIVERY_FEE, earliestSlot } from './seed.js';
 import { afterSent, noteVisit, closeVisit } from './voice-clinic.js';
+import { NAMES } from './doctors.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -24,9 +25,24 @@ export function publicPatient(p) {
   return { id, name, age, sex, language, script, phone, address, location, langLearned };
 }
 
+// Portraits for the app's own demo doctors (web/public/assets/doctors): the seeded doctors by hand, the invented
+// department doctors by their place in NAMES (which alternates woman, man). Real doctors found on Google Maps get no
+// portrait (their initials show): a face that is not theirs would mislead.
+const WOMEN = [1, 4, 6, 7], MEN = [2, 3, 5, 8];
+const SEEDED = { d_anitha: 4, d_karthik: 5, d_meena: 6 };
+const portrait = (n) => `/assets/doctors/doctor-${n}.jpg`;
+export function photoFor(d) {
+  if (!d || d.source === 'google') return null;
+  if (SEEDED[d.id]) return portrait(SEEDED[d.id]);
+  const i = NAMES.findIndex((n) => `Dr. ${n}` === d.name);
+  if (i < 0) return null;
+  const pool = i % 2 === 0 ? WOMEN : MEN;
+  return portrait(pool[Math.floor(i / 2) % pool.length]);
+}
+
 export function publicDoctor(d) {
   if (!d) return null;
-  return { ...d };
+  return { ...d, photo: d.photo || photoFor(d) };
 }
 
 export function hospitalView(h, now = new Date()) {

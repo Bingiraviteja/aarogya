@@ -5,7 +5,8 @@
 import { db, insert, getHospital } from './store.js';
 
 const GENERAL = /general (medicine|physician)|family medicine|^$/i;
-const NAMES = ['Priya Nair', 'Arjun Mehta', 'Kavita Sharma', 'Rahul Deshmukh', 'Sneha Kulkarni', 'Vikram Shetty', 'Ananya Bose', 'Imran Qureshi', 'Divya Menon', 'Sanjay Gupta',
+// The invented doctors' names alternate woman, man, woman, man… (their portraits follow: domain.photoFor).
+export const NAMES = ['Priya Nair', 'Arjun Mehta', 'Kavita Sharma', 'Rahul Deshmukh', 'Sneha Kulkarni', 'Vikram Shetty', 'Ananya Bose', 'Imran Qureshi', 'Divya Menon', 'Sanjay Gupta',
   'Neha Joshi', 'Rohan Pillai', 'Farida Khan', 'Manoj Hegde', 'Pooja Agarwal', 'Nikhil Banerjee', 'Shruti Rangan', 'Aditya Rao', 'Lakshmi Narayanan', 'Tarun Malhotra',
   'Geeta Patil', 'Harish Chandra', 'Mitali Sen', 'Joseph Mathew', 'Rekha Subramanian', 'Zubin Irani', 'Swati Mishra', 'Kiran Gowda', 'Deepa Thomas', 'Ashok Verma'];
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24);
