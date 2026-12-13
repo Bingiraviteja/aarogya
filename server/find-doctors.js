@@ -13,7 +13,7 @@
 // Flash + Google Search read per new search.
 import { randomUUID } from 'node:crypto';
 import { config } from './config.js';
-import { db, insert, save, getHospital } from './store.js';
+import { db, insert, save, getHospital, emitConsult } from './store.js';
 import { voiceOn, ensureVoiceHome } from './voice.js';
 import { nextSlot, slotLabel } from '../web/src/ui/format.js';
 
@@ -157,5 +157,17 @@ export function book({ searchId, placeId, doctorName }, { department }) {
   }
   if (!h.doctorId) h.doctorId = did;
   save();
+  // Picked before the clinics' pages were read: the booking goes ahead, and the doctor gets their real name
+  // (and qualification) as soon as the read finds who practises there.
+  if (!doc) {
+    s.details.then(() => {
+      const real = c.doctors[0];
+      const d = db.doctors.find((x) => x.id === did);
+      if (!real || !d || d.name !== dname) return;
+      Object.assign(d, { name: real.name, quals: real.qualification || '', experience: real.experience || '', fee: real.fee || '', years: Number(/(\d+)/.exec(real.experience || '')?.[1]) || null });
+      save();
+      for (const k of db.consults.filter((x) => x.doctorId === did)) emitConsult(k, 'consult.updated');
+    }).catch(() => {});
+  }
   return { hospitalId: hid, doctorId: did };
 }

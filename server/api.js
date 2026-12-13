@@ -738,7 +738,7 @@ export function buildApi() {
     res.json(out);
   }));
 
-  r.post('/visits', auth('patient'), (req, res) => {
+  r.post('/visits', auth('patient'), wrap(async (req, res) => {
     let c = req.body.consultId ? getConsult(req.body.consultId) : null;
     if (c && c.patientId !== req.userId) throw new HttpError(403, 'not your consultation');
     // A doctor picked from the real search: their clinic and they become a hospital and a doctor in the store.
@@ -779,7 +779,7 @@ export function buildApi() {
     emitConsult(c, 'consult.updated');
     sim.afterVisitRequested(c);
     res.status(201).json(consultView(c));
-  });
+  }));
 
   r.post('/visits/:id/arrived', auth('patient'), (req, res) => {
     const c = loadConsult(req);

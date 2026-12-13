@@ -78,7 +78,7 @@ export default function VisitBooked() {
         <div style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: '6px 12px', fontSize: 15, lineHeight: 1.5 }}>
           <div style={{ color: C.muted }}>Doctor</div><div>{c.doctor?.name}, {c.doctor?.specialty}</div>
           <div style={{ color: C.muted }}>Booked for</div><div>{c.patient?.name}</div>
-          <div style={{ color: C.muted }}>Fee</div><div>{rupees(c.fee ?? h.fee)}, pay at the hospital</div>
+          <div style={{ color: C.muted }}>Fee</div><div>{(c.fee ?? h.fee) != null ? `${rupees(c.fee ?? h.fee)}, pay at the hospital` : 'Pay at the hospital'}</div>
         </div>
         <a
           href={mapsUrl(h)} target="_blank" rel="noreferrer" data-testid="visit-booked-maps"

@@ -100,6 +100,15 @@ export default function Room() {
           </details>
         </>
       ) : <FactsCard intake={c.intake} title="Summary from Aarogya" />}
+      {/* The same record the online doctor sees: what Aarogya's memory holds for this patient. */}
+      {kase?.case ? (
+        <details data-testid="room-record" style={{ border: `1px solid ${C.border}`, borderRadius: 14, padding: '0 14px' }}>
+          <summary style={{ minHeight: 52, display: 'flex', alignItems: 'center', fontSize: 16, fontWeight: 600, color: C.dark, cursor: 'pointer' }}>Patient record, from Aarogya's memory</summary>
+          {kase.case.open?.length ? <div style={{ fontSize: 14, lineHeight: 1.5, paddingBottom: 8 }}><b>Still open:</b> {kase.case.open.join(' · ')}</div> : null}
+          {kase.case.upcoming?.length ? <div style={{ fontSize: 14, lineHeight: 1.5, paddingBottom: 8 }}><b>Coming up:</b> {kase.case.upcoming.join(' · ')}</div> : null}
+          <div style={{ fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap', paddingBottom: 14 }}>{String(kase.case.record || '').replace(/^# .*\n/, '').replace(/^## /gm, '\n').replace(/^- /gm, '• ')}</div>
+        </details>
+      ) : null}
       <Link to={`/doctor/c/${cid}/past`} data-testid="room-past" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '10px 16px', border: `1px solid ${C.border}`,
         borderRadius: 12, background: C.white, color: C.text, boxSizing: 'border-box', textDecoration: 'none' }}>
         <Icon name="clock" size={22} color={C.green} />
