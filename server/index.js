@@ -14,6 +14,7 @@ import * as store from './store.js';
 import { attachVoice, voiceAvailable } from './voice-live.js';
 import { restore, flush } from './backup.js';
 import { attachInterpreter } from './voice-interpret.js';
+import { ensureDemoPatient } from './demo-patient.js';
 
 export async function createServer() {
   if (config.dataDir !== 'memory') await restore(config.dataDir);
@@ -72,6 +73,7 @@ export async function createServer() {
   attachInterpreter(server, { resolveToken: getSession });
   startReminderTicker();
   resumeSim();
+  ensureDemoPatient().catch((e) => console.error('[demo patient]', e.message)); // Vibha, 9000000009 (server/demo-patient.js)
   return server;
 }
 
