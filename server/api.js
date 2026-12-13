@@ -26,6 +26,7 @@ import { consultLink, orderLink, ACTIVE_CALL, ACTIVE_VISIT, ACTIVE_ORDER } from 
 import { isToday, slotLabel, formatTime, minutesSince, nextSlot, tomorrowAt, formatDate, medName, hhmmShort } from '../web/src/ui/format.js';
 import { ONLINE_FEE, earliestSlot } from './seed.js';
 import { ensureVoiceUser } from './voice.js';
+import { doctorFor } from './doctors.js';
 import { draftFor } from './voice-clinic.js';
 import { interpretedDraft } from './voice-interpret.js';
 import { readReport } from './flows/voice.js';
@@ -461,7 +462,8 @@ export function buildApi() {
     const type = req.body.type === 'visit' ? 'visit' : 'call';
     const intake = { concern: '', since: '', fever: '', also: '', bpSugar: '', language: p.language, transcript: [], briefAudioUrl: null, ...(req.body.intake || {}) };
     intake.briefText = intake.briefText || briefFor(intake, p);
-    const doctorId = type === 'call' ? req.body.doctorId || db.doctors.find((d) => d.mode === 'online' && d.verified)?.id : null;
+    // The kind of doctor Aarogya told them to see is the doctor they are linked to (server/doctors.js).
+    const doctorId = type === 'call' ? req.body.doctorId || doctorFor(intake.department) : null;
     // A new talk replaces what was left half-way: a talk never sent to a doctor, or a call that was missed.
     // Left open, their timers ring in the middle of the new one and reports attach to the wrong consult.
     for (const old of db.consults) {
@@ -501,7 +503,7 @@ export function buildApi() {
     // A callback goes to an online-consult doctor: the same one when they take calls, else the first online doctor
     // (a hospital doctor seen at a visit does not do phone callbacks).
     const prevDoc = getDoctor(prev.doctorId);
-    const callDoctorId = prevDoc?.mode === 'online' ? prevDoc.id : db.doctors.find((d) => d.mode === 'online' && d.verified)?.id || prev.doctorId;
+    const callDoctorId = prevDoc?.mode === 'online' ? prevDoc.id : doctorFor(prev.intake?.department) || prev.doctorId;
     return insert('consults', {
       id: newId('c'), type, patientId: prev.patientId, doctorId: type === 'call' ? callDoctorId : null, hospitalId: null,
       createdAt: nowIso(), intake: { ...prev.intake }, reports: [], consent: { record: null, at: null }, status: 'intake',
@@ -725,7 +727,7 @@ export function buildApi() {
     const prevDoctor = c.doctorId;
     c.type = 'visit';
     c.hospitalId = h.id;
-    c.doctorId = h.doctorId;
+    c.doctorId = doctorFor(c.intake?.department, { hospitalId: h.id }) || h.doctorId; // the kind of doctor Aarogya suggested, at this hospital
     c.room = h.room;
     c.fee = h.fee;
     c.slot = req.body.slot || earliestSlot(h).toISOString();

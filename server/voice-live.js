@@ -22,6 +22,7 @@ import { db } from './store.js';
 import { gemini } from './ai.js';
 import { SAMPLE_INTAKE, briefFor } from '../web/src/voice/scripts.js';
 import { voiceOn, mods, ensureVoiceUser, voiceUserId, waitForFiling, setFiling } from './voice.js';
+import { doctorFor } from './doctors.js';
 
 // Output transcription sometimes carries markers like "<no speech>" or "{pause}"; they are not words.
 export const clean = (t) => String(t || '').replace(/<[^>]{0,40}>|\{[^}]{0,40}\}/g, '').replace(/\s{2,}/g, ' ').trim();
@@ -31,10 +32,17 @@ export const voiceAvailable = voiceOn;
 // The app's real next steps, said in a way the agent can offer.
 function appTools(session, state) {
   const original = session.tools.run.bind(session.tools);
-  const doc = db.doctors.find((d) => d.mode === 'online' && d.verified) || { name: 'the doctor', specialty: 'General Medicine', languages: ['English'], callbackMins: 15 };
-  const mins = doc.callbackMins || 15;
+  // The doctor follows the department Aarogya worked out in this conversation (known by the time it looks for a time).
+  let doc = { name: 'the doctor', specialty: 'General Medicine', languages: ['English'], callbackMins: 15 };
+  let mins = 15;
+  const pickDoctor = () => {
+    const id = doctorFor(session.tools.state.department?.name);
+    doc = db.doctors.find((d) => d.id === id) || doc;
+    mins = doc.callbackMins || 15;
+  };
   session.tools.run = (name, args = {}) => {
     if (name === 'find_slots') {
+      pickDoctor();
       const slots = [];
       if (args.mode !== 'in_clinic') slots.push({ slot_id: 'online_now', doctor: `${doc.name}, ${doc.specialty}`, doctor_speaks: (doc.languages || []).join(', '), when: `today, a call back in about ${mins} minutes`, mode: 'online consult on the phone' });
       if (args.mode !== 'online') slots.push({ slot_id: 'hospital_visit', doctor: 'a doctor at a hospital near them', doctor_speaks: 'Telugu, Hindi, English', when: 'they pick the hospital and time on the next screen', mode: 'in person at a hospital' });
