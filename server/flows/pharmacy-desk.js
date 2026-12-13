@@ -48,6 +48,7 @@ export default function pharmacyDesk(r, ctx) {
   // After the visit has ended, the recording it ended with is the visit's recording: a later upload (a second tap on
   // End, a screen opened again) never replaces it.
   const ENDED = ['ended', 'drafting'];
+  const liveBusy = new Set(); // consults with a live draft being written: the next 30 s upload only saves its audio
 
   r.post('/doctor/room/:id/notes', auth('doctor'), upload.single('audio'), wrap(async (req, res) => {
     const c = loadRoomConsult(req);
@@ -55,7 +56,13 @@ export default function pharmacyDesk(r, ctx) {
     if (ENDED.includes(c.status)) return res.json(consultView(c)); // the visit is over: its final draft is the one that counts
     saveAudio(req, c);
     store.save();
-    const draft = await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId) });
+    // One live draft at a time: a draft takes up to 45 s and a new upload comes every 30 s; started together they
+    // piled up and slowed the final one.
+    if (liveBusy.has(c.id)) return res.json(consultView(c));
+    liveBusy.add(c.id);
+    let draft;
+    try { draft = await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId) }); }
+    finally { liveBusy.delete(c.id); }
     const cur = store.getConsult(c.id);
     if (!cur || !ROOM_OK.includes(cur.status)) return res.json(consultView(cur));
     applyLiveDraft(cur, draft);
@@ -83,22 +90,36 @@ export default function pharmacyDesk(r, ctx) {
     if (c.status !== 'drafting') c.status = 'ended';
     sim.callSettled(c);
     sim.cancel(`sign:${c.id}`);
+    const needDraft = !c.summary?.text || !c.rx || req.file;
+    c.writingDraft = !!needDraft; // the prescription screen waits for it instead of starting another draft
     store.save();
     emitConsult(c, 'consult.updated', { over: true });
-    const needDraft = !c.summary?.text || !c.rx || req.file;
-    // The final draft comes from the voice backend listening to the room recording once, here at the end (it writes
-    // a record into the patient's memory each time, so it is not run on every 30-second segment). The room recording
-    // is the doctor's; if there is none, the one made on the patient's phone is used.
-    const patientSide = c.patientRecordingUrl ? files.readFile(files.fileNameFromUrl(c.patientRecordingUrl))?.buffer : null;
-    const heard = needDraft ? await interpretedDraft(c) || await draftFor(c, { room: req.file?.buffer || patientSide }) : null;
-    const draft = !needDraft ? null : heard && !heard.nothing ? heard
-      : await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId), heardNothing: !!heard?.nothing });
-    const cur = store.getConsult(c.id);
-    if (!cur || cur.status === 'sent' || cur.status === 'cancelled') return res.json(consultView(cur));
-    if (draft) applyLiveDraft(cur, draft);
-    cur.status = 'drafting';
-    store.save();
-    emitConsult(cur, 'consult.updated', { drafted: true });
-    res.json(consultView(cur));
+    // Answer now: the doctor goes on to the prescription screen at once. The final draft from the whole recording is
+    // written in the background and lands on the consult (and on that screen) when ready.
+    res.json(consultView(c));
+    if (!needDraft) return;
+    const audio = req.file ? { buffer: req.file.buffer, mime: req.file.mimetype } : null;
+    (async () => {
+      try {
+        // The final draft comes from the voice backend listening to the room recording once, here at the end (it writes
+        // a record into the patient's memory each time, so it is not run on every 30-second segment). The room recording
+        // is the doctor's; if there is none, the one made on the patient's phone is used.
+        const patientSide = c.patientRecordingUrl ? files.readFile(files.fileNameFromUrl(c.patientRecordingUrl))?.buffer : null;
+        const heard = await interpretedDraft(c) || await draftFor(c, { room: audio?.buffer || patientSide });
+        const draft = heard && !heard.nothing ? heard
+          : await ai.draftFromRecording({ audio: audio?.buffer, mime: audio?.mime, consult: c, patient: store.getPatient(c.patientId), heardNothing: !!heard?.nothing });
+        const cur = store.getConsult(c.id);
+        if (!cur || cur.status === 'sent' || cur.status === 'cancelled') return;
+        if (draft) applyLiveDraft(cur, draft);
+        cur.status = 'drafting';
+      } catch (e) {
+        console.error('[room] final draft failed:', e.message);
+        const cur = store.getConsult(c.id);
+        if (cur && !['sent', 'cancelled'].includes(cur.status)) cur.status = 'drafting'; // the live draft stays; the doctor edits and sends
+      } finally {
+        const cur = store.getConsult(c.id);
+        if (cur) { cur.writingDraft = false; store.save(); emitConsult(cur, 'consult.updated', { drafted: true }); }
+      }
+    })();
   }));
 }

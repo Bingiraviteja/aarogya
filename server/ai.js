@@ -52,7 +52,9 @@ export function aiEnabled() {
 }
 
 /** Low-level call. parts: Gemini content parts. Returns parsed JSON. */
-export async function gemini({ system, parts, temperature = 0.2, timeoutMs = 45000 }) {
+// thinkingLevel ('LOW', 'MINIMAL'): for jobs that must be quick, such as a visit's notes and prescription from its
+// recording. Without it the model thinks at length first. (A no-thinking budget of 0 is rejected for audio.)
+export async function gemini({ system, parts, temperature = 0.2, timeoutMs = 45000, thinkingLevel = null }) {
   if (!config.ai) throw new Error('AI is off');
   const [token, proj] = await Promise.all([accessToken(), project()]);
   const region = config.geminiRegion;
@@ -67,7 +69,7 @@ export async function gemini({ system, parts, temperature = 0.2, timeoutMs = 450
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts }],
-        generationConfig: { temperature, responseMimeType: 'application/json' },
+        generationConfig: { temperature, responseMimeType: 'application/json', ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}) },
       }),
     });
     if (!res.ok) throw new Error(`gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -139,6 +141,9 @@ Intake: ${JSON.stringify({ concern: i.concern, since: i.since, fever: i.fever, a
   }
   return withFallback('draftFromRecording', async () => {
     const out = await gemini({
+      // Low thinking: about 4 s for a two-minute visit instead of 6-10 s (up to 45 s when several ran at once), and on
+      // Harshitha's visit it kept what the doctor actually said where the default left it out.
+      thinkingLevel: 'LOW',
       system: CLINIC_SYSTEM,
       parts: [
         { text: `Task: this is a recording of a consultation between a doctor and a patient (who may speak Telugu, Hindi or another Indian language mixed with English).

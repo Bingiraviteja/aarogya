@@ -20,10 +20,11 @@ export function PdfScreen({ visit = false }) {
   const [previewAt] = useState(() => new Date().toISOString());
 
   const needsDraft = !!c && !c.rx && !c.summary?.text && ['ended', 'in_room'].includes(c.status);
+  const writing = !!c?.writingDraft; // the server is writing the final draft from the whole recording
 
   // Visit ended but nothing drafted yet (RoomLive upload lost / other device): ask the server to draft.
   useEffect(() => {
-    if (!needsDraft || c.status !== 'ended') return undefined;
+    if (!needsDraft || c.status !== 'ended' || writing) return undefined; // never a second draft while one is being written
     const t = setTimeout(async () => {
       if (asked.current) return;
       asked.current = true;
@@ -34,7 +35,7 @@ export function PdfScreen({ visit = false }) {
       }
     }, GRACE_MS);
     return () => clearTimeout(t);
-  }, [needsDraft, c, cid, setData]);
+  }, [needsDraft, writing, c, cid, setData]);
 
   const backFallback = visit ? `/doctor/room/${cid}/live` : `/doctor/c/${cid}/rx`;
   if (!c) return <Gate c={c} error={error} refetch={refetch} back={backFallback} bg={C.tint} />;
@@ -71,7 +72,7 @@ export function PdfScreen({ visit = false }) {
   return (
     <Screen testid={visit ? 'roompdf' : 'docpdf'} bg={C.tint} gap={14}>
       <SentToast show={toast} title={`Sent to ${name}`} sub={sentSub} onHide={() => setToast(false)} />
-      <Header back={back} title="Prescription.pdf" sub={sent ? '1 page · sent' : needsDraft ? 'Being written…' : '1 page · ready to send'} testid="pdf-back" />
+      <Header back={back} title="Prescription.pdf" sub={sent ? '1 page · sent' : needsDraft ? 'Being written…' : writing ? 'Updating from the whole visit…' : '1 page · ready to send'} testid="pdf-back" />
 
       {needsDraft ? (
         <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20, borderRadius: 6, background: C.white, border: `1px solid ${C.border}` }}>
