@@ -235,7 +235,10 @@ test.describe('Doctor', () => {
     await expect(page.getByTestId('doctor-headline')).toHaveText('Doctor view · New callback request');
     await expect(page.getByRole('heading', { name: 'Ravi, 34' })).toBeVisible();
     await expect(page.getByTestId('doctor-sub')).toContainText('speaks Telugu');
-    await expect(page.getByText('Summary from Aarogya')).toBeVisible();
+    // A brief is always made now (96e0413): the paragraph shows, the short facts sit in a fold.
+    await expect(page.getByRole('heading', { name: 'Brief from Aarogya' })).toBeVisible();
+    await expect(page.getByTestId('doctor-brief-text')).toContainText('Fever and cold for 2 days');
+    await page.getByText('Short facts', { exact: true }).click();
     for (const t of ['Fever and cold', '2 days', '101 °F, measured', 'Body pains, a little cough']) await expect(page.getByText(t, { exact: true })).toBeVisible();
     await expect(page.getByTestId('doctor-brief')).toContainText(/Spoken summary · \d+ seconds/);
 

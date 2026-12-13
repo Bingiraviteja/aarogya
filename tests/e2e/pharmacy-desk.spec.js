@@ -491,7 +491,10 @@ test.describe("doctor's room (Dr. Anitha)", () => {
     await expect(page.getByTestId('room-header')).toHaveText("Doctor's app · Patient waiting");
     await expect(page.getByRole('heading', { name: 'Ravi, 34' })).toBeVisible();
     await expect(page.getByTestId('room-line')).toContainText(/Checked in at \d{1,2}:\d{2} (AM|PM) · slot \d{1,2}:\d{2} (AM|PM) · speaks Telugu/);
-    await expect(page.getByRole('heading', { name: 'Summary from Aarogya' })).toBeVisible();
+    // A brief is always made now (96e0413): the paragraph shows, the short facts sit in a fold.
+    await expect(page.getByTestId('room-brief-text')).toContainText('Brief from Aarogya');
+    await expect(page.getByTestId('room-brief-text')).toContainText('Fever and cold for 2 days');
+    await page.getByText('Short facts', { exact: true }).click();
     await expect(page.getByText('Fever and cold', { exact: true })).toBeVisible();
     await expect(page.getByTestId('room-past')).toHaveText(/Past consultations \(\d+\)/);
     await expect(page.getByTestId('room-past')).toHaveAttribute('href', `/doctor/c/${cid}/past`);
