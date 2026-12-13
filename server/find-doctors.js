@@ -66,6 +66,8 @@ function doctorFromListing(name, area) {
 }
 const drName = (n) => (/^dr\.?\s/i.test(n) ? n.replace(/^dr\.?\s+/i, 'Dr. ') : `Dr. ${n}`);
 
+const readCache = new Map(); // `${speciality}|${placeId}` → { at, place } from the web read
+const DAY_MS = 24 * 3600e3;
 const searches = new Map(); // searchId → { at, department, speciality, clinics, details: Promise }
 const KEEP_MS = 3 * 3600e3;
 function sweep() { for (const [k, v] of searches) if (Date.now() - v.at > KEEP_MS) searches.delete(k); }
@@ -92,8 +94,13 @@ export async function search({ department, departmentId, lat, lng, area }) {
   sweep();
   const searchId = randomUUID();
   const entry = { at: Date.now(), department, speciality, clinics, details: null };
-  // Who practises at the top five, read from the web in the background. Never changes the order.
-  entry.details = browsePlaces(r.places, { lookingFor: r.looked_for, top: 5 })
+  // Who practises at the top five, read from the web in the background (kept a day per clinic, so a repeat is
+  // instant). Never changes the order.
+  const top = r.places.slice(0, 5);
+  const fresh = (p) => { const k = readCache.get(`${speciality}|${p.id}`); return k && Date.now() - k.at < DAY_MS ? k : null; };
+  const cached = top.every(fresh);
+  entry.details = (cached ? Promise.resolve({ places: top.map((p) => fresh(p).place), sources: [] }) : browsePlaces(r.places, { lookingFor: r.looked_for, top: 5 })
+    .then((d) => { for (const x of d.places || []) readCache.set(`${speciality}|${x.id}`, { at: Date.now(), place: x }); return d; }))
     .then((d) => {
       for (const x of d.places || []) {
         const c = clinics.find((k) => k.placeId === x.id);

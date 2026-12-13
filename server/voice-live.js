@@ -75,6 +75,26 @@ function appTools(session, state) {
 }
 
 const INDIC = /[ऀ-෿]/;
+
+/**
+ * They spoke English (or Hindi) while Aarogya's voice is set to another language: switch the voice, at the end
+ * of Aarogya's current turn, instead of waiting for the agent to decide (it often kept to the language it started
+ * in, e.g. answering English in Telugu). A sentence in an Indian script is left to the agent; Latin text may be a
+ * romanised Indian language, so a quick Flash check names it.
+ */
+async function followLanguage(s, text) {
+  if (!s?.languageSwitch || ['en-IN', 'hi-IN'].includes(s.languageCode) || INDIC.test(text) || text.trim().split(/\s+/).length < 3) return;
+  try {
+    const out = await gemini({
+      system: 'Name the main language of what this person said to a health assistant in India. Indian languages are often written in English letters ("naaku jwaram undi" is Telugu, "mujhe bukhar hai" is Hindi). English medical words inside an Indian-language sentence do not make it English. Return JSON {language} with one of: English, Hindi, Other.',
+      parts: [{ text }], temperature: 0, timeoutMs: 8000,
+    });
+    const code = out?.language === 'English' ? 'en-IN' : out?.language === 'Hindi' ? 'hi-IN' : null;
+    if (!code || code === s.languageCode || s.closing) return;
+    s.pendingLanguage = code;
+    if (!s.reconnecting && s.lastTurnEndAt >= (s.lastUserLineAt || 0)) s.switchLanguage(); // Aarogya is not speaking now
+  } catch { /* stay where we are */ }
+}
 /** The same words in English letters, the way people type Telugu or Hindi on WhatsApp. */
 async function romanize(text) {
   try {
@@ -236,6 +256,7 @@ export function attachVoice(server, { resolveToken, store }) {
       if (!d.final) return;
       openLine[d.role] = null;
       if (latin && INDIC.test(text)) romanize(text).then((r) => { if (r) send({ type: 'caption', role: d.role, text: r, final: true, line }); });
+      if (d.role === 'user') followLanguage(s, text);
     });
     for (const k of ['emergency', 'booking', 'report', 'cancelled', ...voice.plugins.voiceEvents]) s.on(k, (d) => send({ type: k, ...d }));
     s.on('error', (d) => send({ type: 'error', ...d }));
