@@ -1141,7 +1141,8 @@ export function buildApi() {
       signedAt: null, pdfUrl: null,
     };
     if (c.rx.noMedicines) c.rx.items = [];
-    if (['ended', 'in_room'].includes(c.status)) c.status = 'drafting';
+    // A visit still in the room stays in the room: the doctor may write the prescription while the patient is there.
+    if (c.status === 'ended') c.status = 'drafting';
     save();
     emitConsult(c, 'consult.updated');
     res.json(consultView(c));
@@ -1152,7 +1153,8 @@ export function buildApi() {
     if (c.status === 'sent') throw new HttpError(409, 'This prescription was already sent to the patient');
     const out = await ai.rxFromVoice({ audio: req.file?.buffer, mime: req.file?.mimetype });
     c.rx = { ...(c.rx || {}), items: out.items, advice: out.advice || c.rx?.advice || '', noMedicines: false, signedAt: null, pdfUrl: null };
-    if (['ended', 'in_room'].includes(c.status)) c.status = 'drafting';
+    // A visit still in the room stays in the room: the doctor may write the prescription while the patient is there.
+    if (c.status === 'ended') c.status = 'drafting';
     save();
     emitConsult(c, 'consult.updated');
     res.json({ ...out, consult: consultView(c) });

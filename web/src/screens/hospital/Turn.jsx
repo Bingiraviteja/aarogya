@@ -21,7 +21,8 @@ export default function Turn() {
   const { data: c, error, loading, refetch } = useVisit(cid);
   const [busy, setBusy] = useState(null);
   const [err, setErr] = useState(null);
-  useAdvance(c, { booked: `/v/${cid}/checkin`, in_room: `/v/${cid}/room` });
+  // The visit can end before anyone answered here: never stay on this question after it.
+  useAdvance(c, { booked: `/v/${cid}/checkin`, in_room: `/v/${cid}/room`, ended: `/c/${cid}/preparing`, drafting: `/c/${cid}/preparing`, sent: `/c/${cid}` });
 
   if (!c) return <Frame bg={C.tint} loading={loading} error={error} refetch={refetch} />;
 

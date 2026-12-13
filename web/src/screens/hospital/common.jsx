@@ -20,8 +20,8 @@ export function useAdvance(consult, moves) {
   const { pathname } = useLocation();
   const status = consult?.status;
   let target = status ? moves[status] : null;
-  // The doctor can open the room before the patient answered "May I record the visit?": ask first, never skip it.
-  if (target && status === 'in_room' && !consentAnswered(consult)) target = `/v/${consult.id}/turn`;
+  // The doctor started the visit: the patient's phone goes straight into it. Recording stays off there until they
+  // agree (InVisit), so a question nobody answered never holds the patient's phone outside the visit.
   if (target === pathname) target = null;
   useEffect(() => {
     // replace: the visit is one history entry, so Back leaves it instead of landing on a step that bounces forward.

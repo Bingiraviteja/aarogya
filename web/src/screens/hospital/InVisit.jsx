@@ -168,11 +168,11 @@ export default function InVisit() {
     }
   }, [cid]);
 
-  // First load: follow the consent given on Turn. Only a clear yes records; no answer yet → back to the question.
+  // First load: follow the consent already given. Only a clear yes records; no answer yet → off, with the button
+  // to record right there.
   useEffect(() => {
     if (!c || recording !== null) return;
-    if (c.status === 'in_room' && !consentAnswered(c)) return;
-    if (c.status === 'in_room' && c.consent.record === true) {
+    if (c.status === 'in_room' && consentAnswered(c) && c.consent.record === true) {
       setRecording(true);
       startSession(cid).then((s) => setMicError(s.failed));
     } else {
@@ -186,7 +186,7 @@ export default function InVisit() {
     if (['ended', 'drafting', 'sent'].includes(c.status)) {
       ending.current = true;
       upload().finally(() => navigate(consultLink(c), { replace: true })); // Preparing until the doctor signs
-    } else if (c.status === 'turn' || (c.status === 'in_room' && !consentAnswered(c))) {
+    } else if (c.status === 'turn') {
       navigate(`/v/${cid}/turn`, { replace: true });
     } else if (['checked_in', 'booked'].includes(c.status)) {
       navigate(c.status === 'booked' ? `/v/${cid}/checkin` : `/v/${cid}/queue`, { replace: true });
@@ -275,7 +275,7 @@ export default function InVisit() {
       )}
       <div style={{ display: 'flex', gap: 12 }}>
         <SecondaryButton onClick={toggle} disabled={busy === 'over'} pressed={on} testid="invisit-toggle" style={{ flex: 1, color: C.dangerText }}>
-          {on ? 'Stop recording' : 'Record again'}
+          {on ? 'Stop recording' : consentAnswered(c) ? 'Record again' : 'Record the visit'}
         </SecondaryButton>
         <SecondaryButton to={withQuery('/reports/add', { cid, back: `/v/${cid}/room` })} testid="invisit-report" style={{ flex: 1 }}>Show a report</SecondaryButton>
       </div>
