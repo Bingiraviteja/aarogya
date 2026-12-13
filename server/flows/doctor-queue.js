@@ -29,7 +29,7 @@ export default function doctorQueue(r, ctx) {
   r.get('/doctor/queue', auth('doctor'), (req, res) => {
     const now = new Date();
     const d = store.getDoctor(req.userId);
-    const statuses = ctx.config.autoDoctor ? QUEUE_STATUSES : [...QUEUE_STATUSES, 'ended', 'drafting']; // over, not yet sent
+    const statuses = [...QUEUE_STATUSES, ...(ctx.config.autoDoctor ? [] : ['ended', 'drafting']), ...(ctx.config.desk ? [] : ['pending', 'booked'])]; // over but not sent; booked with no desk
     const rows = db().consults
       .filter((c) => c.doctorId === req.userId && statuses.includes(c.status))
       .map((c) => queueRow(c, now))

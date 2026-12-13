@@ -15,6 +15,7 @@ import { randomUUID } from 'node:crypto';
 import { config } from './config.js';
 import { db, insert, save, getHospital } from './store.js';
 import { voiceOn, ensureVoiceHome } from './voice.js';
+import { nextSlot, slotLabel } from '../web/src/ui/format.js';
 
 const SPECIALITY = {
   general_medicine: 'general physician', dermatology: 'dermatologist', pediatrics: 'pediatrician', gastroenterology: 'gastroenterologist',
@@ -85,7 +86,7 @@ export async function search({ department, departmentId, lat, lng, area }) {
     const own = doctorFromListing(name, p.address);
     return {
       placeId: p.id, name, address: p.address, lat: p.lat, lng: p.lng, km: p.km, rating: p.rating, ratings: p.ratings, openNow: p.open_now,
-      phone: p.phone, map: p.map, website: p.website, doctors: own ? [{ name: own, qualification: '', experience: '', fee: '' }] : [],
+      phone: p.phone, map: p.map, website: p.website, earliestLabel: slotLabel(nextSlot(60)), doctors: own ? [{ name: own, qualification: '', experience: '', fee: '' }] : [],
     };
   });
   sweep();

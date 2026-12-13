@@ -155,6 +155,7 @@ function requestRow(c, now = new Date()) {
   let kind;
   const done = ['ended', 'drafting'].includes(c.status);
   if (done) kind = `${c.type === 'visit' ? 'Visit' : 'Call'} over · check and send the prescription`;
+  else if (['pending', 'booked'].includes(c.status)) kind = `Hospital visit booked · ${slotLabel(c.slot)}`;
   else if (c.type === 'visit') kind = c.status === 'checked_in' ? `At the hospital · ${config.desk ? 'checked in' : 'reached'} ${wait < 2 ? 'just now' : `${wait} min ago`}` : 'At the hospital';
   else kind = c.status === 'suggested' ? `Callback · new time ${formatTime(c.suggestedTime)}` : c.status === 'missed' ? 'Callback · missed your call' : `Callback · waiting ${wait} min`;
   return {
@@ -166,7 +167,7 @@ function requestRow(c, now = new Date()) {
 
 function doctorRequests(doctorId) {
   // Without the stand-in, a consultation that is over still needs its doctor: it stays in the list until sent.
-  const statuses = ['requested', 'suggested', 'missed', 'ringing', 'checked_in', 'turn', 'in_room', ...(config.autoDoctor ? [] : ['ended', 'drafting'])];
+  const statuses = ['requested', 'suggested', 'missed', 'ringing', 'checked_in', 'turn', 'in_room', ...(config.autoDoctor ? [] : ['ended', 'drafting']), ...(config.desk ? [] : ['pending', 'booked'])]; // no desk: a booked visit is the doctor's to see at once
   const now = new Date();
   return db.consults
     .filter((c) => c.doctorId === doctorId && statuses.includes(c.status))
@@ -1038,7 +1039,9 @@ export function buildApi() {
 
   r.post('/doctor/consults/:id/room-start', auth('doctor'), (req, res) => {
     const c = loadConsult(req);
-    if (!['checked_in', 'turn', 'in_room'].includes(c.status)) throw new HttpError(409, `patient is not here (status ${c.status})`);
+    const callIn = !config.desk && ['booked', 'pending'].includes(c.status); // no desk: the doctor starting the visit is the check-in
+    if (!callIn && !['checked_in', 'turn', 'in_room'].includes(c.status)) throw new HttpError(409, `patient is not here (status ${c.status})`);
+    if (callIn) { sim.cancel(`visit:${c.id}`); c.checkinCode = c.checkinCode || domain.checkinCode(); c.checkedInAt = c.checkedInAt || nowIso(); c.arrivedAt = c.arrivedAt || nowIso(); }
     c.status = 'in_room';
     c.inRoomAt = c.inRoomAt || nowIso();
     c.notesOn = req.body.notes !== false;

@@ -66,7 +66,7 @@ export default function TypeChat() {
       }
       const c = await createConsultFromIntake({ ...intake, via: 'type' });
       clearIntake('type');
-      navigate(`/c/${c.id}/summary`, { replace: true });
+      navigate(`/c/${c.id}/doctor`, { replace: true });
     } catch (e) {
       setError(e);
       setSending(false);

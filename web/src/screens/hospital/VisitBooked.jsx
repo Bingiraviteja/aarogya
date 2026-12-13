@@ -37,7 +37,6 @@ export default function VisitBooked() {
   const remindAt = c.slot ? new Date(new Date(c.slot).getTime() - HOUR) : null;
   const cancelled = c.status === 'cancelled';
   const summary = concernShort(c.intake);
-  const place = h.source === 'google' ? 'clinic' : 'hospital'; // a doctor found on the map is usually at a clinic
 
   const reached = async () => {
     setBusy(true);
@@ -61,7 +60,7 @@ export default function VisitBooked() {
         )}
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: C.text }}>{cancelled ? 'This visit was cancelled' : 'Your visit is booked'}</h1>
-          <div style={{ fontSize: 13, color: C.muted }}>{cancelled ? `The ${place} knows. The slot went to someone else.` : `Confirmed by the ${place}`}</div>
+          <div style={{ fontSize: 13, color: C.muted }}>{cancelled ? 'The hospital knows. The slot went to someone else.' : 'Confirmed by the hospital'}</div>
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16, border: `1px solid ${C.border}`, borderRadius: 16, background: C.white, boxShadow: SHADOW.bar }}>
@@ -77,14 +76,12 @@ export default function VisitBooked() {
           <div data-testid="visit-booked-slot" style={{ fontSize: 22, fontWeight: 600 }}>{slotLabel(c.slot)}</div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: '6px 12px', fontSize: 15, lineHeight: 1.5 }}>
-          <div style={{ color: C.muted }}>Doctor</div><div data-testid="visit-booked-doctor">{c.doctor?.name}, {c.doctor?.specialty}</div>
+          <div style={{ color: C.muted }}>Doctor</div><div>{c.doctor?.name}, {c.doctor?.specialty}</div>
           <div style={{ color: C.muted }}>Booked for</div><div>{c.patient?.name}</div>
-          {h.address ? <><div style={{ color: C.muted }}>Address</div><div data-testid="visit-booked-address">{h.address}</div></> : null}
-          {h.frontDeskPhone && h.source === 'google' ? <><div style={{ color: C.muted }}>Phone</div><div><a href={`tel:${h.frontDeskPhone.replace(/\s+/g, '')}`} style={{ color: C.dark }}>{h.frontDeskPhone}</a></div></> : null}
-          <div style={{ color: C.muted }}>Fee</div><div>{(c.fee ?? h.fee) != null ? `${rupees(c.fee ?? h.fee)}, pay at the ${place}` : c.doctor?.fee ? `${c.doctor.fee}, pay at the ${place}` : `Pay at the ${place}`}</div>
+          <div style={{ color: C.muted }}>Fee</div><div>{rupees(c.fee ?? h.fee)}, pay at the hospital</div>
         </div>
         <a
-          href={h.map || mapsUrl(h)} target="_blank" rel="noreferrer" data-testid="visit-booked-maps"
+          href={mapsUrl(h)} target="_blank" rel="noreferrer" data-testid="visit-booked-maps"
           style={{ height: 52, borderRadius: 12, border: `1px solid ${C.green}`, background: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             fontSize: 16, fontWeight: 600, color: C.dark, textDecoration: 'none', boxSizing: 'border-box' }}
         >
@@ -117,7 +114,7 @@ export default function VisitBooked() {
           <PrimaryButton to="/" testid="visit-booked-home">Go home</PrimaryButton>
         ) : (
           <>
-            <PrimaryButton onClick={reached} loading={busy} testid="visit-booked-reached">I have reached the {place}</PrimaryButton>
+            <PrimaryButton onClick={reached} loading={busy} testid="visit-booked-reached">I have reached the hospital</PrimaryButton>
             <SecondaryButton tone="muted" to={`/v/${cid}/cancel`} replace testid="visit-booked-cancel">Cancel visit</SecondaryButton>
           </>
         )}

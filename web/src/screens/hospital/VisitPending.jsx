@@ -39,14 +39,13 @@ export default function VisitPending() {
   const h = c.hospital;
   const time = formatTime(c.slot);
   const booked = c.status === 'booked';
-  const place = h?.source === 'google' ? 'clinic' : 'hospital'; // a doctor found on the map is usually at a clinic
 
   const seeBooking = async () => {
     setBusy('see');
     const now = await refetch();
     setBusy(null);
     if (now?.status === 'booked') navigate(`/v/${cid}`, { replace: true });
-    else setNote(now?.status === 'cancelled' ? `This request was cancelled. Pick a ${place === 'clinic' ? 'doctor' : 'hospital'} again.` : `The ${place} has not confirmed yet. I will ring you as soon as they do.`);
+    else setNote(now?.status === 'cancelled' ? 'This request was cancelled. Pick a hospital again.' : 'The hospital has not confirmed yet. I will ring you as soon as they do.');
   };
 
   // Same consult back to the list: "Request visit" there re-points this request (the server never books a second one).
@@ -58,7 +57,7 @@ export default function VisitPending() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <PulseDots />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: C.text }}>Asking the {place}</h1>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: C.text }}>Asking the hospital</h1>
           <div style={{ fontSize: 13, color: C.muted }}>{h?.name} · {slotLabel(c.slot)}</div>
         </div>
       </div>
@@ -68,7 +67,7 @@ export default function VisitPending() {
         <Step icon={DONE} title="I called the front desk" sub={`They are checking the ${time} slot`} />
         <Step
           icon={booked ? DONE : <PulseDots box={24} />}
-          title={booked ? `The ${place} confirmed` : `Waiting for the ${place} to confirm`}
+          title={booked ? 'The hospital confirmed' : 'Waiting for the hospital to confirm'}
           sub={booked ? 'Opening your booking' : 'Usually under a minute'}
         />
       </div>
@@ -78,7 +77,7 @@ export default function VisitPending() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {note ? <div role="status" data-testid="visit-pending-note" style={{ fontSize: 14, color: C.muted, textAlign: 'center' }}>{note}</div> : null}
         <PrimaryButton onClick={seeBooking} loading={busy === 'see'} testid="visit-pending-see">Confirmed, see my booking</PrimaryButton>
-        <SecondaryButton onClick={another} testid="visit-pending-another">{place === 'clinic' ? 'Pick another doctor' : 'Pick another hospital'}</SecondaryButton>
+        <SecondaryButton onClick={another} testid="visit-pending-another">Pick another hospital</SecondaryButton>
       </div>
     </Screen>
   );

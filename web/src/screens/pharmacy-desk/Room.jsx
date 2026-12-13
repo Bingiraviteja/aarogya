@@ -41,9 +41,9 @@ export default function Room() {
 
   const p = c.patient || {};
   const st = c.status;
-  const here = ['checked_in', 'turn', 'in_room'].includes(st);
+  const here = ['checked_in', 'turn', 'in_room'].includes(st) || (features.desk === false && ['booked', 'pending'].includes(st)); // no desk: the doctor calls them in
   const over = ['ended', 'drafting', 'sent'].includes(st);
-  const header = { booked: 'Patient booked · not here yet', pending: 'Patient booked · not here yet', checked_in: 'Patient waiting', turn: 'Patient waiting',
+  const header = { booked: features.desk === false ? 'Visit booked · call the patient in' : 'Patient booked · not here yet', pending: features.desk === false ? 'Visit booked · call the patient in' : 'Patient booked · not here yet', checked_in: 'Patient waiting', turn: 'Patient waiting',
     in_room: 'Patient in the room', ended: 'Visit over', drafting: 'Visit over', sent: 'Prescription sent', cancelled: 'Visit cancelled' }[st] || 'Patient';
   const lang = langName(c.intake?.language || p.language || 'te');
   const line = [
