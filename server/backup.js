@@ -8,6 +8,24 @@ import { config } from './config.js';
 const STORE = () => `store-${config.port}.json`;
 
 const BUCKET = process.env.DATA_BUCKET || '';
+// The store's name in the bucket. It was 'store.json' until 13 Dec 2026, when server instances from before the
+// "only the newest instance writes" rule were found still alive and writing their old copy to that name every
+// 30 seconds. They cannot be reached, so the name moved: they keep writing the old name and nothing reads it.
+const STORE_KEY = 'store-v2.json';
+const OLD_STORE_KEY = 'store.json';
+
+/** First start with the new name: take the old name's copy. Two writers were alternating there (a live one and a
+ * stale one), so it is read a few times over half a minute and the fullest copy is the live one. */
+async function adoptOldStore() {
+  let best = null;
+  for (let i = 0; i < 4; i++) {
+    const cur = await get(OLD_STORE_KEY).catch(() => null);
+    if (cur && (!best || cur.length > best.length)) best = cur;
+    if (i < 3) await new Promise((r) => setTimeout(r, 11000));
+  }
+  if (best) console.log(`[backup] moved to ${STORE_KEY}: adopted the fullest copy of ${OLD_STORE_KEY} (${best.length} bytes)`);
+  return best;
+}
 const API = 'https://storage.googleapis.com';
 let auth = null;
 const uploaded = new Set();
@@ -95,7 +113,7 @@ export async function restore(dataDir) {
   if (!BUCKET) return;
   try {
     await claimLeader(); // from this moment the instance being replaced stops writing
-    const store = await get('store.json');
+    const store = (await get(STORE_KEY)) || (await adoptOldStore());
     if (!store) { console.log('[backup] nothing saved yet'); return; }
     fs.mkdirSync(path.join(dataDir, 'files'), { recursive: true });
     fs.writeFileSync(path.join(dataDir, STORE()), store);
@@ -126,7 +144,7 @@ async function run(dataDir) {
   if (restoreFailed) return;
   if (!(await stillLeader())) return;
   const f = path.join(dataDir, STORE());
-  if (fs.existsSync(f)) await put('store.json', fs.readFileSync(f), 'application/json');
+  if (fs.existsSync(f)) await put(STORE_KEY, fs.readFileSync(f), 'application/json');
   const dir = path.join(dataDir, 'files');
   if (fs.existsSync(dir)) {
     for (const name of fs.readdirSync(dir)) {
