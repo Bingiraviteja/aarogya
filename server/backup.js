@@ -25,7 +25,32 @@ function walk(dir, base = dir, out = []) {
 }
 let timer = null;
 let running = null;
-let restoreFailed = false; // the bucket could not be read at start: its copy is the only good one, leave it alone
+let restoreFailed = false;
+// Only the newest server instance may write to the bucket. During a deploy the old instance lives on for a while
+// (and its timers keep saving): without this it wrote its older copy of the store over the new instance's, and
+// people and consults made in between vanished (13 Dec 2026). Each instance signs leader.json when it starts;
+// an instance that finds someone else's signature there has been replaced and never writes again.
+const ME = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+let superseded = false;
+let claimed = false;
+
+async function claimLeader() {
+  await put('leader.json', JSON.stringify({ id: ME, at: new Date().toISOString(), revision: process.env.K_REVISION || '' }), 'application/json');
+  claimed = true;
+}
+async function stillLeader() {
+  if (superseded) return false;
+  if (!claimed) { await claimLeader(); return true; }
+  const cur = await get('leader.json');
+  let id = null;
+  try { id = JSON.parse(cur.toString()).id; } catch { /* unreadable: carry on as leader */ }
+  if (id && id !== ME) {
+    superseded = true;
+    console.log('[backup] a newer instance has taken over: this one stops writing to the bucket');
+    return false;
+  }
+  return true;
+} // the bucket could not be read at start: its copy is the only good one, leave it alone
 
 export const backupEnabled = () => !!BUCKET;
 
@@ -69,6 +94,7 @@ async function list(prefix) {
 export async function restore(dataDir) {
   if (!BUCKET) return;
   try {
+    await claimLeader(); // from this moment the instance being replaced stops writing
     const store = await get('store.json');
     if (!store) { console.log('[backup] nothing saved yet'); return; }
     fs.mkdirSync(path.join(dataDir, 'files'), { recursive: true });
@@ -98,6 +124,7 @@ export async function restore(dataDir) {
 
 async function run(dataDir) {
   if (restoreFailed) return;
+  if (!(await stillLeader())) return;
   const f = path.join(dataDir, STORE());
   if (fs.existsSync(f)) await put('store.json', fs.readFileSync(f), 'application/json');
   const dir = path.join(dataDir, 'files');
