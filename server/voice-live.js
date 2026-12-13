@@ -262,7 +262,8 @@ export function attachVoice(server, { resolveToken, store }) {
     const vid = voiceUserId(patient);
 
     // The last conversation's record is written and filed in the seconds after it ends. Start from it, not before it.
-    const waiting = waitForFiling(vid);
+    // At most 3 s: the write-up of a talk can take minutes when the AI is slow, and the person is waiting to talk.
+    const waiting = waitForFiling(vid, 3000);
     if (waiting) { send({ type: 'status', text: 'Remembering your last conversation…' }); await waiting; }
     if (gone) return;
 
@@ -307,7 +308,9 @@ export function attachVoice(server, { resolveToken, store }) {
       }
       // They ended it themselves. Nothing said by them: nothing for a doctor. Else wait for this talk's write-up
       // (it says whether it was a consultation or a question), and without it let the card decide.
-      if (!transcript.some((t) => t.who === 'patient' && t.text)) {
+      // Aarogya never looked up a health problem (no consult card) and did not hand off: a question, a reminder or a
+      // chat. Home at once, without waiting for the write-up.
+      if (!transcript.some((t) => t.who === 'patient' && t.text) || (!state.mode && !(s.tools.state.cardCalls > 0))) {
         send({ type: 'intake', intake: { noDoctor: true, said: '' }, mode: 'call' });
         setTimeout(() => sock.close(), 300);
         return;
