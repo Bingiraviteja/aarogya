@@ -64,7 +64,9 @@ export default function RoomLive() {
   // Start: mark the patient in the room, open the mic.
   useEffect(() => {
     if (!c || started.current) return;
-    if (!['checked_in', 'turn', 'in_room', 'drafting'].includes(c.status)) return;
+    // Records only while the patient is in the room. Once the visit has ended it never records again: a second
+    // recording made after End used to replace the whole visit's recording with a few seconds.
+    if (!['checked_in', 'turn', 'in_room'].includes(c.status)) return;
     started.current = true;
     (async () => {
       if (['checked_in', 'turn'].includes(c.status)) {

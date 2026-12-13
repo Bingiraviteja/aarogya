@@ -45,9 +45,14 @@ export default function pharmacyDesk(r, ctx) {
     c.liveNotesAt = store.nowIso();
   }
 
+  // After the visit has ended, the recording it ended with is the visit's recording: a later upload (a second tap on
+  // End, a screen opened again) never replaces it.
+  const ENDED = ['ended', 'drafting'];
+
   r.post('/doctor/room/:id/notes', auth('doctor'), upload.single('audio'), wrap(async (req, res) => {
     const c = loadRoomConsult(req);
     if (!ROOM_OK.includes(c.status)) throw new HttpError(409, `the visit is not going on (status ${c.status})`);
+    if (ENDED.includes(c.status)) return res.json(consultView(c)); // the visit is over: its final draft is the one that counts
     saveAudio(req, c);
     store.save();
     const draft = await ai.draftFromRecording({ audio: req.file?.buffer, mime: req.file?.mimetype, consult: c, patient: store.getPatient(c.patientId) });
@@ -63,6 +68,10 @@ export default function pharmacyDesk(r, ctx) {
     const c = loadRoomConsult(req);
     if (c.status === 'sent') return res.json(consultView(c));
     if (!ROOM_OK.includes(c.status)) throw new HttpError(409, `the visit is not going on (status ${c.status})`);
+    if (ENDED.includes(c.status) && c.call?.recordingUrl) {
+      // Already ended: keep its recording and its draft (or the one being written); just answer.
+      return res.json(consultView(c));
+    }
     const url = saveAudio(req, c);
     const end = new Date();
     const start = c.inRoomAt || c.checkedInAt || end.toISOString();
