@@ -99,6 +99,7 @@ export function callPack(c, now = new Date(), nudgeLines = []) {
   const meds = [...c.medicines.prescribed.map((m) => `${medLine(m)} (${m.status === 'draft' ? 'doctor said it on the call; prescription not signed yet' : m.outside ? 'from a prescription by an outside doctor' : 'prescribed'})`),
     ...c.medicines.says_takes.map((m) => `${medLine(m)} (they say they take this)`)];
   meds.length ? meds.forEach(li) : li('none known');
+  if ((c.reminders || []).length) { h('Reminders they asked you for'); c.reminders.forEach((x) => li(x.text)); }
   h('Allergies'); li(c.allergies.state === 'listed' ? c.allergies.items.map((a) => a.text).join('; ') : c.allergies.state === 'none_known' ? 'they said they have none' : 'never asked');
 
   if (c.corrected.length) { h('Corrected earlier. Do not bring these back as facts'); c.corrected.forEach((x) => li(`"${x.text}" was recorded from what ${x.said_by === 'patient' ? 'they' : 'someone'} said; ${x.ended_by?.text || 'a doctor corrected it'}`)); }

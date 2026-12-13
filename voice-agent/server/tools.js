@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { departmentById, renderDepartmentChoices } from './kb.js';
 import { guideFor, testGuideFor, renderGuideIndex } from './clinical.js';
 import { outOfRange } from './users.js';
-import { spokenSlot, spokenPastDay, istParts, istDate } from './time.js';
+import { spokenSlot, spokenPastDay, istParts, istDate, istDateKey } from './time.js';
 import { flash, createCache } from './flash.js';
 import { voiceDeclarations, voiceHandlers } from './plugins.js';
 
@@ -78,6 +78,18 @@ export const declarations = [
     parameters: { type: 'object', properties: {
       language: { type: 'string', enum: ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati', 'Punjabi', 'Odia', 'Urdu'] },
     }, required: ['language'] },
+  },
+  {
+    name: 'set_reminder',
+    behavior: 'BLOCKING',
+    description: 'Saves a reminder the person asks for ("remind me at 10 pm to take my tablet", "remind me to drink water at 11 every day"). The app sends it at that time. Only what they ask to be reminded of, or what their doctor prescribed: never choose a medicine, dose or time for them. Confirm it in one short line after it is saved.',
+    parameters: { type: 'object', properties: {
+      what: { type: 'string', description: 'What to remind them of, in a few plain English words, as they said it ("take the paracetamol tablet", "drink a glass of water").' },
+      time: { type: 'string', description: '24-hour time HH:MM, India time, e.g. "22:00".' },
+      repeat: { type: 'string', enum: ['daily', 'once'], description: 'daily unless they said only once, today or tomorrow.' },
+      date: { type: 'string', description: 'For once: the date YYYY-MM-DD if they said a day. Leave empty for the next time this clock time comes.' },
+      quote: { type: 'string', description: 'Their own words asking for it.' },
+    }, required: ['what', 'time', 'repeat'] },
   },
   {
     name: 'end_conversation',
@@ -295,6 +307,23 @@ export function makeToolRunner(user, events, context = () => ({ transcript: [], 
     set_language({ language }) {
       events.emit('language_request', { language });
       return { status: 'ok', message: `Your voice is now set to ${language}. Reply to them in ${language}. If they later speak a full sentence in any other language, including Hindi or English, call set_language again with that language.` };
+    },
+
+    async set_reminder({ what, time, repeat, date, quote }) {
+      const t = /^(\d{1,2}):(\d{2})$/.exec(String(time || '').trim());
+      if (!what || !t || Number(t[1]) > 23 || Number(t[2]) > 59) return err('Ask them what to be reminded of and at what time, then call again with time as HH:MM.');
+      const clock = `${t[1].padStart(2, '0')}:${t[2]}`;
+      let on = '';
+      if (repeat === 'once') {
+        // No day given: the next time this clock time comes (later today, else tomorrow).
+        const p = istParts(), passed = Number(t[1]) * 60 + Number(t[2]) <= p.hour * 60 + p.minute;
+        on = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : istDateKey(new Date(Date.now() + (passed ? 864e5 : 0)));
+      }
+      const { noteReminder } = await import('./memory/memory.js');
+      const saved = noteReminder(user.user_id, { what, time: clock, repeat, date: on, quote });
+      if (!saved) return err('The reminder could not be saved. Tell them so plainly.');
+      events.emit('reminder', { what, time: clock, repeat, date: on });
+      return { status: 'ok', saved: saved.text, message: 'Saved. Confirm in one short line, in their language: what and when. Do not add advice about the medicine.' };
     },
 
     end_conversation() {

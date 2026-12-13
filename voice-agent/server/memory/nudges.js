@@ -87,6 +87,14 @@ export function nudgePlans(chart, now = new Date()) {
   // A follow-up visit: the evening before.
   for (const f of chart.follow_ups) if (f.value?.due && f.value.due >= today) plans.push({ id: `followup:${f.key}:${f.value.due}`, type: 'one_off', sub: 'follow_up', title: 'Follow-up visit with the doctor', clock: '18:30', on: new Date(new Date(f.value.due).getTime() - 864e5).toISOString().slice(0, 10), due: f.value.due, source: "their doctor's advice" });
 
+  // Reminders they asked Aarogya for: at exactly the time they said.
+  for (const r of chart.reminders || []) {
+    const once = r.value?.repeat === 'once', on = r.value?.on || (once ? istDateKey(new Date(r.updated)) : '');
+    if (once && on < today) continue;
+    plans.push({ id: `reminder:${r.key}`, type: once ? 'one_off' : 'habit', sub: 'reminder', title: r.value.activity, clock: r.value.clock, repeat: once ? 'once' : 'daily',
+      ...(once ? { on, due: on } : {}), started: r.updated, source: 'they asked Aarogya for this reminder', said: r.text, quote: r.quote || '', anchor: '', fixed_clock: true, asked: true });
+  }
+
   // What the person has said about a nudge, in a conversation, wins over everything the engine worked out:
   // stop it, keep it (which clears a pause), or move it to another time.
   const norm = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -99,7 +107,7 @@ export function nudgePlans(chart, now = new Date()) {
   }
   // Nothing is ever scheduled inside their sleeping hours.
   const wake = mins(day.wake), sleep = mins(day.sleep);
-  for (const p of plans) { const c = mins(p.clock); if (c < wake + 10) p.clock = hhmm(wake + 10); else if (c > sleep - 20) p.clock = hhmm(sleep - 20); }
+  for (const p of plans) { if (p.asked) continue; const c = mins(p.clock); if (c < wake + 10) p.clock = hhmm(wake + 10); else if (c > sleep - 20) p.clock = hhmm(sleep - 20); } // a time they chose is kept
   return plans;
 }
 
@@ -152,6 +160,8 @@ export function dueNudges(chart, events, now = new Date(), windowMin = 15) {
       if (medQuiet && plan.id !== medPlans[0].id) { hold('medicine nudges were not being answered: down to one a day'); continue; }
       send.push({ plan: { ...plan, items: left, all_today: medQuiet ? medPlans.flatMap((m) => m.items) : null }, state: st, mode: medQuiet ? 'one_a_day' : 'normal' }); continue;
     }
+    // A reminder they asked for goes out at its time: no backing off and no daily cap (they can stop it by saying so).
+    if (plan.asked) { if (plan.repeat === 'once' && st.total) { hold('this one was for once'); continue; } send.push({ plan, state: st, mode: 'normal' }); continue; }
     if (plan.repeat === 'few_times_a_week' && dayIndex % 2) { hold('this one is for a few times a week'); continue; }
     if (plan.repeat === 'weekly' && dayIndex % 7) { hold('this one is weekly'); continue; }
     if (plan.repeat === 'once' && st.total) { hold('this one was for once'); continue; }
@@ -186,6 +196,7 @@ export async function writeNudge(chart, due, now = new Date()) {
     ? `Medicines ${due.mode === 'one_a_day' ? 'for today (one message for the whole day)' : plan.when}. ${(plan.all_today || plan.items).length} medicine(s)${plan.items.find((i) => i.day) ? `, ${plan.items.find((i) => i.day).day}` : ''}. The app lists them under your line.`
     : plan.sub === 'tests' ? `Tests their doctor asked for are due today: ${plan.names.join('; ')}.`
     : plan.sub === 'follow_up' ? `Their follow-up visit with the doctor is tomorrow (${plan.due}).`
+    : plan.sub === 'reminder' ? `A reminder they asked Aarogya for, at this time: ${plan.title}. Say plainly what it is; it was their own choice.`
     : `${plan.title}. What was said: "${plan.quote || plan.said}".${plan.anchor ? ` Tied to: ${plan.anchor}.` : ''}`;
   const p = istParts(now);
   // Fixed instructions first (system); this person and this nudge last.

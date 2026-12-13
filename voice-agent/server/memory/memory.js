@@ -290,6 +290,22 @@ export function closeAppointment(patientId, bookingId, how = 'the visit happened
   return 1;
 }
 
+// A reminder the person asked Aarogya for in a conversation ("remind me at 10 pm to take my tablet"): what, the
+// time (HH:MM, India time), daily or once (with the date). Filed by code at once, so Aarogya can confirm it.
+export function noteReminder(patientId, r, now = new Date()) {
+  const what = String(r?.what || '').trim(), time = String(r?.time || '').trim();
+  if (!what || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const repeat = r.repeat === 'once' ? 'once' : 'daily';
+  const on = repeat === 'once' && /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '';
+  const key = keyOf(`reminder ${what}`).slice(0, 60);
+  const at = now.toISOString();
+  const s = { id: randomUUID().slice(0, 8), at, date: at.slice(0, 10), record_id: `${at.slice(0, 10)}_reminder`, source: 'conversation_tool', kind: 'reminder', key, action: 'assert', label: '', quote: r.quote || '',
+    said_by: 'patient', trust_label: 'patient', trust: TRUST.patient, replaces_keys: [], missing: '', unsure: '',
+    text: `${what}, at ${time}${repeat === 'once' ? (on ? ` on ${on}` : ' once') : ' every day'}`, value: { activity: what, clock: time, repeat, on } };
+  append(patientId, [s]);
+  return s;
+}
+
 // The doctor has signed a prescription: its medicines become active orders.
 export function recordSignature(patientId, recordId, doctor, now = new Date()) {
   append(patientId, [{ id: randomUUID().slice(0, 8), at: now.toISOString(), date: now.toISOString().slice(0, 10), record_id: recordId, kind: 'signature', signed_by: doctor }]);
@@ -416,7 +432,7 @@ export function buildChart(patientId, statements = readStatements(patientId), no
     appointments: of('appointment', 'active').map((x) => ({ ...x, when: x.value.at,
       state: x.value.at > now.toISOString() ? 'upcoming' : lastDoctor && lastDoctor.at >= x.value.at ? 'happened' : 'past' })).sort((a, b) => a.when.localeCompare(b.when)),
     open_items: of('open_item', 'active'), settled: all.filter((x) => x.status === 'settled'),
-    nudge_settings: of('nudge_setting', 'active'), conversations, last_talk: lastTalk, last_doctor: lastDoctor, timeline: timeline.sort((a, b) => a.at.localeCompare(b.at)),
+    nudge_settings: of('nudge_setting', 'active'), reminders: of('reminder', 'active'), conversations, last_talk: lastTalk, last_doctor: lastDoctor, timeline: timeline.sort((a, b) => a.at.localeCompare(b.at)),
     consultations: [...threads.values()].filter((t) => !t.for_whom || t.for_whom.toLowerCase() === 'self').sort((a, b) => b.date.localeCompare(a.date)),
   };
 }
