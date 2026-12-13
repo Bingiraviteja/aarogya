@@ -36,11 +36,11 @@ export default function Queue() {
   const q = useResource(`/api/visits/${cid}/queue`, { live: ['visit.checked_in', 'visit.turn', 'consult.updated', 'doctor.queue'] });
   useAdvance(c, { booked: `/v/${cid}/checkin`, turn: `/v/${cid}/turn`, in_room: `/v/${cid}/room` });
   const left = useSecondsLeft(c?.checkedInAt);
+  const features = useResource('/api/features').data || {}; // before any early return: hooks must run every time
 
   if (!c) return <Frame loading={loading} error={error} refetch={refetch} />;
 
   const ahead = q.data?.ahead ?? 0;
-  const features = useResource('/api/features').data || {};
   const noDesk = features.desk === false; // the doctor calls the patient in; there is no timer to count down
   const soon = left <= 0 || noDesk;
   return (
