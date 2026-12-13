@@ -23,7 +23,7 @@ function Stat({ value, label }) {
   );
 }
 
-/** Where the patient is, for the doctor search: the saved place, else the phone's position (5 s), else unknown. */
+/** Where the patient is, for the doctor search: the saved place, else the phone's position (2.5 s), else unknown. */
 async function whereAmI() {
   try {
     const me = await api.get('/api/me');
@@ -32,9 +32,14 @@ async function whereAmI() {
   } catch { /* fall through */ }
   if (!navigator.geolocation) return {};
   return new Promise((done) => {
-    const t = setTimeout(() => done({}), 5000);
-    navigator.geolocation.getCurrentPosition((p) => { clearTimeout(t); done({ lat: p.coords.latitude, lng: p.coords.longitude }); },
-      () => { clearTimeout(t); done({}); }, { enableHighAccuracy: false, timeout: 5000, maximumAge: 600000 });
+    // Never hold the screen long for it: without a position the search runs around the city.
+    const t = setTimeout(() => done({}), 2500);
+    navigator.geolocation.getCurrentPosition((p) => {
+      clearTimeout(t);
+      const pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+      api.put('/api/me', { location: pos }).catch(() => {}); // remembered for the next time
+      done(pos);
+    }, () => { clearTimeout(t); done({}); }, { enableHighAccuracy: false, timeout: 2500, maximumAge: 3600000 });
   });
 }
 

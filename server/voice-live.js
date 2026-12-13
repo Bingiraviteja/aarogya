@@ -18,11 +18,28 @@
 // record as a booking, so memory knows a doctor's call is coming.
 import { WebSocketServer } from 'ws';
 import { config } from './config.js';
-import { db } from './store.js';
+import { db, save, emit, emitConsult, getPatient } from './store.js';
+import { prewarm } from './voice-clinic.js';
 import { gemini } from './ai.js';
 import { SAMPLE_INTAKE, briefFor } from '../web/src/voice/scripts.js';
 import { voiceOn, mods, ensureVoiceUser, voiceUserId, waitForFiling, setFiling } from './voice.js';
 import { doctorFor } from './doctors.js';
+import { departmentById } from '../voice-agent/server/kb.js';
+
+/**
+ * The department Aarogya worked out: from its last consult card, else from the background reader's latest answer
+ * (the reader runs after every line; the card only when the agent asks for it, and a slow first card comes back
+ * without one).
+ */
+function departmentOf(s) {
+  const fromCard = s.tools.state.department;
+  if (fromCard?.name) return fromCard;
+  const last = [...(s.tools.state.readerLog || [])].reverse().find((r) => r.department_id && departmentById[r.department_id]);
+  if (!last) return null;
+  const d = departmentById[last.department_id];
+  return { id: d.id, name: d.name, reason: '', see_today: false };
+}
+
 
 // Output transcription sometimes carries markers like "<no speech>" or "{pause}"; they are not words.
 export const clean = (t) => String(t || '').replace(/<[^>]{0,40}>|\{[^}]{0,40}\}/g, '').replace(/\s{2,}/g, ' ').trim();
@@ -37,7 +54,7 @@ function appTools(session, state) {
   const original = session.tools.run.bind(session.tools);
   session.tools.run = (name, args = {}) => {
     if (name === 'find_slots' || name === 'book_visit') {
-      const dep = session.tools.state.department?.name || 'General Medicine';
+      const dep = departmentOf(session)?.name || 'General Medicine';
       state.mode = 'call'; // the next screen offers both
       state.reason = args.reason || state.reason;
       state.goNext = true;
@@ -47,15 +64,19 @@ function appTools(session, state) {
         message: 'Say only these few words, nothing else, no goodbye: "Opening the best doctors for you now." The screen opens by itself; do not call any other tool.',
       };
     }
-    return original(name, args);
+    const out = original(name, args);
+    // Its own card says there is enough to go to a doctor: wrap up now, not after more questions.
+    if (name === 'consult_card') Promise.resolve(out).then((r) => { if (/There is enough\./.test(r?.card || '')) wrapUp(session, state, 'card says enough'); }).catch(() => {});
+    return out;
   };
 }
 
 // Keep the talk short, in code: the voice model often kept asking past the instructions. After MAX_QUESTIONS of
-// Aarogya's questions about the problem, or as soon as the person asks for a doctor, a quiet note (never shown,
-// never a turn of its own) tells it to wrap up on its next reply.
-const MAX_QUESTIONS = Number(process.env.TALK_MAX_QUESTIONS || 4);
-const WRAP_NOTE = '(A note from the app, not from the person. Do not read it out or mention it.) Stop asking questions now, apart from an urgent danger sign they have just raised. In your next reply: say back what you understood in two short sentences, tell them the kind of doctor and why in one line, and ask if they would like to see the best doctors for this. When they agree, call find_slots.';
+// Aarogya's questions (counted from the first one after the greeting), as soon as its card says there is enough, or
+// as soon as the person asks for a doctor, a quiet note (never shown, never a turn of its own) tells it to wrap up
+// on its next reply.
+const MAX_QUESTIONS = Number(process.env.TALK_MAX_QUESTIONS || 3);
+const WRAP_NOTE = '(A note from the app, not from the person. Do not read it out or mention it.) Stop asking questions now, apart from an urgent danger sign they have just raised. You already have what you need: do not call consult_card again. In your next reply, straight away: say back what you understood in two short sentences, tell them the kind of doctor and why in one line, and ask if they would like to see the best doctors for this. When they agree, call find_slots.';
 function quietNote(s, text) {
   s.sendRaw({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: false } });
   s.log.events.push({ kind: 'app_note', at: new Date().toISOString(), text: text.slice(0, 120) });
@@ -163,6 +184,27 @@ export function withRecord(intake, rec) {
   };
 }
 
+/**
+ * The consultation made from a quick intake (the screen moved on before the card was written): put the written card
+ * on it once both exist. The consult is found by the talk's session id (it is made by the phone a moment after the
+ * talk ends). Fields the patient or the app changed since (the doctor picked, a report) are left alone.
+ */
+async function fillLater(sessionId, full) {
+  let c = null;
+  for (let i = 0; i < 30 && !c; i++) {
+    c = db.consults.find((x) => x.intake?.voiceSessionId === sessionId) || null;
+    if (!c) await new Promise((r) => setTimeout(r, 1000));
+  }
+  if (!c) return;
+  const keep = { department: c.intake.department, departmentId: c.intake.departmentId, departmentReason: c.intake.departmentReason };
+  c.intake = { ...c.intake, ...full, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v)), voiceSessionId: sessionId, writing: false };
+  if (!c.intake.briefText) c.intake.briefText = briefFor(c.intake, { name: getPatient(c.patientId)?.name });
+  save();
+  emitConsult(c, 'consult.updated');
+  emit([c.doctorId], { type: 'doctor.queue', consultId: c.id, data: { intake: true } });
+  try { prewarm(c); } catch { /* the brief is made on first play instead */ }
+}
+
 export function attachVoice(server, { resolveToken, store }) {
   const wss = new WebSocketServer({ noServer: true });
   server.on('upgrade', (req, socket, head) => {
@@ -219,19 +261,33 @@ export function attachVoice(server, { resolveToken, store }) {
       if (finished) return;
       finished = true;
       const transcript = s.log.transcript.map((t) => ({ who: t.role === 'user' ? 'patient' : 'nurse', text: clean(t.text) }));
+      const live = departmentOf(s);
+      const withLive = (intake) => {
+        if (state.mode) intake.noDoctor = false; // they asked for a doctor or a visit
+        // The department Aarogya worked out during the talk (its consult card), when the record is late or named none:
+        // the next screens and the doctor search follow it, and it is the one Aarogya said out loud.
+        if (live?.name && !intake.department) Object.assign(intake, { department: live.name, departmentId: live.id || '', departmentReason: live.reason || '' });
+        if (live?.reason && !intake.departmentReason && live.name === intake.department) intake.departmentReason = live.reason;
+        if (live?.see_today) intake.seeToday = true;
+        return intake;
+      };
       // The card's five lines and the backend's own record are written side by side; the record's brief wins.
-      const [card, rec] = await Promise.all([
+      const written = Promise.all([
         intakeFrom(transcript, state.reason, language, patient, s.known?.text || ''),
         Promise.race([s.record.catch(() => null), new Promise((r) => setTimeout(() => r(null), 8000))]), // the card has its own brief; do not keep the patient waiting for the record
-      ]);
-      const intake = withRecord(card, rec);
-      if (state.mode) intake.noDoctor = false; // they asked for a doctor or a visit
-      // The department Aarogya worked out during the talk (its consult card), when the record is late or named none:
-      // the next screens and the doctor search follow it, and it is the one Aarogya said out loud.
-      const live = s.tools.state.department;
-      if (live?.name && !intake.department) Object.assign(intake, { department: live.name, departmentId: live.id || '', departmentReason: live.reason || '' });
-      if (live?.reason && !intake.departmentReason && live.name === intake.department) intake.departmentReason = live.reason;
-      if (live?.see_today) intake.seeToday = true;
+      ]).then(([card, rec]) => withLive(withRecord(card, rec)));
+
+      if (state.goNext || (live?.name && transcript.some((t) => t.who === 'patient' && t.text))) {
+        // Aarogya said "opening the best doctors": the next screen opens now, with what is already known. The written
+        // card (summary, short facts, the doctor's brief) lands on the consultation a few seconds later.
+        const quick = withLive({ concern: state.reason || live?.name || 'Not said', since: 'Not said', fever: 'Not said', also: 'Nothing else', bpSugar: 'None',
+          language, transcript: transcript.filter((t) => t.text), briefText: '', briefAudioUrl: null, source: 'voice', voiceSessionId: s.id, writing: true });
+        send({ type: 'intake', intake: quick, mode: state.mode || 'call' });
+        setTimeout(() => sock.close(), 300);
+        written.then((full) => fillLater(s.id, full)).catch((e) => console.error('[voice] card after the talk:', e.message));
+        return;
+      }
+      const intake = await written;
       send({ type: 'intake', intake, mode: state.mode || 'call' });
       setTimeout(() => sock.close(), 300);
     };
@@ -260,9 +316,10 @@ export function attachVoice(server, { resolveToken, store }) {
       send({ type: 'turn_complete' });
       // It said the next screen is coming: open it, without waiting for a goodbye.
       if (state.goNext && !state.closingForNext) { state.closingForNext = true; setTimeout(() => s.close('next_screen'), 400); return; }
-      // Count Aarogya's questions once the problem is known (its first consult card); wrap up after MAX_QUESTIONS.
-      const last = [...s.log.transcript].reverse().find((t) => t.role === 'agent');
-      if (s.tools.state.cardCalls > 0 && last && last !== state.lastCounted && /\?\s*$/.test(clean(last.text))) {
+      // Count Aarogya's questions from the first one after the greeting; wrap up after MAX_QUESTIONS.
+      const agentLines = s.log.transcript.filter((t) => t.role === 'agent');
+      const last = agentLines.at(-1);
+      if (agentLines.length > 1 && last && last !== state.lastCounted && /\?\s*$/.test(clean(last.text))) {
         state.lastCounted = last;
         state.questions = (state.questions || 0) + 1;
         if (state.questions >= MAX_QUESTIONS) wrapUp(s, state, `${state.questions} questions`);
